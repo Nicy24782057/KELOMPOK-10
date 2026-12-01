@@ -1,0 +1,5 @@
+id_kamera,fase_virtual,lokasi_simpang,target_pagi,aktual_pagi,target_siang,aktual_siang,target_sore,aktual_sore,total_target,total_aktual,status_kelengkapan,kekurangan_atau_variasi_kondisi
+CAM-A,A,Simpang APPI 2 - Jl. Menteri Supeno,5,5,5,5,5,5,15,15,Lengkap (Menunggu sinkronisasi final W08-T01/T02),Tidak ada siklus hilang; semua waktu layanan terukur (10-18 detik)
+CAM-B,B,Prapatan Pingit Jogjakarta,5,5,5,5,5,5,15,15,Lengkap (Menunggu sinkronisasi final W08-T01/T02),Siklus 6 pagi mengalami pergantian klip antara waktu gambar (11:55) dan mulai hijau (00:00); waktu layanan tetap terukur 16 detik
+CAM-C,C,Simpang Sugeng Jeroni (Bugisan) 1,5,5,5,5,5,5,15,15,Lengkap (Menunggu sinkronisasi final W08-T01/T02),Tidak ada siklus hilang; semua waktu layanan terukur (13-17 detik)
+TOTAL,A-B-C,Ketiga Lokasi CCTV,15,15,15,15,15,15,45,45,45/45 Siklus Terpenuhi,Seluruh 45 siklus berasal dari hari rekaman kalibrasi yang terpisah dari sampel uji

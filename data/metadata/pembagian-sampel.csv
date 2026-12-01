@@ -1,0 +1,7 @@
+id_kelompok_sampel,id_kamera,fase_virtual,lokasi_simpang,jenis_sampel,tanggal_rekaman,nama_video,jumlah_siklus_pagi,jumlah_siklus_siang,jumlah_siklus_sore,total_siklus,status_independensi,keterangan_cakupan
+SMP-CAL-A,CAM-A,A,Simpang APPI 2 - Jl. Menteri Supeno,Kalibrasi,03-11-2026,mentri supeno,5,5,5,15,Terpisah dari hari rekaman uji,Lengkap 15 siklus; variasi antrean rendah hingga padat
+SMP-CAL-B,CAM-B,B,Prapatan Pingit Jogjakarta,Kalibrasi,04-11-2026,Menteri Supeno,5,5,5,15,Terpisah dari hari rekaman uji,Lengkap 15 siklus; terdapat 1 kejadian pergantian klip pada siklus 6 pagi
+SMP-CAL-C,CAM-C,C,Simpang Sugeng Jeroni (Bugisan) 1,Kalibrasi,04-11-2026,Sugeng Jeroni 1,5,5,5,15,Terpisah dari hari rekaman uji,Lengkap 15 siklus; seluruh kendaraan kelompok awal selesai pada fase hijau yang sama
+SMP-TST-A,CAM-A,A,Simpang APPI 2 - Jl. Menteri Supeno,Pengujian,Berbeda dari 03-11-2026,Menunggu arsip rekaman uji CAM-A,5,5,5,15,Independen (hari berbeda),Disiapkan untuk evaluasi sistem pada sprint pengujian
+SMP-TST-B,CAM-B,B,Prapatan Pingit Jogjakarta,Pengujian,Berbeda dari 04-11-2026,Menunggu arsip rekaman uji CAM-B,5,5,5,15,Independen (hari berbeda),Disiapkan untuk evaluasi sistem pada sprint pengujian
+SMP-TST-C,CAM-C,C,Simpang Sugeng Jeroni (Bugisan) 1,Pengujian,Berbeda dari 04-11-2026,Menunggu arsip rekaman uji CAM-C,5,5,5,15,Independen (hari berbeda),Disiapkan untuk evaluasi sistem pada sprint pengujian
