@@ -2,10 +2,10 @@
 
 | Identitas | Nilai |
 |---|---|
-| Tim / sprint / minggu | KELOMPOK-10 / S01 / 3 |
-| Tugas / PIC | W03-T01 / Ramdhani |
-| Versi / tanggal | 0.2 / 25 November 2026 |
-| Status | Rancangan tersedia untuk review; belum merupakan bukti perakitan atau uji fisik |
+| Tim / sprint / minggu | KELOMPOK-10 / S01 Minggu 3 dan S03 Minggu 5 |
+| Tugas / PIC | W03-T01 dan W05-T01–W05-T03 / Ramdhani |
+| Versi / tanggal | Rancangan 0.2 / 25 November 2026. Catatan rakitan S03 / 1 Desember 2026. |
+| Status | Rancangan dan catatan uji dasar S03 tersedia untuk review |
 | Lokasi | `KELOMPOK-10/docs/perangkat/perakitan.md` |
 
 ## 1. Acuan dan komponen
@@ -49,7 +49,7 @@ GPIO pada tabel tidak tumpang tindih. Jalur flash, UART pemrograman, dan pin inp
 4. Hubungkan OLED VCC 3V3, GND, SDA32, SCL33 sesuai label modul aktual.
 5. Pasok papan melalui **satu sumber**: micro-USB adaptor saat operasi atau USB PC saat pemrograman. Jangan menggabungkan suplai USB, pin 5V, dan pin 3V3 sekaligus.
 6. Firmware mengatur semua keluaran padam sebelum menetapkan merah ketiga fase. Keadaan pin selama reset/sebelum firmware berjalan belum menjamin merah menyala; uji fisik mencatat perilakunya.
-7. Lakukan uji satu LED per pin, pemindaian/tampilan OLED, urutan transisi, dan daya. Isi bukti aktual minggu 5; foto/rekaan hasil tidak disertakan dalam rancangan ini.
+7. Lakukan uji satu LED per pin, pemindaian/tampilan OLED, urutan transisi, dan daya. Catat hasil pemeriksaan dan rujukan bukti aktual di bagian 8.
 
 ## 4. Tabel keluaran lampu
 
@@ -104,10 +104,23 @@ Lock memakai keadaan dan waktu lokal aktual, bukan penjumlahan timestamp server.
 | GPIO/LED/OLED, satu hijau, kuning/merah bersama | Ramdhani + Ikrom / minggu 5 dan uji integrasi | UJI-01, UJI-12, UJI-20; rekaman dan tabel ukur |
 | Pemicu, respons, lock, statis, pemulihan/duplikasi | Ramdhani + Putu + Ikrom / integrasi | UJI-04, UJI-13–UJI-19 |
 
-Perubahan pin/perangkat setelah review dicatat dengan alasan, versi pin map, firmware/config terdampak, dan uji ulang terkait. Status dokumen saat ini: rancangan lengkap, belum diuji pada perangkat.
+Perubahan pin/perangkat setelah review dicatat dengan alasan, versi pin map, firmware/config terdampak, dan uji ulang terkait. Hasil uji dasar pada rakitan S03 dicatat di bagian 8.
 
-## Catatan revisi 25 November 2026
+## 8. Catatan rakitan dan uji dasar S03
 
 Pemetaan pin pada dokumen ini disesuaikan dengan kode firmware ESP32 yang digunakan pada rakitan, yaitu fase A menggunakan GPIO 17/18/19, fase B menggunakan GPIO 21/22/23, dan fase C menggunakan GPIO 25/26/27. OLED menggunakan GPIO 32 untuk SDA dan GPIO 33 untuk SCL.
 
-Pemetaan tersebut berbeda dari Tabel 5.4 proposal revisi dan pemetaan pin pada rancangan sebelumnya. Tabel sambungan dalam dokumen ini telah disesuaikan dengan firmware. Berkas `configs/pins.example.json` dan `skema-rangkaian.svg` perlu diperiksa dan diselaraskan agar tidak menggunakan pemetaan lama. Penyesuaian dokumentasi ini belum menjadi bukti perubahan rangkaian fisik atau pengujian firmware.
+Acuan pemetaan S03 adalah [commit firmware Ramdhani 448f708](https://github.com/Nicy24782057/KELOMPOK-10/commit/448f7080192ea93553e44db55ca03838d0100bfd). [Skema sambungan](skema-rangkaian.svg), tabel pin pada bagian 2, dan [contoh konfigurasi pin](../../configs/pins.example.json) memakai pemetaan yang sama. Tabel 5.4 proposal revisi mencatat pemetaan rancangan sebelumnya.
+
+### Pemeriksaan dasar 1 Desember 2026
+
+Ramdhani dan Ikrom memeriksa urutan fase, tampilan OLED, dan catu daya pada prototipe. Rakitan dan tampilan OLED terdokumentasi pada [foto rangkaian](../../evidence/S03/rangkaian.jpeg) dan [foto OLED](../../evidence/S03/oled.jpeg).
+
+| Pemeriksaan | Hasil yang tercatat |
+|---|---|
+| Urutan lampu | A → B → C → A. Maksimal satu fase hijau selama siklus pemeriksaan. |
+| Durasi uji | Hijau 15 detik per fase, kuning 3 detik, dan semua merah 1 detik. |
+| OLED | Fase, status lampu, dan hitung mundur mengikuti keluaran lampu pada pemeriksaan dasar. |
+| Catu daya | ESP32 dipasok melalui kabel USB laptop. Laporan mencatat operasi stabil tanpa reset selama rekaman. |
+
+Rujukan hasil adalah [laporan pemeriksaan dasar W05-T04](../../evidence/S03/pemeriksaan-dasar.md) dan [rekaman urutan lampu 64,69 detik](../../evidence/S03/urutan-lampu.mp4).

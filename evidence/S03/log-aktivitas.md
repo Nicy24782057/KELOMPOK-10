@@ -26,9 +26,4 @@ Catatan kegiatan aktual pelaksana untuk Sprint 03 (Perakitan Prototipe) pada [RE
 
 ## Review PM — W05-T05
 
-PM Sprint 3 adalah Nicy Putra Pratama. Catatan awal merujuk pada kondisi `main` sebelum revisi Dani dan Ikrom diunggah. [Snapshot `96859ec`](https://github.com/Nicy24782057/KELOMPOK-10/commit/96859ec372dcaf3884821eb4bab45ac2e9feb2d8)
-
-| Tanggal | Sprint / minggu | ID tugas | Kegiatan | Hasil / progres | Lokasi bukti | Tindak lanjut |
-|---|---|---|---|---|---|---|
-| 1 Desember 2026 | S03 / Minggu 5 | W05-T05 | Pemeriksaan awal atas dokumen perakitan, skema, firmware, foto prototipe, rekaman lampu, dan laporan uji. | Firmware, foto, rekaman, dan laporan sudah tersedia. SVG pada snapshot masih memakai pin lama dan CSV uji dasar menunggu unggahan. | [Review PM di README](README.md#review-pm), [laporan uji](pemeriksaan-dasar.md), [video](urutan-lampu.mp4) | Cocokkan skema hasil revisi dengan firmware. Periksa empat baris CSV dan konfirmasi label OLED pada bukti uji. |
-| [Isi tanggal review akhir] | S03 / Minggu 5 | W05-T05 | [Isi pemeriksaan atas revisi yang sudah masuk main] | [Isi bukti yang diterima dan keputusan PM] | [Daftar commit pelaporan](README.md#commit-pelaporan-minggu-5) | [Isi tindak lanjut dan PIC bila ada] |
+*(Bagian ini diisi oleh Nicy Putra Pratama setelah meninjau hasil perakitan dan pemeriksaan seluruh PIC pada Minggu 5).*
