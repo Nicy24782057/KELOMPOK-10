@@ -19,8 +19,16 @@ Catatan kegiatan aktual pelaksana untuk Sprint 03 (Perakitan Prototipe) pada [RE
 
 ## Aktivitas Ramdhani — W05-T01, W05-T02, W05-T03
 
-*(Bagian ini diisi oleh Ramdhani terkait perakitan `docs/perangkat/perakitan.md`, foto `evidence/S03/rangkaian.jpg`, `evidence/S03/oled.jpg`, dan kode `firmware/esp32/`).*
+| Tanggal | Sprint / minggu | ID tugas | Pelaksana / PIC | Aktivitas aktual | Hasil / progres | Lokasi bukti | Kendala / tindak lanjut |
+|---|---|---|---|---|---|---|---|
+| 30 November 2026 | S03 / Minggu 5 | W05-T01–W05-T03 | Ramdhani | Mengunggah firmware lampu dan OLED, pemetaan pin rakitan, serta foto prototipe. | Firmware dasar dan bukti foto tersedia pada [commit 448f708](https://github.com/Nicy24782057/KELOMPOK-10/commit/448f7080192ea93553e44db55ca03838d0100bfd). | [`perakitan.md`](../../docs/perangkat/perakitan.md), [`pins.example.json`](../../configs/pins.example.json), [firmware ESP32](../../firmware/esp32/traffic_light_esp32/traffic_light_esp32.ino), [foto rangkaian](rangkaian.jpeg), [foto OLED](oled.jpeg) | Selaraskan skema dengan pemetaan GPIO firmware. |
+| 1 Desember 2026 | S03 / Minggu 5 | W05-T01–W05-T03 | Ramdhani | Memeriksa urutan lampu, interval transisi, OLED, dan suplai USB laptop bersama Ikrom. | Laporan mencatat urutan A → B → C → A, durasi 15/3/1 detik, tampilan OLED sesuai, dan catu stabil selama rekaman. | [Rekaman](urutan-lampu.mp4) dan [hasil pemeriksaan W05-T04](pemeriksaan-dasar.md) | Siapkan skema yang selaras dan catatan rakitan untuk review. |
 
 ## Review PM — W05-T05
 
-*(Bagian ini diisi oleh Nicy Putra Pratama setelah meninjau hasil perakitan dan pemeriksaan seluruh PIC pada Minggu 5).*
+PM Sprint 3 adalah Nicy Putra Pratama. Catatan awal merujuk pada kondisi `main` sebelum revisi Dani dan Ikrom diunggah. [Snapshot `96859ec`](https://github.com/Nicy24782057/KELOMPOK-10/commit/96859ec372dcaf3884821eb4bab45ac2e9feb2d8)
+
+| Tanggal | Sprint / minggu | ID tugas | Kegiatan | Hasil / progres | Lokasi bukti | Tindak lanjut |
+|---|---|---|---|---|---|---|
+| 1 Desember 2026 | S03 / Minggu 5 | W05-T05 | Pemeriksaan awal atas dokumen perakitan, skema, firmware, foto prototipe, rekaman lampu, dan laporan uji. | Firmware, foto, rekaman, dan laporan sudah tersedia. SVG pada snapshot masih memakai pin lama dan CSV uji dasar menunggu unggahan. | [Review PM di README](README.md#review-pm), [laporan uji](pemeriksaan-dasar.md), [video](urutan-lampu.mp4) | Cocokkan skema hasil revisi dengan firmware. Periksa empat baris CSV dan konfirmasi label OLED pada bukti uji. |
+| [Isi tanggal review akhir] | S03 / Minggu 5 | W05-T05 | [Isi pemeriksaan atas revisi yang sudah masuk main] | [Isi bukti yang diterima dan keputusan PM] | [Daftar commit pelaporan](README.md#commit-pelaporan-minggu-5) | [Isi tindak lanjut dan PIC bila ada] |
