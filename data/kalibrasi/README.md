@@ -3,7 +3,7 @@
 Dokumen ini menjelaskan struktur kolom, sumber rekaman, prosedur pengamatan, dan status kelengkapan dataset kalibrasi 45 siklus pada Sprint 4 (W08-T03).
 
 ## 1. Pembagian Siklus per CCTV
-- CAM-A (Fase A): Simpang APPI 2 - Jl. Menteri Supeno | 30 m | 1 lajur | 03-11-2026 | 15 siklus (5 pagi, 5 siang, 5 sore)
+- CAM-A (Fase A): Simpang APPI 2 - Jl. Menteri Supeno | 18 m | 1 lajur | 03-11-2026 | 15 siklus (5 pagi, 5 siang, 5 sore)
 - CAM-B (Fase B): Prapatan Pingit Jogjakarta | 36 m | 2 lajur | 04-11-2026 | 15 siklus (5 pagi, 5 siang, 5 sore)
 - CAM-C (Fase C): Simpang Sugeng Jeroni (Bugisan) 1 | 30 m | 2 lajur | 04-11-2026 | 15 siklus (5 pagi, 5 siang, 5 sore)
 

@@ -1,13 +1,41 @@
 # Log Aktivitas Pelaksana - Sprint 4
 
-## Minggu 6 (W06-T03)
-- 1 Desember 2026 | Ikrom Safei: Mencatat identitas sumber rekaman CCTV (CAM-A, CAM-B, CAM-C) ke data/metadata/sumber-rekaman.csv (Menunggu dimensi frame & roi-A/B/C.jpg dari Rizky).
+## Alur penyerahan proyek
 
-## Minggu 7 (W07-T03)
-- Menunggu snapshot deteksi dari Rizky (W07-T02) untuk mengisi evidence/S04/perbandingan-manual.csv.
+Pekerjaan dan pengujian dicatat per week dan kode tugas di salinan cadangan `KELOMPOK-10`. Setiap pencatatan menyertakan berkas hasil dan hal yang masih menunggu konfirmasi. Setelah seluruh week yang disepakati selesai dan hasilnya diperiksa, siapkan satu ZIP final untuk ditinjau dan di-push oleh pemilik repo. Semua pembaruan selama pengerjaan dilakukan di lingkungan cadangan.
 
-## Minggu 8 (W08-T03, W08-T04)
-- 1 Desember 2026 | Ikrom Safei: Menyusun panduan dataset (data/kalibrasi/README.md), rekap 45 siklus (evidence/S04/rekap-kalibrasi.csv), dan daftar pemisahan sampel (data/metadata/pembagian-sampel.csv).
+## Status Sprint 4
 
-## Minggu 9 (W09-T05)
-- 1 Desember 2026 | Ikrom Safei: Menyusun dokumen rencana uji dan kriteria penilaian parameter kalibrasi (docs/pengujian/rencana-uji.md).
+| Week | Tugas | Status dan bukti |
+|---|---|---|
+| W06 | T01, pembaca CCTV | Ketiga sumber lulus akses, dekode, dan uji umur buffer. Timestamp perekaman kamera belum tersedia. [Hasil uji](pemeriksaan-sumber.csv) |
+| W06 | T02, ROI dan panjang | Bukti ukur Google Maps dan konfigurasi tersedia. A APPI 18 m, B Pingit 36 m, C Bugisan 30 m. [Konfigurasi](../../configs/cameras.example.json) |
+| W06 | T03 dan T04, metadata dan review | Metadata tiga sumber dan gambar ROI tersedia di salinan cadangan. Dimensi pada rekaman kalibrasi mengikuti verifikasi W08. Peninjauan tim W06-T04 menunggu Nicy. [Metadata sumber](../../data/metadata/sumber-rekaman.csv) |
+| W07 | T01 dan T02, deteksi serta hitung ROI | Modul dan gambar deteksi tersedia. YOLO11s dipilih untuk pengembangan. [Manifest](../../models/manifest.csv) |
+| W07 | T03, pembanding manual | Acuan lengkap di salinan cadangan. A APPI 1, B Pingit 12, dan C Bugisan 23. Rincian per kelas tercatat pada ketiga snapshot. [Tabel pembanding](perbandingan-manual.csv) |
+| W07 | T04, evaluasi kandidat | Uji laptop selesai. YOLO11s dipilih untuk pengembangan. [Hasil laptop](perbandingan-manual-windows.csv) |
+| W07 | T05, review | Pemeriksaan teknis selesai dicatat. Peninjauan tim menunggu Nicy. [Catatan review](README.md#minggu-7) |
+
+## Minggu 6
+- 1 Desember 2026 | W06-T03, Ikrom Safei: Mencatat identitas sumber rekaman CCTV (CAM-A, CAM-B, CAM-C) ke data/metadata/sumber-rekaman.csv (Menunggu dimensi frame & roi-A/B/C.jpg dari Rizky).
+- 6 Desember 2026 | Pekerjaan W06-T01/T02 pada salinan kerja Rizky. Memeriksa kembali tiga snapshot pengembangan, mencocokkan SHA-256, dimensi, koordinat poligon, panjang, dan lajur dengan konfigurasi serta metadata. Gambar ROI A/B/C sudah diarsipkan. Mode `--check-sources` tersedia untuk mencatat akses, dekode, dan pemeriksaan umur per sumber. Pemeriksaan sumber aktif menunggu akses. Bukti ukur Google Maps masih perlu dilampirkan untuk verifikasi ukuran fisik.
+- Pemeriksaan W06 mencakup 11 skenario dengan pembaca uji, termasuk kegagalan membuka sumber, kegagalan dekode, dimensi berubah, timestamp sumber kosong, frame kedaluwarsa, dan keluaran CSV. Ketiga baris sumber aktif tercatat belum dikonfigurasi pada lingkungan pemeriksaan.
+- 6 Desember 2026 sekitar 14.56 WIB | W06-T01/T02. Tiga tautan HLS dari tim dipasangkan ke fase A/B/C dan diperiksa melalui HTTPS. Ketiga permintaan kehabisan waktu dari lingkungan pemeriksaan. Hasil dicatat di `pemeriksaan-sumber.csv`. Panduan bukti titik awal, titik akhir, dan panjang Google Maps ditambahkan pada dokumen konfigurasi kamera.
+- 6 Desember 2026 | W06-T01. Pengguna melaporkan bahwa playlist dapat diputar live pada perangkatnya. Penyiapan paket uji Windows memakai tautan yang sudah dipetakan dan mengisi CSV secara otomatis. Alur keluaran diverifikasi dengan data uji untuk frame sesuai ROI, ukuran berbeda, dan sumber gagal dibuka. Pengujian live melalui pembaca lokal masih menunggu CSV dari perangkat tim.
+- 6 Desember 2026, 15.08–15.09 WIB | W06-T01. Hasil uji Windows diterima dan dimasukkan ke `pemeriksaan-sumber.csv`. Ketiga stream terbuka dan lulus dekode. Ukuran live A dan B 1280 × 720, sedangkan C 1920 × 1080, sesuai konfigurasi. CSV mencatat waktu penerimaan untuk setiap kamera. Penilaian umur frame masih tertunda.
+- 6 Desember 2026 | W06-T02. Bukti pengukuran Google Maps A/B/C diarsipkan. Panjang APPI 2 diperbarui menjadi 18 m pada konfigurasi, dataset, laporan, dan hitungan turunan.
+- 6 Desember 2026 | W06-T01. Pemeriksaan kini dapat mencatat umur frame dalam buffer, dasar waktu, dan batas uji. Paket Windows memakai batas sementara 1.000 ms dan menunggu uji ulang di laptop tim.
+- 6 Desember 2026, 15.43 WIB | W06-T01. Uji ulang live dari laptop tim lulus akses, dekode, pemeriksaan dimensi, dan batas umur buffer sementara 1.000 ms. Hasil ukur A 1,158 ms, B 0,641 ms, dan C 1,223 ms dicatat di `pemeriksaan-sumber.csv`. Timestamp perekaman kamera belum tersedia pada hasil uji.
+
+## Minggu 7
+- W07-T03, Ikrom Safei: Menunggu snapshot deteksi dari Rizky (W07-T02) untuk mengisi evidence/S04/perbandingan-manual.csv.
+- 6 Desember 2026 | Pemeriksaan W07-T02/T04. Aturan titik di dalam, di batas, dan di luar ROI serta kasus nol deteksi diperiksa. Perbedaan hitungan pada tabel kandidat cocok dengan nilai yang tercatat. Acuan manual A masih sementara. Evaluasi ulang pada laptop implementasi masih diperlukan.
+- 6 Desember 2026 | W07-T04. Memastikan identitas tiga gambar asli dan memeriksa ulang acuan visual A pada ROI 18 m. Menyiapkan paket Windows untuk mengukur galat hitungan, waktu inferensi, dan RAM YOLO11n serta YOLO11s. Simulasi menghasilkan enam baris pembanding dan enam gambar deteksi. Hasil inferensi laptop dan konfirmasi acuan manual A masih tertunda.
+- 6 Desember 2026, 18.36 WIB | W07-T04. Enam hasil laptop Windows diterima dan diverifikasi pada gambar, ROI, dan bobot yang sama. YOLO11s dipilih untuk pengembangan W07-T01. Di fase C, YOLO11s menghitung 18 kendaraan dari acuan 22. [Perbandingan Windows](perbandingan-manual-windows.csv) · [Lingkungan uji](lingkungan-yolo-w07-windows.json) · [Laporan evaluasi](../../docs/pengujian/pemeriksaan-awal-ai.md)
+- 6 Desember 2026 | W07-T03. Tiga gambar asli pada paket uji W07 telah dicocokkan berdasarkan SHA-256. Total B dan C sudah tercatat. Pengguna mengonfirmasi satu motor pada snapshot APPI A `10:57:22` di dalam ROI 18 m. [ROI A](roi-A.jpg) · [ROI B](roi-B.jpg) · [ROI C](roi-C.jpg)
+- 6 Desember 2026 | W07-T03. Pengguna menegaskan bahwa acuan Week 7 memakai total kendaraan per snapshot dengan satu unit untuk setiap kendaraan yang memenuhi aturan ROI. Tabel pembanding dan pembagian kerja di salinan cadangan mengikuti keputusan ini. Redaksi W07-T03 pada [issue GitHub #30](https://github.com/Nicy24782057/KELOMPOK-10/issues/30) masih mencantumkan rincian per kelas dan dicatat untuk penyelarasan saat review.
+- 6 Desember 2026 | W07-T03. Rincian per kelas dicatat untuk evaluasi deteksi sesuai daftar tugas. Jumlah kendaraan untuk kepadatan tetap dihitung satu unit per kendaraan. Hasil AI per kelas diambil dari uji laptop dan dimasukkan ke laporan. Rincian manual APPI terkonfirmasi. Rincian manual Pingit dan Bugisan sedang ditelusuri dari catatan tim.
+- 6 Desember 2026 | W07-T03. Pengguna melaporkan hitung ulang Pingit 5 mobil, sekitar 6 motor, dan 1 truk serta Bugisan 2 mobil, sekitar 20 motor, dan 1 truk. Dua kotak motor terpotong di bagian bawah snapshot Bugisan memiliki titik tengah sisi bawah di luar ROI. Hitung ulang dicatat untuk pemeriksaan berikutnya. [Laporan evaluasi](../../docs/pengujian/pemeriksaan-awal-ai.md)
+- 6 Desember 2026 | W07-T03/T04. Memeriksa frame asli dan menjalankan ulang keputusan ROI pada kotak deteksi Windows dengan dua titik acuan. Di Pingit, pusat kotak menghasilkan total sama dengan aturan W07 dan rincian kelas berbeda. Terdapat pula satu becak berlabel `car`. Di Bugisan, satu motor yang terpotong di kiri depan berada di dalam ROI, sementara dua motor terpotong di tengah dan kanan berada di luar menurut aturan W07. Daftar objek manual pada hitung ulang masih perlu dicocokkan. [Pemeriksaan titik dan kelas](../../docs/pengujian/pemeriksaan-awal-ai.md#pemeriksaan-titik-acuan-dan-kelas-kendaraan)
+- 6 Desember 2026 | W07-T03/T04. Rincian hitung ulang pengguna dipakai sebagai acuan W07. Pingit berisi 5 mobil, 6 motor, dan 1 truk. Bugisan berisi 2 mobil, 20 motor, dan 1 truk. Bus tercatat 0 berdasarkan rincian yang disampaikan. Selisih dan kepadatan dihitung ulang terhadap total 12 dan 23. Acuan saat uji laptop terdokumentasi pada CSV arsip. [Pembanding terkini](perbandingan-manual.csv)
+- 6 Desember 2026 | W07-T05. Varian, kelas, setelan, aturan titik ROI, SHA-256 tiga snapshot, dan enam baris pembanding diperiksa pada salinan cadangan. Catatan siap ditinjau Nicy. [Catatan review](README.md#minggu-7)

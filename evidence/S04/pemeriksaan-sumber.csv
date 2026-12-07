@@ -1,0 +1,13 @@
+phase,camera_id,input_kind,width_px,height_px,sha256,decode_status,frame_source_ts,frame_received_ts,age_status,status_akses_stream,reason,age_basis,max_frame_age_ms,frame_age_ms
+A,cctv-A,snapshot_pengembangan,1280,720,cd7de5c54b97c289ad97612b622d160a4381a1af836d5287a65d904d0b197d78,lulus,,,belum_dapat_diukur_dari_snapshot,belum_diuji,Bukti snapshot pengembangan. Timestamp layar tercetak pada gambar.,,,
+B,cctv-B,snapshot_pengembangan,1280,720,6b26afcf3731b18d75e60e0b16f81fa3d7dcbd80982dbafe37a190b364904f8f,lulus,,,belum_dapat_diukur_dari_snapshot,belum_diuji,Bukti snapshot pengembangan. Timestamp layar tercetak pada gambar.,,,
+C,cctv-C,snapshot_pengembangan,1920,1080,7b789323050e6cf5d28e9d2c1960730d72ea08c235ebe621738eef88ca5f2ccc,lulus,,,belum_dapat_diukur_dari_snapshot,belum_diuji,Bukti snapshot pengembangan. Timestamp layar tercetak pada gambar.,,,
+A,cctv-A,tautan_hls_dari_tim,,,,belum_diuji,,,belum_diuji,waktu_habis_https,2026-12-06 14:56 WIB. Permintaan HTTPS kehabisan waktu dalam batas 5 detik. Frame live belum dapat dibaca.,,,
+B,cctv-B,tautan_hls_dari_tim,,,,belum_diuji,,,belum_diuji,waktu_habis_https,2026-12-06 14:56 WIB. Permintaan HTTPS kehabisan waktu dalam batas 5 detik. Frame live belum dapat dibaca.,,,
+C,cctv-C,tautan_hls_dari_tim,,,,belum_diuji,,,belum_diuji,waktu_habis_https,2026-12-06 14:56 WIB. Permintaan HTTPS kehabisan waktu dalam batas 5 detik. Frame live belum dapat dibaca.,,,
+A,cctv-A,sumber_konfigurasi_lokal,1280,720,,lulus,,2026-12-06T08:08:57.714063+00:00,dasar_dan_batas_umur_belum_dikonfigurasi,terbuka,dasar_dan_batas_umur_belum_dikonfigurasi,,,
+B,cctv-B,sumber_konfigurasi_lokal,1280,720,,lulus,,2026-12-06T08:08:59.917739+00:00,dasar_dan_batas_umur_belum_dikonfigurasi,terbuka,dasar_dan_batas_umur_belum_dikonfigurasi,,,
+C,cctv-C,sumber_konfigurasi_lokal,1920,1080,,lulus,,2026-12-06T08:09:02.019001+00:00,dasar_dan_batas_umur_belum_dikonfigurasi,terbuka,dasar_dan_batas_umur_belum_dikonfigurasi,,,
+A,cctv-A,sumber_konfigurasi_lokal,1280,720,,lulus,,2026-12-06T08:43:41.433281+00:00,lulus,terbuka,,server_buffer_residence,1000,1.158
+B,cctv-B,sumber_konfigurasi_lokal,1280,720,,lulus,,2026-12-06T08:43:43.915497+00:00,lulus,terbuka,,server_buffer_residence,1000,0.641
+C,cctv-C,sumber_konfigurasi_lokal,1920,1080,,lulus,,2026-12-06T08:43:46.172798+00:00,lulus,terbuka,,server_buffer_residence,1000,1.223

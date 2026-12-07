@@ -1,0 +1,31 @@
+{
+  "started_at": "2026-12-06T18:36:48+07:00",
+  "os": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "cpu_logical": 16,
+  "ram_total_mib": 15677,
+  "python": "3.14.3",
+  "packages": {
+    "ultralytics": "8.4.226",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "psutil": "7.2.2",
+    "numpy": "2.5.5"
+  },
+  "device": "cpu",
+  "settings": {
+    "imgsz": 1280,
+    "conf": 0.25,
+    "iou": 0.5,
+    "agnostic_nms": true,
+    "max_det": 300
+  },
+  "phase_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "repeat_per_phase": 4,
+  "config_sha256": "926f2fb88f075f47688f543d14d95be07b8a3425b3ad4cc708c879e99503cee3"
+}

@@ -13,7 +13,7 @@ Dokumen ini merangkum seluruh hasil pengamatan aktual data kalibrasi yang telah 
 * **Identitas Pengamatan:**
   * **Lokasi:** SIMPANG APPI 2 - JL. MENTRI SUPENO
   * **Arah yang diamati:** Barat Daya
-  * **Panjang ROI:** $30\text{ m}$ | **Jumlah lajur:** $1$
+  * **Panjang ROI:** $18\text{ m}$ | **Jumlah lajur:** $1$ [Bukti ukur APPI](../../evidence/S04/ukur-roi-A.webp)
   * **Batas depan ROI:** Batas depan zebra cross | **Batas belakang:** Gang
   * **Tanggal rekaman:** 03-11-2026 | **Nama video:** `mentri supeno`
   * **Pengamat:** Ikrom Safei
