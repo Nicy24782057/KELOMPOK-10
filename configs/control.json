@@ -1,0 +1,441 @@
+{
+  "schema_version": "1.0",
+  "example_only": false,
+  "runtime_enabled": false,
+  "config_status": "draft_unverified",
+  "control_config_version": "s04-w09-t02-draft-v1",
+  "controller_id": "esp32-01",
+  "phase_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "timing": {
+    "trigger_remaining_s": 1,
+    "response_target_ms": 3000,
+    "yellow_s": 3,
+    "all_red_s": 1,
+    "startup_all_red_s": 1,
+    "lock_boundary": "before_all_red",
+    "clock": "esp32_monotonic",
+    "timing_tolerance_ms": null
+  },
+  "mqtt": {
+    "protocol": "3.1.1",
+    "host": "mqtt.example.invalid",
+    "port": 8883,
+    "tls_required": true,
+    "verify_server_certificate": true,
+    "verify_server_hostname": true,
+    "allow_anonymous": false,
+    "username_env": "MQTT_USERNAME",
+    "password_env": "MQTT_PASSWORD",
+    "ca_file_env": "MQTT_CA_FILE",
+    "topic_prefix": "traffic/esp32-01",
+    "delivery": {
+      "trigger": {
+        "qos": 1,
+        "retain": false
+      },
+      "measurement": {
+        "qos": 1,
+        "retain": false
+      },
+      "plan": {
+        "qos": 1,
+        "retain": false
+      },
+      "ack": {
+        "qos": 1,
+        "retain": false
+      },
+      "status": {
+        "qos": 1,
+        "retain": false
+      }
+    }
+  },
+  "data": {
+    "density_unit": "kendaraan/km/lajur",
+    "count_unit": "kendaraan",
+    "snapshot_policy": "one_full_frame_per_unique_trigger",
+    "measurement_path": "internal_ai_to_backend",
+    "measurement_mqtt_purpose": "logging_copy"
+  },
+  "phases": {
+    "A": {
+      "camera_id": "cctv-A",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "parameter_version": "s04-w09-t02-draft-v1-A",
+      "parameter_status": "draft_unverified",
+      "observation_example": {
+        "length_m": 18,
+        "lanes": 1,
+        "frame_age_basis": "server_buffer_residence",
+        "max_buffer_residence_ms": 1000,
+        "max_source_age_ms": null,
+        "source_age_known": false,
+        "geometry_verified": false,
+        "roi_version": "roi-A-20261202T104410Z-f7f0e6f6-maps-v2"
+      },
+      "thresholds": {
+        "k1": 1180.5555555555557,
+        "k2": 1541.6666666666667,
+        "unit": "kendaraan/km/lajur"
+      },
+      "green": {
+        "base_s": 15,
+        "add_s": {
+          "rendah": 0,
+          "sedang": 12,
+          "tinggi": 12
+        },
+        "category_s": {
+          "rendah": 15,
+          "sedang": 27,
+          "tinggi": 27
+        },
+        "min_s": 5,
+        "max_s": 40,
+        "static_s": 27,
+        "static_verified": false,
+        "final_category_s": {
+          "rendah": 15,
+          "sedang": 27,
+          "tinggi": 27
+        },
+        "bounds_status": "example_pending_approval",
+        "static_basis": "max_final_category_duration_provisional"
+      },
+      "calibration": {
+        "dataset_version": "observasi-sha256-6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421",
+        "report_path": "docs/kalibrasi/hasil-kalibrasi.md",
+        "cluster_centers": [
+          990.7407407407409,
+          1370.3703703703704,
+          1712.962962962963
+        ],
+        "cluster_sizes": [
+          6,
+          18,
+          6
+        ],
+        "kmeans_settings": {
+          "random_state": 42,
+          "n_init": 20,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "coverage_final_by_category": {
+          "rendah": 100.0,
+          "sedang": 94.44444444444444,
+          "tinggi": 100.0
+        },
+        "dataset_path": "data/kalibrasi/observasi.csv",
+        "sklearn_version": "1.8.0",
+        "numpy_version": "2.3.5",
+        "coverage_status": "conditional_on_observer_report",
+        "category_details": {
+          "rendah": {
+            "n": 6,
+            "complete": 6,
+            "rank": 6,
+            "method": "P90 nearest-rank",
+            "raw_s": 15,
+            "raw_coverage_pct": 100.0,
+            "proposed_s": 15,
+            "final_s": 15,
+            "success": 6,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          },
+          "sedang": {
+            "n": 18,
+            "complete": 18,
+            "rank": 17,
+            "method": "P90 nearest-rank",
+            "raw_s": 27,
+            "raw_coverage_pct": 94.44444444444444,
+            "proposed_s": 27,
+            "final_s": 27,
+            "success": 17,
+            "coverage_pct": 94.44444444444444,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          },
+          "tinggi": {
+            "n": 6,
+            "complete": 6,
+            "rank": 6,
+            "method": "P90 nearest-rank",
+            "raw_s": 25,
+            "raw_coverage_pct": 100.0,
+            "proposed_s": 27,
+            "final_s": 27,
+            "success": 6,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          }
+        },
+        "static_coverage_pct": 96.66666666666667,
+        "parameter_frozen_for_runtime": false
+      }
+    },
+    "B": {
+      "camera_id": "cctv-B",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "parameter_version": "s04-w09-t02-draft-v1-B",
+      "parameter_status": "draft_unverified",
+      "observation_example": {
+        "length_m": 36,
+        "lanes": 2,
+        "frame_age_basis": "server_buffer_residence",
+        "max_buffer_residence_ms": 1000,
+        "max_source_age_ms": null,
+        "source_age_known": false,
+        "geometry_verified": false,
+        "roi_version": "roi-B-20261202T105008Z-b3c1937b-maps-v1"
+      },
+      "thresholds": {
+        "k1": 255.78703703703704,
+        "k2": 398.14814814814815,
+        "unit": "kendaraan/km/lajur"
+      },
+      "green": {
+        "base_s": 18,
+        "add_s": {
+          "rendah": 0,
+          "sedang": 0,
+          "tinggi": 0
+        },
+        "category_s": {
+          "rendah": 18,
+          "sedang": 18,
+          "tinggi": 18
+        },
+        "min_s": 5,
+        "max_s": 40,
+        "static_s": 18,
+        "static_verified": false,
+        "final_category_s": {
+          "rendah": 18,
+          "sedang": 18,
+          "tinggi": 18
+        },
+        "bounds_status": "example_pending_approval",
+        "static_basis": "max_final_category_duration_provisional"
+      },
+      "calibration": {
+        "dataset_version": "observasi-sha256-6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421",
+        "report_path": "docs/kalibrasi/hasil-kalibrasi.md",
+        "cluster_centers": [
+          194.44444444444446,
+          317.1296296296296,
+          479.16666666666663
+        ],
+        "cluster_sizes": [
+          16,
+          12,
+          2
+        ],
+        "kmeans_settings": {
+          "random_state": 42,
+          "n_init": 20,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "coverage_final_by_category": {
+          "rendah": 93.75,
+          "sedang": 91.66666666666667,
+          "tinggi": 100.0
+        },
+        "dataset_path": "data/kalibrasi/observasi.csv",
+        "sklearn_version": "1.8.0",
+        "numpy_version": "2.3.5",
+        "coverage_status": "conditional_on_observer_report",
+        "category_details": {
+          "rendah": {
+            "n": 16,
+            "complete": 16,
+            "rank": 15,
+            "method": "P90 nearest-rank",
+            "raw_s": 18,
+            "raw_coverage_pct": 93.75,
+            "proposed_s": 18,
+            "final_s": 18,
+            "success": 15,
+            "coverage_pct": 93.75,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          },
+          "sedang": {
+            "n": 12,
+            "complete": 11,
+            "rank": 11,
+            "method": "cakupan dengan penyebut seluruh sampel",
+            "raw_s": 18,
+            "raw_coverage_pct": 91.66666666666667,
+            "proposed_s": 18,
+            "final_s": 18,
+            "success": 11,
+            "coverage_pct": 91.66666666666667,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          },
+          "tinggi": {
+            "n": 2,
+            "complete": 2,
+            "rank": 2,
+            "method": "P90 nearest-rank",
+            "raw_s": 18,
+            "raw_coverage_pct": 100.0,
+            "proposed_s": 18,
+            "final_s": 18,
+            "success": 2,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          }
+        },
+        "static_coverage_pct": 93.33333333333333,
+        "parameter_frozen_for_runtime": false
+      }
+    },
+    "C": {
+      "camera_id": "cctv-C",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "parameter_version": "s04-w09-t02-draft-v1-C",
+      "parameter_status": "draft_unverified",
+      "observation_example": {
+        "length_m": 30,
+        "lanes": 2,
+        "frame_age_basis": "server_buffer_residence",
+        "max_buffer_residence_ms": 1000,
+        "max_source_age_ms": null,
+        "source_age_known": false,
+        "geometry_verified": false,
+        "roi_version": "roi-C-20261202T105057Z-bb303b4e-maps-v1"
+      },
+      "thresholds": {
+        "k1": 342.67676767676767,
+        "k2": 489.50216450216453,
+        "unit": "kendaraan/km/lajur"
+      },
+      "green": {
+        "base_s": 12,
+        "add_s": {
+          "rendah": 0,
+          "sedang": 0,
+          "tinggi": 0
+        },
+        "category_s": {
+          "rendah": 12,
+          "sedang": 12,
+          "tinggi": 12
+        },
+        "min_s": 5,
+        "max_s": 40,
+        "static_s": 12,
+        "static_verified": false,
+        "final_category_s": {
+          "rendah": 12,
+          "sedang": 12,
+          "tinggi": 12
+        },
+        "bounds_status": "example_pending_approval",
+        "static_basis": "max_final_category_duration_provisional"
+      },
+      "calibration": {
+        "dataset_version": "observasi-sha256-6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421",
+        "report_path": "docs/kalibrasi/hasil-kalibrasi.md",
+        "cluster_centers": [
+          261.11111111111114,
+          424.24242424242425,
+          554.7619047619048
+        ],
+        "cluster_sizes": [
+          12,
+          11,
+          7
+        ],
+        "kmeans_settings": {
+          "random_state": 42,
+          "n_init": 20,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "coverage_final_by_category": {
+          "rendah": 100.0,
+          "sedang": 90.9090909090909,
+          "tinggi": 100.0
+        },
+        "dataset_path": "data/kalibrasi/observasi.csv",
+        "sklearn_version": "1.8.0",
+        "numpy_version": "2.3.5",
+        "coverage_status": "conditional_on_observer_report",
+        "category_details": {
+          "rendah": {
+            "n": 12,
+            "complete": 12,
+            "rank": 11,
+            "method": "P90 nearest-rank",
+            "raw_s": 12,
+            "raw_coverage_pct": 100.0,
+            "proposed_s": 12,
+            "final_s": 12,
+            "success": 12,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          },
+          "sedang": {
+            "n": 11,
+            "complete": 11,
+            "rank": 10,
+            "method": "P90 nearest-rank",
+            "raw_s": 12,
+            "raw_coverage_pct": 90.9090909090909,
+            "proposed_s": 12,
+            "final_s": 12,
+            "success": 10,
+            "coverage_pct": 90.9090909090909,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          },
+          "tinggi": {
+            "n": 7,
+            "complete": 7,
+            "rank": 7,
+            "method": "P90 nearest-rank",
+            "raw_s": 12,
+            "raw_coverage_pct": 100.0,
+            "proposed_s": 12,
+            "final_s": 12,
+            "success": 7,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending"
+          }
+        },
+        "static_coverage_pct": 96.66666666666667,
+        "parameter_frozen_for_runtime": false
+      }
+    }
+  },
+  "deployment_gates": [
+    "disable_example_mode_only_after_review",
+    "validate_camera_config_and_frame_freshness",
+    "freeze_model_and_calibrated_parameters",
+    "verify_local_static_durations",
+    "complete_mqtt_tls_and_gpio_checks"
+  ],
+  "notes": [
+    "Kandidat offline dari data rekap 90 siklus; bukan konfigurasi operasi.",
+    "Batas 5–40 s berasal dari control.example.json, sementara untuk simulasi; belum disepakati/diuji.",
+    "Statis kandidat = durasi akhir kategori tertinggi per fase; belum diverifikasi di ESP32.",
+    "MQTT dan timing contoh belum dikonfigurasi untuk operasi; runtime_enabled tetap false.",
+    "Rekap dan konfirmasi PIC mendukung pengukuran, tetapi video/frame/anotasi belum diaudit independen."
+  ]
+}
