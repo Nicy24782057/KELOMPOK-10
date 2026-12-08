@@ -88,10 +88,15 @@ class PembacaCCTV:
 
     def snapshot(self, max_age_ms, *, age_basis):
         """Ambil frame utuh. Nilai dasar umur harus ditetapkan untuk setiap sumber."""
-        frame, reason, _ = self._evaluasi_snapshot(max_age_ms, age_basis=age_basis)
+        frame, reason, _ = self.snapshot_dengan_umur(max_age_ms, age_basis=age_basis)
+        return frame, reason
+
+    def snapshot_dengan_umur(self, max_age_ms, *, age_basis):
+        """Ambil frame dan hasil penilaian umur dari snapshot yang sama."""
+        frame, reason, age_ms = self._evaluasi_snapshot(max_age_ms, age_basis=age_basis)
         if frame is None:
-            return None, reason
-        return replace(frame, image=frame.image.copy()), None
+            return None, reason, age_ms
+        return replace(frame, image=frame.image.copy()), None, age_ms
 
     def periksa_umur(self, max_age_ms, *, age_basis):
         """Kembalikan umur terukur (ms) dan alasan, jika validasi gagal."""

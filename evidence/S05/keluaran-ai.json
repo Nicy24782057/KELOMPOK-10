@@ -1,0 +1,121 @@
+{
+  "task": "S05-W10-T01",
+  "mode": "replay_lokal",
+  "scope": "Keluaran fungsi internal AI dari replay frame. Broker MQTT, ESP32, dan stream CCTV aktif tidak dijalankan.",
+  "base_commit": "8c5c6c5fb831f9fd47a923d8782e5d430a0b4026",
+  "run": {
+    "python": "3.12.16",
+    "settings": {
+      "device": "cpu",
+      "imgsz": 1280,
+      "conf": 0.25,
+      "iou": 0.5,
+      "agnostic_nms": true,
+      "max_det": 300
+    },
+    "packages": {
+      "ultralytics": "8.4.228",
+      "torch": "2.7.1+cpu",
+      "torchvision": "0.22.1+cpu",
+      "opencv-python": "5.1.0.95",
+      "numpy": "2.3.5"
+    },
+    "camera_config_path": "configs/cameras.example.json",
+    "camera_config_override": {
+      "config_version": "s04-roi-maps-v2-w10-replay",
+      "cameras.B.max_frame_age_ms": 1000
+    },
+    "weights_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5"
+  },
+  "cases": {
+    "frame_pingit": {
+      "input": "evidence/S04/snapshot-pengembangan/B.png",
+      "input_sha256": "6b26afcf3731b18d75e60e0b16f81fa3d7dcbd80982dbafe37a190b364904f8f",
+      "measurement": {
+        "measurement_id": "b7d93b0f4b5b49108699d35a20731d65",
+        "camera_id": "cctv-B",
+        "phase": "B",
+        "frame_id": "457de186a68a4358a41fe36022a7242f",
+        "valid": true,
+        "reason": null,
+        "vehicle_count": 11,
+        "class_counts": {
+          "car": 7,
+          "motorcycle": 3,
+          "bus": 0,
+          "truck": 1
+        },
+        "density_k": 152.77777777777777,
+        "density_unit": "kendaraan/km/lajur",
+        "length_m": 36,
+        "lanes": 2,
+        "frame_source_ts": null,
+        "frame_received_ts": "2026-12-08T19:27:16.341137+00:00",
+        "frame_selected_ts": "2026-12-08T19:27:16.350730+00:00",
+        "frame_age_basis": "server_buffer_residence",
+        "frame_age_ms": 0.40689400003657283,
+        "source_age_known": false,
+        "config_version": "s04-roi-maps-v2-w10-replay",
+        "model_version": "yolo11s-pretrained-v8.4.0@sha256:85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+        "inference_version": "w10-replay-2dda3e282d15"
+      }
+    },
+    "frame_nol": {
+      "input": "Gambar PNG hitam sintetis 1280 × 720",
+      "measurement": {
+        "measurement_id": "5116068b492d4e509179421b874017fc",
+        "camera_id": "cctv-B",
+        "phase": "B",
+        "frame_id": "22f10af92fa24440bf638e79cb5f9370",
+        "valid": true,
+        "reason": null,
+        "vehicle_count": 0,
+        "class_counts": {
+          "car": 0,
+          "motorcycle": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "density_k": 0.0,
+        "density_unit": "kendaraan/km/lajur",
+        "length_m": 36,
+        "lanes": 2,
+        "frame_source_ts": null,
+        "frame_received_ts": "2026-12-08T19:27:17.821430+00:00",
+        "frame_selected_ts": "2026-12-08T19:27:17.822161+00:00",
+        "frame_age_basis": "server_buffer_residence",
+        "frame_age_ms": 0.49720700002353624,
+        "source_age_known": false,
+        "config_version": "s04-roi-maps-v2-w10-replay",
+        "model_version": "yolo11s-pretrained-v8.4.0@sha256:85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+        "inference_version": "w10-replay-2dda3e282d15"
+      }
+    },
+    "frame_gagal": {
+      "input": "Byte PNG rusak dengan frame valid masih tersimpan di buffer",
+      "measurement": {
+        "measurement_id": "ee6204dc2b864d61bc7e2a2ff32fdf15",
+        "camera_id": "cctv-B",
+        "phase": "B",
+        "frame_id": null,
+        "valid": false,
+        "reason": "decode_failed",
+        "vehicle_count": null,
+        "class_counts": null,
+        "density_k": null,
+        "density_unit": "kendaraan/km/lajur",
+        "length_m": 36,
+        "lanes": 2,
+        "frame_source_ts": null,
+        "frame_received_ts": null,
+        "frame_selected_ts": null,
+        "frame_age_basis": "server_buffer_residence",
+        "frame_age_ms": null,
+        "source_age_known": false,
+        "config_version": "s04-roi-maps-v2-w10-replay",
+        "model_version": "yolo11s-pretrained-v8.4.0@sha256:85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+        "inference_version": "w10-replay-2dda3e282d15"
+      }
+    }
+  }
+}
