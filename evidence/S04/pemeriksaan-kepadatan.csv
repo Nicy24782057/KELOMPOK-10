@@ -1,0 +1,22 @@
+kasus,sumber,jumlah_kendaraan,panjang_m,jumlah_lajur,harapan,hasil,status,catatan
+APPI pagi 1,fungsi estimasi,32,18,1,1777.7777777777778,1777.7777777777778,LULUS,
+Pingit,fungsi estimasi,12,36,2,166.66666666666666,166.66666666666666,LULUS,
+Bugisan,fungsi estimasi,23,30,2,383.3333333333333,383.3333333333333,LULUS,
+nol kendaraan,fungsi estimasi,0,18,1,0.0,0.0,LULUS,
+panjang pecahan,fungsi estimasi,2,12.5,2,80.0,80.0,LULUS,
+jumlah tidak tersedia,fungsi estimasi,,18,1,null | jumlah_kendaraan_tidak_sah,null | jumlah_kendaraan_tidak_sah,LULUS,
+jumlah negatif,fungsi estimasi,-1,18,1,null | jumlah_kendaraan_tidak_sah,null | jumlah_kendaraan_tidak_sah,LULUS,
+jumlah pecahan,fungsi estimasi,1.5,18,1,null | jumlah_kendaraan_tidak_sah,null | jumlah_kendaraan_tidak_sah,LULUS,
+jumlah boolean,fungsi estimasi,True,18,1,null | jumlah_kendaraan_tidak_sah,null | jumlah_kendaraan_tidak_sah,LULUS,
+panjang nol,fungsi estimasi,1,0,1,null | panjang_roi_tidak_sah,null | panjang_roi_tidak_sah,LULUS,
+panjang NaN,fungsi estimasi,1,nan,1,null | panjang_roi_tidak_sah,null | panjang_roi_tidak_sah,LULUS,
+panjang tak hingga,fungsi estimasi,1,inf,1,null | panjang_roi_tidak_sah,null | panjang_roi_tidak_sah,LULUS,
+lajur nol,fungsi estimasi,1,18,0,null | jumlah_lajur_tidak_sah,null | jumlah_lajur_tidak_sah,LULUS,
+lajur pecahan,fungsi estimasi,1,18,1.5,null | jumlah_lajur_tidak_sah,null | jumlah_lajur_tidak_sah,LULUS,
+hasil di luar rentang,fungsi estimasi,1,1e-308,1,null | kepadatan_di_luar_rentang,null | kepadatan_di_luar_rentang,LULUS,
+hitung ulang 90 siklus,observasi.csv di main,,,,90,90,LULUS,Acuan rasio Fraction; 30 siklus per kamera. Membandingkan aritmetika.
+snapshot satu kendaraan,CLI snapshot,1,18,1,55.55555555555556,55.55555555555556,LULUS,CLI sebenarnya dengan dekoder dan detektor pengganti; ROI dan JSON diproses oleh kode proyek.
+snapshot kosong,CLI snapshot,0,36,2,0.0,0.0,LULUS,CLI sebenarnya dengan dekoder dan detektor pengganti; ROI dan JSON diproses oleh kode proyek.
+berkas frame tidak tersedia,CLI snapshot,,,,null | berkas_gambar_tidak_dapat_dibaca,null | berkas_gambar_tidak_dapat_dibaca,LULUS,CLI sebenarnya dengan dekoder dan detektor pengganti; ROI dan JSON diproses oleh kode proyek.
+dimensi frame berbeda dari ROI,CLI snapshot,,,,null | dimensi_frame_berbeda_dari_roi,null | dimensi_frame_berbeda_dari_roi,LULUS,CLI sebenarnya dengan dekoder dan detektor pengganti; ROI dan JSON diproses oleh kode proyek.
+hasil snapshot di luar rentang,CLI snapshot,1,1e-308,1,null | kepadatan_di_luar_rentang,null | kepadatan_di_luar_rentang,LULUS,CLI sebenarnya dengan dekoder dan detektor pengganti; ROI dan JSON diproses oleh kode proyek.

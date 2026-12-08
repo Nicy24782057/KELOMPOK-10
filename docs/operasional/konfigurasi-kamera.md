@@ -80,4 +80,4 @@ python -m ai.hitung_snapshot --weights models/yolo11s.pt \
 
 Untuk menjalankan inferensi pada sumber aktif melalui CLI snapshot, tetapkan ketiga variabel sumber dan sediakan konfigurasi lokal dengan dasar umur `server_buffer_residence` serta batas umur positif yang sudah ditetapkan per sumber. Panggil CLI tanpa `--image`.
 
-Keluaran snapshot mencakup ID kamera, ID frame, ID pengukuran, SHA-256, ROI, waktu, hasil, dan gambar deteksi. Kolom `density` berisi `null` apabila modul estimasi kepadatan belum dipasang. Identitas pengukuran mendukung pencocokan panel resmi pada tahap integrasi dashboard.
+Keluaran snapshot mencakup ID kamera, ID frame, ID pengukuran, SHA-256, ROI, waktu, hasil, dan gambar deteksi. Kolom `density` menyatakan kepadatan dalam kendaraan/km/lajur. Frame valid dengan ROI kosong menghasilkan `total` dan `density` bernilai nol. Pengukuran gagal menghasilkan `valid: false`, `total` dan `density` bernilai `null`, serta alasan pada `reason`. Identitas pengukuran mendukung pencocokan panel resmi pada tahap integrasi dashboard.

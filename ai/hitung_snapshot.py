@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from .cctv_reader import PembacaCCTV
 from .deteksi_kendaraan import DetektorKendaraan, KonfigurasiInferensi
+from .estimasi_kepadatan import hitung_kepadatan
 from .penghitungan_roi import alasan_geometri_tidak_sah, hitung_roi, validasi_roi
 
 
@@ -40,16 +41,6 @@ def baca_konfigurasi(path):
 def _tulis_gambar(cv2, path, image):
     if not cv2.imwrite(str(path), image):
         raise OSError(f"Gambar tidak dapat disimpan: {path.name}")
-
-
-def _kepadatan_snapshot(total, camera):
-    try:
-        from .estimasi_kepadatan import hitung_kepadatan
-    except ModuleNotFoundError as error:
-        if error.name != f"{__package__}.estimasi_kepadatan":
-            raise
-        return None
-    return hitung_kepadatan(total, camera["length_m"], camera["lanes"])[0]
 
 
 def _gambar_deteksi(cv2, np, image, camera, counts, density, detections):
@@ -250,15 +241,18 @@ def main(argv=None):
                 times.append((perf_counter() - start) * 1000)
             counts, inspected = hitung_roi(detections, camera["roi"])
             total = sum(counts.values())
-            density = _kepadatan_snapshot(total, camera)
-            _tulis_gambar(cv2, phase_dir / "deteksi.jpg", _gambar_deteksi(
-                cv2, np, image, camera, counts, density, inspected
-            ))
-            summary.update(
-                valid=True, counts=counts, total=total, density=density, detections=inspected,
-                inference_ms=times, median_inference_ms=median(times[1:] or times),
-                settings=asdict(settings), weights_sha256=model.weights_sha256,
-            )
+            density, density_reason = hitung_kepadatan(total, camera["length_m"], camera["lanes"])
+            if density_reason:
+                summary["reason"] = density_reason
+            else:
+                _tulis_gambar(cv2, phase_dir / "deteksi.jpg", _gambar_deteksi(
+                    cv2, np, image, camera, counts, density, inspected
+                ))
+                summary.update(
+                    valid=True, counts=counts, total=total, density=density, detections=inspected,
+                    inference_ms=times, median_inference_ms=median(times[1:] or times),
+                    settings=asdict(settings), weights_sha256=model.weights_sha256,
+                )
         (phase_dir / "hasil.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )

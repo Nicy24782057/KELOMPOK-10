@@ -3,7 +3,7 @@
   "example_only": false,
   "runtime_enabled": false,
   "config_status": "draft_unverified",
-  "control_config_version": "s04-w09-t02-draft-v1",
+  "control_config_version": "s04-w09-t02-draft-v2",
   "controller_id": "esp32-01",
   "phase_order": [
     "A",
@@ -66,7 +66,7 @@
     "A": {
       "camera_id": "cctv-A",
       "config_version": "s04-roi-maps-v2-w06-uji-buffer",
-      "parameter_version": "s04-w09-t02-draft-v1-A",
+      "parameter_version": "s04-w09-t02-draft-v2-A",
       "parameter_status": "draft_unverified",
       "observation_example": {
         "length_m": 18,
@@ -108,7 +108,7 @@
         "static_basis": "max_final_category_duration_provisional"
       },
       "calibration": {
-        "dataset_version": "observasi-sha256-6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421",
+        "dataset_version": "observasi-sha256-9aae4d8f2a6dae07c5a30faad2022e905a2c768c0f07a2e66696ff78b0f3fcc2",
         "report_path": "docs/kalibrasi/hasil-kalibrasi.md",
         "cluster_centers": [
           990.7407407407409,
@@ -186,7 +186,7 @@
     "B": {
       "camera_id": "cctv-B",
       "config_version": "s04-roi-maps-v2-w06-uji-buffer",
-      "parameter_version": "s04-w09-t02-draft-v1-B",
+      "parameter_version": "s04-w09-t02-draft-v2-B",
       "parameter_status": "draft_unverified",
       "observation_example": {
         "length_m": 36,
@@ -228,7 +228,7 @@
         "static_basis": "max_final_category_duration_provisional"
       },
       "calibration": {
-        "dataset_version": "observasi-sha256-6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421",
+        "dataset_version": "observasi-sha256-9aae4d8f2a6dae07c5a30faad2022e905a2c768c0f07a2e66696ff78b0f3fcc2",
         "report_path": "docs/kalibrasi/hasil-kalibrasi.md",
         "cluster_centers": [
           194.44444444444446,
@@ -248,7 +248,7 @@
         },
         "coverage_final_by_category": {
           "rendah": 93.75,
-          "sedang": 91.66666666666667,
+          "sedang": 100.0,
           "tinggi": 100.0
         },
         "dataset_path": "data/kalibrasi/observasi.csv",
@@ -272,15 +272,15 @@
           },
           "sedang": {
             "n": 12,
-            "complete": 11,
+            "complete": 12,
             "rank": 11,
-            "method": "cakupan dengan penyebut seluruh sampel",
-            "raw_s": 18,
+            "method": "P90 nearest-rank",
+            "raw_s": 17,
             "raw_coverage_pct": 91.66666666666667,
             "proposed_s": 18,
             "final_s": 18,
-            "success": 11,
-            "coverage_pct": 91.66666666666667,
+            "success": 12,
+            "coverage_pct": 100.0,
             "meets_numeric_target": true,
             "status": "provisional_evidence_pending"
           },
@@ -299,14 +299,14 @@
             "status": "provisional_evidence_pending"
           }
         },
-        "static_coverage_pct": 93.33333333333333,
+        "static_coverage_pct": 96.66666666666667,
         "parameter_frozen_for_runtime": false
       }
     },
     "C": {
       "camera_id": "cctv-C",
       "config_version": "s04-roi-maps-v2-w06-uji-buffer",
-      "parameter_version": "s04-w09-t02-draft-v1-C",
+      "parameter_version": "s04-w09-t02-draft-v2-C",
       "parameter_status": "draft_unverified",
       "observation_example": {
         "length_m": 30,
@@ -348,7 +348,7 @@
         "static_basis": "max_final_category_duration_provisional"
       },
       "calibration": {
-        "dataset_version": "observasi-sha256-6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421",
+        "dataset_version": "observasi-sha256-9aae4d8f2a6dae07c5a30faad2022e905a2c768c0f07a2e66696ff78b0f3fcc2",
         "report_path": "docs/kalibrasi/hasil-kalibrasi.md",
         "cluster_centers": [
           261.11111111111114,
@@ -432,7 +432,7 @@
     "complete_mqtt_tls_and_gpio_checks"
   ],
   "notes": [
-    "Kandidat offline dari data rekap 90 siklus; bukan konfigurasi operasi.",
+    "Draf offline dari rekap 90 siklus kalibrasi yang diselaraskan dengan audit W08-T01.",
     "Batas 5–40 s berasal dari control.example.json, sementara untuk simulasi; belum disepakati/diuji.",
     "Statis kandidat = durasi akhir kategori tertinggi per fase; belum diverifikasi di ESP32.",
     "MQTT dan timing contoh belum dikonfigurasi untuk operasi; runtime_enabled tetap false.",

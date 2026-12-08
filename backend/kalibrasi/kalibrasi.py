@@ -14,7 +14,7 @@ from sklearn.cluster import KMeans
 CATEGORIES = ('rendah', 'sedang', 'tinggi')
 SETTINGS = dict(random_state=42, n_init=20, max_iter=300, tol=1e-4)
 REPORT = 'docs/kalibrasi/hasil-kalibrasi.md'
-VERSION = 's04-w09-t02-draft-v1'
+VERSION = 's04-w09-t02-draft-v2'
 
 
 def category(k, k1, k2):
@@ -122,7 +122,7 @@ def main():
     digest = hashlib.sha256(dataset.read_bytes()).hexdigest()
     config.update(example_only=False, runtime_enabled=False, config_status='draft_unverified', control_config_version=VERSION)
     config['notes'] = [
-        'Kandidat offline dari data rekap 90 siklus; bukan konfigurasi operasi.',
+        'Draf offline dari rekap 90 siklus kalibrasi yang diselaraskan dengan audit W08-T01.',
         'Batas 5–40 s berasal dari control.example.json, sementara untuk simulasi; belum disepakati/diuji.',
         'Statis kandidat = durasi akhir kategori tertinggi per fase; belum diverifikasi di ESP32.',
         'MQTT dan timing contoh belum dikonfigurasi untuk operasi; runtime_enabled tetap false.',
@@ -132,11 +132,11 @@ def main():
               '## 1. Sumber dan metode', '',
               '- `data/kalibrasi/observasi.csv`: data rekap 90 siklus (30 per kamera), berdasarkan konfirmasi PIC tanggal 8 Desember 2026. SHA-256: `'+digest+'`.',
               '- `docs/pengujian/rekap-kalibrasi-cctv.md`; `configs/cameras.w06-test.json`; `docs/perencanaan/prosedur-ai-dan-pengamatan.md` bagian 8; SRS bagian 3.4–3.5; `configs/control.example.json`.',
-              '- Dataset rencana 45 kalibrasi + 45 pengujian perlu diselaraskan dengan penggunaan 90 kalibrasi; tidak ada klaim pengujian terpisah.',
+              '- Kalibrasi diperluas dari rencana awal 45 siklus menjadi 90 siklus. Pengujian terpisah direncanakan memakai 45 siklus dari hari rekaman berbeda.',
               '- Kepadatan manual k = 1000 × N / (L × m), satuan kendaraan/km/lajur. Panjang dan jumlah lajur sesuai konfigurasi W06; geometry_verified masih false.',
               f'- K-means 1D, 3 klaster, seed 42, n_init 20, max_iter 300, tol 0.0001; scikit-learn {sklearn.__version__}, numpy {np.__version__}. K1/K2 adalah titik tengah pusat terurut. Kategori mengikuti batas K1/K2.',
               '- P90 nearest-rank: r = ceil(0,90 × n), kandidat ceil(T[r]). Untuk data belum pasti, n tetap mencakup seluruh sampel; kandidat hanya tersedia jika cukup penyelesaian dilaporkan lengkap. Cakupan = sukses/n × 100%.',
-              '- Cakupan numerik di bawah bersyarat pada rekap dan konfirmasi PIC, bukan verifikasi independen. Sampel Pingit pagi 6 tetap belum pasti karena pergantian klip. Tidak ada klaim target tervalidasi final.', '',
+              '- [Audit W08](../../evidence/S04/audit-W08-T01-90-siklus.csv) mencatat konfirmasi Pingit pagi siklus 6. Frame 13:59:55, perkiraan awal hijau 14:00:00, dan waktu layanan 16 detik. Cakupan dihitung dari data kalibrasi yang dicatat pengamat.', '',
               '## 2. Batas durasi dan statis cadangan', '',
               'Batas sementara diambil dari fixture `configs/control.example.json` (5–40 detik untuk semua fase), bukan batas hasil uji atau persetujuan tim. Kandidat disusun monoton, lalu dibatasi. Statis sementara dipilih sebesar durasi akhir kategori tertinggi untuk tidak lebih pendek dari kandidat adaptif pada fase yang sama; dasar ini hanya untuk usulan prototipe. Ramdhani harus menyepakati dan menguji statis lokal W09-T04; tidak boleh diaktifkan sebelum diverifikasi.', '',
               '## 3. Hasil per CCTV', '']

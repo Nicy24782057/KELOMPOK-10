@@ -1,18 +1,18 @@
 # Hasil kalibrasi S04-W09-T02
 
 **PIC:** Putu Radit Ardika  
-**Versi kandidat:** `s04-w09-t02-draft-v1`  
+**Versi kandidat:** `s04-w09-t02-draft-v2`  
 **Status:** Draft offline; belum dibekukan untuk operasi.
 
 ## 1. Sumber dan metode
 
-- `data/kalibrasi/observasi.csv`: data rekap 90 siklus (30 per kamera), berdasarkan konfirmasi PIC tanggal 8 Desember 2026. SHA-256: `6738cd7e36603bf4f3a2dbf6365d8f0fd5d4fb2c336a8d52353bc8669c29e421`.
+- `data/kalibrasi/observasi.csv`: data rekap 90 siklus (30 per kamera), berdasarkan konfirmasi PIC tanggal 8 Desember 2026. SHA-256: `9aae4d8f2a6dae07c5a30faad2022e905a2c768c0f07a2e66696ff78b0f3fcc2`.
 - `docs/pengujian/rekap-kalibrasi-cctv.md`; `configs/cameras.w06-test.json`; `docs/perencanaan/prosedur-ai-dan-pengamatan.md` bagian 8; SRS bagian 3.4–3.5; `configs/control.example.json`.
-- Dataset rencana 45 kalibrasi + 45 pengujian perlu diselaraskan dengan penggunaan 90 kalibrasi; tidak ada klaim pengujian terpisah.
+- Kalibrasi diperluas dari rencana awal 45 siklus menjadi 90 siklus. Pengujian terpisah direncanakan memakai 45 siklus dari hari rekaman berbeda.
 - Kepadatan manual k = 1000 × N / (L × m), satuan kendaraan/km/lajur. Panjang dan jumlah lajur sesuai konfigurasi W06; geometry_verified masih false.
 - K-means 1D, 3 klaster, seed 42, n_init 20, max_iter 300, tol 0.0001; scikit-learn 1.8.0, numpy 2.3.5. K1/K2 adalah titik tengah pusat terurut. Kategori mengikuti batas K1/K2.
 - P90 nearest-rank: r = ceil(0,90 × n), kandidat ceil(T[r]). Untuk data belum pasti, n tetap mencakup seluruh sampel; kandidat hanya tersedia jika cukup penyelesaian dilaporkan lengkap. Cakupan = sukses/n × 100%.
-- Cakupan numerik di bawah bersyarat pada rekap dan konfirmasi PIC, bukan verifikasi independen. Sampel Pingit pagi 6 tetap belum pasti karena pergantian klip. Tidak ada klaim target tervalidasi final.
+- [Audit W08](../../evidence/S04/audit-W08-T01-90-siklus.csv) mencatat konfirmasi Pingit pagi siklus 6. Frame 13:59:55, perkiraan awal hijau 14:00:00, dan waktu layanan 16 detik. Cakupan dihitung dari data kalibrasi yang dicatat pengamat.
 
 ## 2. Batas durasi dan statis cadangan
 
@@ -92,10 +92,10 @@ K1 = 255.787037037; K2 = 398.148148148 (JSON menyimpan presisi float).
 | Kategori | n | Lengkap menurut rekap | Rank | Metode | Kandidat (s) | Usulan monoton (s) | Akhir (s) | Sukses/n | Cakupan bersyarat | Target numerik |
 |---|---:|---:|---:|---|---:|---:|---:|---|---:|---|
 | rendah | 16 | 16 | 15 | P90 nearest-rank | 18 | 18 | 18 | 15/16 | 93.75% | tercapai |
-| sedang | 12 | 11 | 11 | cakupan dengan penyebut seluruh sampel | 18 | 18 | 18 | 11/12 | 91.67% | tercapai |
+| sedang | 12 | 12 | 11 | P90 nearest-rank | 17 | 18 | 18 | 12/12 | 100.00% | tercapai |
 | tinggi | 2 | 2 | 2 | P90 nearest-rank | 18 | 18 | 18 | 2/2 | 100.00% | tercapai |
 
-Waktu dasar = 18 s; tambahan = {'rendah': 0, 'sedang': 0, 'tinggi': 0}; batas = 5–40 s (sementara); statis usulan = 18 s (28/30 menurut rekap, belum uji perangkat).
+Waktu dasar = 18 s; tambahan = {'rendah': 0, 'sedang': 0, 'tinggi': 0}; batas = 5–40 s (sementara); statis usulan = 18 s (29/30 menurut rekap, belum uji perangkat).
 
 #### Anggota kelompok dan data layanan
 
@@ -128,7 +128,7 @@ Waktu dasar = 18 s; tambahan = {'rendah': 0, 'sedang': 0, 'tinggi': 0}; batas = 
 | CAM-B-SORE-09 | 25 | 347.222222 | sedang | sedang | 17 | complete_green |
 | CAM-B-SIANG-06 | 26 | 361.111111 | sedang | sedang | 17 | complete_green |
 | CAM-B-SORE-06 | 26 | 361.111111 | sedang | sedang | 16 | complete_green |
-| CAM-B-PAGI-06 | 27 | 375.000000 | sedang | sedang | — | unobserved |
+| CAM-B-PAGI-06 | 27 | 375.000000 | sedang | sedang | 16 | complete_green |
 | CAM-B-SORE-10 | 34 | 472.222222 | tinggi | tinggi | 16 | complete_green |
 | CAM-B-SIANG-05 | 35 | 486.111111 | tinggi | tinggi | 18 | complete_green |
 
