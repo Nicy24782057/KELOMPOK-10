@@ -1,0 +1,65 @@
+fase,jenis,kasus,versi_parameter,k,harapan,aktual,status,jumlah_sampel,jumlah_selesai,cakupan_persen,catatan
+ALL,keamanan,blokir konfigurasi kandidat,,,ditolak,ditolak,PASS,,,,Konfigurasi draft tidak boleh dipakai untuk operasi.
+A,kategori,nol,s04-w09-t02-draft-v1-A,0,rendah;15 s,rendah;15 s,PASS,,,,
+A,kategori,sebelum K1,s04-w09-t02-draft-v1-A,1180.5555555555554,rendah;15 s,rendah;15 s,PASS,,,,
+A,kategori,tepat K1,s04-w09-t02-draft-v1-A,1180.5555555555557,sedang;27 s,sedang;27 s,PASS,,,,
+A,kategori,setelah K1,s04-w09-t02-draft-v1-A,1180.5555555555559,sedang;27 s,sedang;27 s,PASS,,,,
+A,kategori,sebelum K2,s04-w09-t02-draft-v1-A,1541.6666666666665,sedang;27 s,sedang;27 s,PASS,,,,
+A,kategori,tepat K2,s04-w09-t02-draft-v1-A,1541.6666666666667,tinggi;27 s,tinggi;27 s,PASS,,,,
+A,kategori,setelah K2,s04-w09-t02-draft-v1-A,1541.666666666667,tinggi;27 s,tinggi;27 s,PASS,,,,
+A,kategori,tinggi jauh,s04-w09-t02-draft-v1-A,3083.3333333333335,tinggi;27 s,tinggi;27 s,PASS,,,,
+A,input_invalid,negatif,s04-w09-t02-draft-v1-A,-1,ditolak,ditolak,PASS,,,,
+A,input_invalid,NaN,s04-w09-t02-draft-v1-A,nan,ditolak,ditolak,PASS,,,,
+A,input_invalid,infinity,s04-w09-t02-draft-v1-A,inf,ditolak,ditolak,PASS,,,,
+A,input_invalid,tidak tersedia,s04-w09-t02-draft-v1-A,None,ditolak,ditolak,PASS,,,,
+A,input_invalid,boolean,s04-w09-t02-draft-v1-A,True,ditolak,ditolak,PASS,,,,
+A,durasi,monoton dan dalam batas,s04-w09-t02-draft-v1-A,,min <= rendah <= sedang <= tinggi <= max,"[15, 27, 27]",PASS,,,,
+A,batas_sintetis,di bawah minimum,s04-w09-t02-draft-v1-A,0,5,5,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+A,batas_sintetis,tepat minimum,s04-w09-t02-draft-v1-A,1180.5555555555557,5,5,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+A,batas_sintetis,di atas maksimum,s04-w09-t02-draft-v1-A,1541.6666666666667,40,40,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+A,batas_sintetis,tepat maksimum,s04-w09-t02-draft-v1-A,,40,40,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+A,cakupan_kalibrasi,rendah,s04-w09-t02-draft-v1-A,,>=90%,100.000000%,PASS,6,6,100.000000,"Durasi akhir 15 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+A,cakupan_kalibrasi,sedang,s04-w09-t02-draft-v1-A,,>=90%,94.444444%,PASS,18,17,94.444444,"Durasi akhir 27 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+A,cakupan_kalibrasi,tinggi,s04-w09-t02-draft-v1-A,,>=90%,100.000000%,PASS,6,6,100.000000,"Durasi akhir 27 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+B,kategori,nol,s04-w09-t02-draft-v1-B,0,rendah;18 s,rendah;18 s,PASS,,,,
+B,kategori,sebelum K1,s04-w09-t02-draft-v1-B,255.787037037037,rendah;18 s,rendah;18 s,PASS,,,,
+B,kategori,tepat K1,s04-w09-t02-draft-v1-B,255.78703703703704,sedang;18 s,sedang;18 s,PASS,,,,
+B,kategori,setelah K1,s04-w09-t02-draft-v1-B,255.78703703703707,sedang;18 s,sedang;18 s,PASS,,,,
+B,kategori,sebelum K2,s04-w09-t02-draft-v1-B,398.1481481481481,sedang;18 s,sedang;18 s,PASS,,,,
+B,kategori,tepat K2,s04-w09-t02-draft-v1-B,398.14814814814815,tinggi;18 s,tinggi;18 s,PASS,,,,
+B,kategori,setelah K2,s04-w09-t02-draft-v1-B,398.1481481481482,tinggi;18 s,tinggi;18 s,PASS,,,,
+B,kategori,tinggi jauh,s04-w09-t02-draft-v1-B,796.2962962962963,tinggi;18 s,tinggi;18 s,PASS,,,,
+B,input_invalid,negatif,s04-w09-t02-draft-v1-B,-1,ditolak,ditolak,PASS,,,,
+B,input_invalid,NaN,s04-w09-t02-draft-v1-B,nan,ditolak,ditolak,PASS,,,,
+B,input_invalid,infinity,s04-w09-t02-draft-v1-B,inf,ditolak,ditolak,PASS,,,,
+B,input_invalid,tidak tersedia,s04-w09-t02-draft-v1-B,None,ditolak,ditolak,PASS,,,,
+B,input_invalid,boolean,s04-w09-t02-draft-v1-B,True,ditolak,ditolak,PASS,,,,
+B,durasi,monoton dan dalam batas,s04-w09-t02-draft-v1-B,,min <= rendah <= sedang <= tinggi <= max,"[18, 18, 18]",PASS,,,,
+B,batas_sintetis,di bawah minimum,s04-w09-t02-draft-v1-B,0,5,5,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+B,batas_sintetis,tepat minimum,s04-w09-t02-draft-v1-B,255.78703703703704,5,5,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+B,batas_sintetis,di atas maksimum,s04-w09-t02-draft-v1-B,398.14814814814815,40,40,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+B,batas_sintetis,tepat maksimum,s04-w09-t02-draft-v1-B,,40,40,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+B,cakupan_kalibrasi,rendah,s04-w09-t02-draft-v1-B,,>=90%,93.750000%,PASS,16,15,93.750000,"Durasi akhir 18 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+B,cakupan_kalibrasi,sedang,s04-w09-t02-draft-v1-B,,>=90%,91.666667%,PASS,12,11,91.666667,"Durasi akhir 18 s; belum pasti 1; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+B,cakupan_kalibrasi,tinggi,s04-w09-t02-draft-v1-B,,>=90%,100.000000%,PASS,2,2,100.000000,"Durasi akhir 18 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+C,kategori,nol,s04-w09-t02-draft-v1-C,0,rendah;12 s,rendah;12 s,PASS,,,,
+C,kategori,sebelum K1,s04-w09-t02-draft-v1-C,342.6767676767676,rendah;12 s,rendah;12 s,PASS,,,,
+C,kategori,tepat K1,s04-w09-t02-draft-v1-C,342.67676767676767,sedang;12 s,sedang;12 s,PASS,,,,
+C,kategori,setelah K1,s04-w09-t02-draft-v1-C,342.6767676767677,sedang;12 s,sedang;12 s,PASS,,,,
+C,kategori,sebelum K2,s04-w09-t02-draft-v1-C,489.5021645021645,sedang;12 s,sedang;12 s,PASS,,,,
+C,kategori,tepat K2,s04-w09-t02-draft-v1-C,489.50216450216453,tinggi;12 s,tinggi;12 s,PASS,,,,
+C,kategori,setelah K2,s04-w09-t02-draft-v1-C,489.5021645021646,tinggi;12 s,tinggi;12 s,PASS,,,,
+C,kategori,tinggi jauh,s04-w09-t02-draft-v1-C,979.0043290043291,tinggi;12 s,tinggi;12 s,PASS,,,,
+C,input_invalid,negatif,s04-w09-t02-draft-v1-C,-1,ditolak,ditolak,PASS,,,,
+C,input_invalid,NaN,s04-w09-t02-draft-v1-C,nan,ditolak,ditolak,PASS,,,,
+C,input_invalid,infinity,s04-w09-t02-draft-v1-C,inf,ditolak,ditolak,PASS,,,,
+C,input_invalid,tidak tersedia,s04-w09-t02-draft-v1-C,None,ditolak,ditolak,PASS,,,,
+C,input_invalid,boolean,s04-w09-t02-draft-v1-C,True,ditolak,ditolak,PASS,,,,
+C,durasi,monoton dan dalam batas,s04-w09-t02-draft-v1-C,,min <= rendah <= sedang <= tinggi <= max,"[12, 12, 12]",PASS,,,,
+C,batas_sintetis,di bawah minimum,s04-w09-t02-draft-v1-C,0,5,5,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+C,batas_sintetis,tepat minimum,s04-w09-t02-draft-v1-C,342.67676767676767,5,5,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+C,batas_sintetis,di atas maksimum,s04-w09-t02-draft-v1-C,489.50216450216453,40,40,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+C,batas_sintetis,tepat maksimum,s04-w09-t02-draft-v1-C,,40,40,PASS,,,,Simulasi; bukan perubahan konfigurasi.
+C,cakupan_kalibrasi,rendah,s04-w09-t02-draft-v1-C,,>=90%,100.000000%,PASS,12,12,100.000000,"Durasi akhir 12 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+C,cakupan_kalibrasi,sedang,s04-w09-t02-draft-v1-C,,>=90%,90.909091%,PASS,11,10,90.909091,"Durasi akhir 12 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
+C,cakupan_kalibrasi,tinggi,s04-w09-t02-draft-v1-C,,>=90%,100.000000%,PASS,7,7,100.000000,"Durasi akhir 12 s; belum pasti 0; berdasarkan rekap/laporan pengamat, bukti independen belum diperiksa; bukan evaluasi data uji."
