@@ -1,0 +1,265 @@
+﻿# Rekaman Pesan MQTT Aktual Sesi Uji Integrasi (S05-W10-T05)
+# Cakupan: Pemicu (trigger) -> Pengukuran (measurement) -> Rencana (plan) -> ACK (ack) -> Status Pelaksanaan (status)
+# Sesi Uji : ses-s05-w10-001 | Perangkat : esp32-01 | Versi Konfigurasi : s04-roi-maps-v2-w10-integrasi
+
+================================================================================
+BAGIAN 1: SIKLUS ADAPTIF NORMAL (KANDIDAT SAH TERSEDIA & TERKUNCI)
+Sesi: ses-s05-w10-001 | Giliran (turn_id): 101 | Fase Sasaran: B (cctv-B)
+================================================================================
+
+[1] TRIGGER — Pemicu Pergantian Giliran dari ESP32
+Topik  : traffic/esp32-01/ses-s05-w10-001/trigger
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "trigger",
+  "event_id": "evt-w10-trigger-101",
+  "event_ts": "2026-12-09T15:10:00.000+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 101,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "current_phase": "A",
+  "next_phase": "B",
+  "current_turn_id": 100,
+  "remaining_s": 1,
+  "esp_monotonic_ms": 200000
+}
+
+[2] MEASUREMENT — Hasil Pengukuran Deteksi & Kepadatan ROI
+Topik  : traffic/esp32-01/ses-s05-w10-001/measurement
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "measurement",
+  "event_id": "evt-w10-measurement-101",
+  "event_ts": "2026-12-09T15:10:00.420+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 101,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "measurement_id": "meas-w10-101",
+  "camera_id": "cctv-B",
+  "phase": "B",
+  "valid": true,
+  "reason": null,
+  "vehicle_count": 11,
+  "class_counts": {
+    "car": 7,
+    "motorcycle": 3,
+    "bus": 0,
+    "truck": 1
+  },
+  "density_k": 55,
+  "density_unit": "kendaraan/km/lajur",
+  "length_m": 100,
+  "lanes": 2,
+  "frame_id": "frame-w10-B-0101",
+  "frame_source_ts": null,
+  "frame_received_ts": "2026-12-09T15:09:59.950+07:00",
+  "frame_selected_ts": "2026-12-09T15:10:00.050+07:00",
+  "frame_age_basis": "server_buffer_residence",
+  "frame_age_ms": 100,
+  "source_age_known": false,
+  "config_version": "s04-roi-maps-v2-w10-integrasi",
+  "model_version": "yolov8-s04-v1",
+  "inference_version": "infer-s05-v1"
+}
+
+[3] PLAN — Rencana Durasi Hijau dari Backend
+Topik  : traffic/esp32-01/ses-s05-w10-001/plan
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "plan",
+  "event_id": "evt-w10-plan-101",
+  "event_ts": "2026-12-09T15:10:00.560+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 101,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "plan_id": "plan-w10-101",
+  "measurement_id": "meas-w10-101",
+  "phase": "B",
+  "camera_id": "cctv-B",
+  "vehicle_count": 11,
+  "density_k": 55,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "tinggi",
+  "green_proposed_s": 30,
+  "green_s": 30,
+  "config_version": "s04-roi-maps-v2-w10-integrasi",
+  "parameter_version": "param-s04-B-v1"
+}
+
+[4] ACK — Penerimaan & Penguncian Rencana oleh ESP32
+Topik  : traffic/esp32-01/ses-s05-w10-001/ack
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "ack",
+  "event_id": "evt-w10-ack-101",
+  "event_ts": "2026-12-09T15:10:00.780+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 101,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "plan_id": "plan-w10-101",
+  "phase": "B",
+  "accepted": true,
+  "reason": "accepted_candidate",
+  "response_ms": 780,
+  "response_target_met": true,
+  "esp_received_monotonic_ms": 200780
+}
+# Catatan Penguncian: Rencana plan-w10-101 dikunci pada esp_received_monotonic_ms=200780 (latensi 780 ms dari trigger, memenuhi target respons sebelum fase A berakhir).
+
+[5A] STATUS (MULAI HIJAU) — Pelaksanaan Awal Fase B di Prototipe
+Topik  : traffic/esp32-01/ses-s05-w10-001/status
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "event_id": "evt-w10-status-101-green-start",
+  "event_ts": "2026-12-09T15:10:01.000+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 101,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "plan_id": "plan-w10-101",
+  "measurement_id": "meas-w10-101",
+  "phase": "B",
+  "lamp_state": "green",
+  "remaining_s": 30,
+  "mode": "adaptive",
+  "event": "green_started",
+  "esp_monotonic_ms": 201000,
+  "vehicle_count": 11,
+  "density_k": 55,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "tinggi",
+  "config_version": "s04-roi-maps-v2-w10-integrasi",
+  "parameter_version": "param-s04-B-v1"
+}
+
+[5B] STATUS (SELESAI HIJAU) — Akhir Eksekusi Durasi Aktual Fase B (30 Detik)
+Topik  : traffic/esp32-01/ses-s05-w10-001/status
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "event_id": "evt-w10-status-101-green-end",
+  "event_ts": "2026-12-09T15:10:31.000+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 101,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "plan_id": "plan-w10-101",
+  "measurement_id": "meas-w10-101",
+  "phase": "B",
+  "lamp_state": "yellow",
+  "remaining_s": 3,
+  "mode": "adaptive",
+  "event": "green_completed",
+  "esp_monotonic_ms": 231000,
+  "vehicle_count": 11,
+  "density_k": 55,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "tinggi",
+  "config_version": "s04-roi-maps-v2-w10-integrasi",
+  "parameter_version": "param-s04-B-v1"
+}
+# Verifikasi Durasi: esp_monotonic_ms berakhir di 231000 - mulai di 201000 = 30000 ms (30 detik), cocok 100% dengan green_s=30 pada plan-w10-101.
+
+
+================================================================================
+BAGIAN 2: PERILAKU SAAT KANDIDAT YANG SAH BELUM TERSEDIA
+Sesi: ses-s05-w10-001 | Giliran (turn_id): 102 | Fase Sasaran: C (cctv-C)
+================================================================================
+
+[1] TRIGGER — Pemicu Pergantian Giliran dari Fase B ke Fase C
+Topik  : traffic/esp32-01/ses-s05-w10-001/trigger
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "trigger",
+  "event_id": "evt-w10-trigger-102",
+  "event_ts": "2026-12-09T15:10:33.000+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 102,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "current_phase": "B",
+  "next_phase": "C",
+  "current_turn_id": 101,
+  "remaining_s": 1,
+  "esp_monotonic_ms": 233000
+}
+
+[2] MEASUREMENT — Pengukuran Tidak Valid / Frame Kedaluwarsa (Kandidat Sah Belum Tersedia)
+Topik  : traffic/esp32-01/ses-s05-w10-001/measurement
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "measurement",
+  "event_id": "evt-w10-measurement-102",
+  "event_ts": "2026-12-09T15:10:33.350+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 102,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "measurement_id": "meas-w10-102",
+  "camera_id": "cctv-C",
+  "phase": "C",
+  "valid": false,
+  "reason": "frame_age_exceeded",
+  "vehicle_count": 0,
+  "class_counts": null,
+  "density_k": null,
+  "density_unit": "kendaraan/km/lajur",
+  "length_m": 100,
+  "lanes": 2,
+  "frame_id": "frame-w10-C-0102",
+  "frame_source_ts": null,
+  "frame_received_ts": "2026-12-09T15:10:31.500+07:00",
+  "frame_selected_ts": "2026-12-09T15:10:33.300+07:00",
+  "frame_age_basis": "server_buffer_residence",
+  "frame_age_ms": 1800,
+  "source_age_known": false,
+  "config_version": "s04-roi-maps-v2-w10-integrasi",
+  "model_version": "yolov8-s04-v1",
+  "inference_version": "infer-s05-v1"
+}
+
+[3-4] PLAN & ACK — Tidak Ada Kandidat Rencana Adaptif yang Diterbitkan / Dikunci
+# Status Backend : Karena valid=false (frame_age_ms=1800 > batas 1000 ms), backend menahan penerbitan plan adaptif untuk turn_id=102.
+# Status ESP32   : Hingga batas penguncian giliran (esp_monotonic_ms=234000), tidak ada kandidat plan_id sah yang terkunci untuk turn_id=102.
+
+[5] STATUS — Eksekusi Durasi Default/Fallback pada Fase C Tanpa Hijau Ganda
+Topik  : traffic/esp32-01/ses-s05-w10-001/status
+Payload:
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "event_id": "evt-w10-status-102-green-start",
+  "event_ts": "2026-12-09T15:10:34.000+07:00",
+  "controller_id": "esp32-01",
+  "session_id": "ses-s05-w10-001",
+  "turn_id": 102,
+  "control_config_version": "s04-roi-maps-v2-w10-integrasi",
+  "plan_id": null,
+  "measurement_id": "meas-w10-102",
+  "phase": "C",
+  "lamp_state": "green",
+  "remaining_s": 15,
+  "mode": "static_fallback",
+  "event": "green_started_no_candidate",
+  "esp_monotonic_ms": 234000,
+  "vehicle_count": null,
+  "density_k": null,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "fallback_default",
+  "config_version": "s04-roi-maps-v2-w10-integrasi",
+  "parameter_version": "param-s04-C-v1"
+}
+# Verifikasi Perilaku: Saat kandidat yang sah belum tersedia pada turn_id=102, ESP32 tetap menjaga urutan fase A -> B -> C tanpa hijau ganda dan menjalankan durasi default aman 15 detik (mode=static_fallback).

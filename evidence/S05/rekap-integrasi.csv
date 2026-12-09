@@ -1,0 +1,3 @@
+﻿uji_id,session_id,turn_id,controller_id,fase_sasaran,measurement_id,plan_id,pengukuran_valid,vehicle_count,density_k,category,green_proposed_s,green_s,ack_accepted,ack_reason,waktu_penguncian_ms,durasi_aktual_s,sesuai_rencana,catatan_kandidat_belum_tersedia
+W10-T05-01,ses-s05-w10-001,101,esp32-01,B,meas-w10-101,plan-w10-101,true,11,55,tinggi,30,30,true,accepted_candidate,200780,30,ya,kandidat_sah_tersedia_dan_terkunci
+W10-T05-02,ses-s05-w10-001,102,esp32-01,C,meas-w10-102,,false,0,,fallback_default,0,15,false,no_valid_candidate,234000,15,ya_fallback_statis,kandidat_belum_tersedia_frame_age_1800ms
