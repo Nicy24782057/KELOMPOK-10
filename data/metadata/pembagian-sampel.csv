@@ -5,3 +5,4 @@ SMP-CAL-C,CAM-C,C,Simpang Sugeng Jeroni (Bugisan) 1,Kalibrasi,03-11-2026,Sugeng 
 SMP-TST-A,CAM-A,A,Simpang APPI 2 - Jl. Menteri Supeno,Pengujian,Berbeda dari 03-11-2026,Menunggu arsip rekaman uji CAM-A,5,5,5,15,Direncanakan pada hari berbeda,Disiapkan untuk evaluasi sistem pada sprint pengujian
 SMP-TST-B,CAM-B,B,Prapatan Pingit Jogjakarta,Pengujian,Berbeda dari 03-11-2026,Menunggu arsip rekaman uji CAM-B,5,5,5,15,Direncanakan pada hari berbeda,Disiapkan untuk evaluasi sistem pada sprint pengujian
 SMP-TST-C,CAM-C,C,Simpang Sugeng Jeroni (Bugisan) 1,Pengujian,Berbeda dari 03-11-2026,Menunggu arsip rekaman uji CAM-C,5,5,5,15,Direncanakan pada hari berbeda,Disiapkan untuk evaluasi sistem pada sprint pengujian
+# Pembagian sampel kalibrasi 90 siklus dan uji 45 siklus terverifikasi (S04-W08-T04)
