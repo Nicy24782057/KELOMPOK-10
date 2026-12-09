@@ -17,3 +17,4 @@ Dokumen ini menjelaskan struktur kolom, sumber rekaman, prosedur pengamatan, dan
 - CAM-B pagi siklus 6 memakai frame 13:59:55, perkiraan awal hijau 14:00:00, dan waktu layanan 16 detik sesuai konfirmasi pengguna.
 - Pada baris dengan koreksi jam, waktu_gambar dan mulai_hijau memuat menit dan detik jam kamera. Jam lengkap serta penanda klip asli ada di [audit W08](../../evidence/S04/audit-W08-T01-90-siklus.csv).
 - Kendaraan Bugisan yang terpotong di batas bawah dicatat sesuai hitungan manual pengamat. Status review visual dicantumkan per siklus di audit W08.
+- Status kelengkapan data kalibrasi 90 siklus terverifikasi (S04-W08-T03).
