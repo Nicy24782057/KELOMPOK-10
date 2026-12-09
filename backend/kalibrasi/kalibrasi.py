@@ -58,7 +58,11 @@ def read_rows(path, cameras):
             status = row['status_penyelesaian']
             # complete_green dalam CSV ini adalah laporan pengamat, bukan audit video independen.
             service = None
-            if status in ('complete_green', 'complete_later_green'):
+            if status == 'empty_verified':
+                if n != 0 or int(row['jumlah_kelompok_awal']) != 0:
+                    raise ValueError(f'Status empty_verified mensyaratkan hitungan manual dan kelompok awal sama-sama 0: {sid}')
+                service = 0.0
+            elif status in ('complete_green', 'complete_later_green'):
                 if int(row['jumlah_kelompok_awal']) != n:
                     raise ValueError(f'Kelompok awal berbeda dari hitungan manual: {sid}')
                 service = float(row['waktu_layanan_detik'])

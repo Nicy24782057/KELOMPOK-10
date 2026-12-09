@@ -140,12 +140,17 @@ def uji(config, dataset, output):
                 raise ValueError('ROI atau hitungan tidak cocok.')
             k = 1000*n/(p.panjang_roi*p.lajur)
             result = p.hitung(k)
+            status = row['status_penyelesaian']
             service = None
-            if row['status_penyelesaian'] in STATUS_SELESAI:
+            if status == 'empty_verified':
+                if n != 0 or int(row['jumlah_kelompok_awal']) != 0:
+                    raise ValueError(f'Status empty_verified mensyaratkan hitungan manual dan kelompok awal sama-sama 0: {sid}')
+                service = 0.0
+            elif status in STATUS_SELESAI:
                 if int(row['jumlah_kelompok_awal']) != n:
                     raise ValueError('Kelompok awal berbeda dari hitungan manual.')
                 service = angka(float(row['waktu_layanan_detik']))
-                if service < 0 or (row['status_penyelesaian']=='complete_green' and service > float(row['lama_hijau_detik'])):
+                if service < 0 or (status=='complete_green' and service > float(row['lama_hijau_detik'])):
                     raise ValueError('Waktu layanan tidak sah.')
             grouped[fase,result['kategori']].append((service,result['durasi_hijau_detik']))
     for fase,p in params.items():
