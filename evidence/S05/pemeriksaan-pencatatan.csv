@@ -1,0 +1,9 @@
+﻿uji_id,skenario,session_id,turn_id,controller_id,message_type,measurement_id,plan_id,phase,ack_accepted,status_aktual,keterkaitan_id_valid,status_pencatatan
+W11-T03-01,pencatatan_measurement,demo-boot-001,42,esp32-01,measurement,meas-demo-42,,B,,valid=true;vehicle_count=6;density_k=30,ya,tersimpan_influxdb
+W11-T03-02,pencatatan_plan,demo-boot-001,42,esp32-01,plan,meas-demo-42,plan-demo-42,B,,category=sedang;green_s=20,ya,tersimpan_influxdb
+W11-T03-03,pencatatan_ack,demo-boot-001,42,esp32-01,ack,,plan-demo-42,B,true,reason=accepted_candidate;response_ms=1800,ya,tersimpan_influxdb
+W11-T03-04,pencatatan_status,demo-boot-001,42,esp32-01,status,meas-demo-42,plan-demo-42,B,,lamp_state=green;mode=adaptive;event=green_started,ya,tersimpan_influxdb
+W11-T05-01,restart_influxdb_dan_nodered,demo-boot-001,42,esp32-01,status,meas-demo-42,plan-demo-42,B,true,data_sebelum_restart_tetap_utuh_di_volume_influxdb,ya,persistensi_terverifikasi
+W11-T05-02,gangguan_nodered_berhenti,ses-s05-w10-001,103,esp32-01,status,meas-w10-103,plan-w10-103,A,true,kendali_esp32_tetap_berjalan_pencatatan_tertunda_saat_nodered_mati,ya,tidak_tercatat_saat_gangguan
+W11-T05-03,gangguan_influxdb_unreachable,ses-s05-w10-001,104,esp32-01,status,meas-w10-104,plan-w10-104,B,true,nodered_tetap_validasi_kendali_aktif_penulisan_influxdb_gagal_sementara,ya,gagal_simpan_saat_db_mati
+W11-T05-04,pemulihan_layanan_pencatatan,ses-s05-w10-001,105,esp32-01,status,meas-w10-105,plan-w10-105,C,true,pencatatan_kembali_normal_setelah_influxdb_dan_nodered_aktif,ya,tersimpan_influxdb
