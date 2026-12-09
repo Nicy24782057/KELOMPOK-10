@@ -1,10 +1,10 @@
-# Rencana Pengujian Sistem Pengendalian Lalu Lintas Adaptif
+﻿# Rencana Pengujian Sistem Pengendalian Lalu Lintas Adaptif
 
 ## 1. Kriteria Penilaian Parameter Kalibrasi (W09-T05)
-1. Keterlacakan dataset: 45 siklus kalibrasi (15 per CCTV: 5 pagi, 5 siang, 5 sore) terpisah dari hari rekaman uji.
+1. Keterlacakan dataset: 90 siklus kalibrasi (30 per CCTV: 10 pagi, 10 siang, 10 sore) dan 45 siklus uji pada hari rekaman berbeda.
 2. K-means 1D: terbentuk 3 klaster tidak kosong dengan pusat berbeda (mu1 < mu2 < mu3) pada tiap kamera.
 3. Ambang kepadatan: K1 = (mu1 + mu2) / 2 dan K2 = (mu2 + mu3) / 2 untuk kategori Rendah, Sedang, dan Tinggi.
-4. Cakupan waktu layanan: durasi hijau ditetapkan dari P90 nearest-rank dengan target cakupan terverifikasi >= 90%% (sampel belum pasti tetap masuk penyebut).
+4. Cakupan waktu layanan: durasi hijau ditetapkan dari P90 nearest-rank dengan target cakupan terverifikasi >= 90% (sampel belum pasti tetap masuk penyebut).
 5. Parameter yang belum memenuhi dasar pengamatan wajib ditandai belum_tervalidasi dan tidak dinyatakan final.
 
 ## 2. Skenario Pengujian Sistem
