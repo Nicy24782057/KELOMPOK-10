@@ -1,5 +1,12 @@
 ﻿[
   {
+    "id": "flow_s05_pencatatan",
+    "type": "tab",
+    "label": "S05 Pencatatan Peristiwa",
+    "disabled": false,
+    "info": "Kredensial MQTT dan token InfluxDB tidak disimpan di repo; diisi oleh infra/deploy-nodered.py dari .env."
+  },
+  {
     "id": "mqtt_in_s05_events",
     "type": "mqtt in",
     "z": "flow_s05_pencatatan",
@@ -48,7 +55,7 @@
   },
   {
     "id": "influxdb_out_events",
-    "type": "influxdb out",
+    "type": "influxdb batch",
     "z": "flow_s05_pencatatan",
     "influxdb": "influxdb_cfg_s05",
     "name": "Simpan ke InfluxDB (traffic_events)",
@@ -58,8 +65,8 @@
     "database": "traffic_control",
     "precisionV18FluxV20": "ms",
     "retentionPolicyV18FluxV20": "",
-    "org": "kelompok10",
-    "bucket": "traffic_events",
+    "org": "kelompok-10",
+    "bucket": "traffic",
     "x": 1050,
     "y": 110,
     "wires": []
@@ -138,8 +145,8 @@
   {
     "id": "mqtt_broker_s05",
     "type": "mqtt-broker",
-    "name": "Broker MQTT Lokal S05",
-    "broker": "localhost",
+    "name": "Broker MQTT (Docker: mosquitto:1883)",
+    "broker": "mosquitto",
     "port": "1883",
     "clientid": "nodered-s05-pencatatan",
     "autoConnect": true,
@@ -161,14 +168,14 @@
   {
     "id": "influxdb_cfg_s05",
     "type": "influxdb",
-    "hostname": "localhost",
+    "hostname": "influxdb",
     "port": "8086",
     "protocol": "http",
     "database": "traffic_control",
-    "name": "InfluxDB S05",
+    "name": "InfluxDB (Docker: influxdb:8086)",
     "usetls": false,
     "influxdbVersion": "2.0",
-    "url": "http://localhost:8086",
+    "url": "http://influxdb:8086",
     "timeout": "10",
     "rejectUnauthorized": false
   }

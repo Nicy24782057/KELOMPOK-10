@@ -74,6 +74,26 @@ docker compose --env-file .env -f infra/compose.yaml down
 
 Data layanan memakai volume mosquitto_data, nodered_data, influxdb_data, dan influxdb_config. Setelah setup awal InfluxDB, perubahan kredensial pada .env tidak otomatis menulis ulang akun yang tersimpan dalam volume; perubahan pada instalasi yang sudah berisi data ditangani melalui administrasi layanan.
 
+## Memasang flow pencatatan Node-RED
+
+Flow `backend/node-red/flow.json` memakai hostname Docker (`mosquitto:1883`, `http://influxdb:8086`), bucket `traffic`, dan org `kelompok-10`. Kredensial tidak disimpan di repo. Langkah pada pemasangan baru:
+
+```bash
+# 1. Akun MQTT untuk Node-RED (tanpa -c agar akun lain tetap ada), lalu muat ulang broker
+docker run --rm -it --mount "type=bind,source=$PWD/infra/mosquitto/config,target=/mosquitto/config" eclipse-mosquitto:2 mosquitto_passwd /mosquitto/config/passwordfile nodered_lokal
+docker compose --env-file .env -f infra/compose.yaml restart mosquitto
+# 2. Isi NODERED_MQTT_USERNAME/NODERED_MQTT_PASSWORD pada .env
+# 3. Modul InfluxDB untuk Node-RED (tersimpan di volume nodered_data)
+docker exec -w /data kelompok10-nodered npm install --no-fund --no-audit --save node-red-contrib-influxdb
+docker compose --env-file .env -f infra/compose.yaml restart nodered
+# 4. Deploy flow beserta kredensial dari .env (menggantikan seluruh flow pada instance)
+py infra/deploy-nodered.py
+```
+
+Log Node-RED harus menampilkan `Connected to broker: nodered-s05-pencatatan@mqtt://mosquitto:1883`. Backend dan simulator memakai `MQTT_HOST`, `MQTT_USERNAME`, `MQTT_PASSWORD`, dan `MQTT_CA_FILE` pada `.env`, serta membutuhkan `paho-mqtt` 2.x pada Python host (mis. `py -m venv .venv` lalu `.venv/Scripts/python -m pip install paho-mqtt==2.2.0`).
+
+Catatan: `settings.js` bawaan image Node-RED tidak membaca `NODE_RED_CREDENTIAL_SECRET` dari Compose. Kredensial flow saat ini dienkripsi dengan kunci yang dibuat otomatis di `/data/.config.runtime.json`; kunci itu ikut tersimpan di volume `nodered_data`, sehingga kredensial tetap terbaca setelah restart. Jika kunci dari `.env` ingin dipakai, set `credentialSecret: process.env.NODE_RED_CREDENTIAL_SECRET` pada `/data/settings.js` lalu deploy ulang flow.
+
 ## Volume persisten dan menjalankan ulang layanan (S05-W11-T04)
 
 Compose memberi awalan nama proyek `kelompok-10` sehingga volume di Docker bernama `kelompok-10_<nama>`:

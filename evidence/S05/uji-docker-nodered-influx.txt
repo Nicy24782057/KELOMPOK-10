@@ -1,0 +1,131 @@
+# Bukti uji jalur MQTT -> Node-RED -> InfluxDB pada layanan Docker (S05-W11)
+# Tanggal: 2026-12-10 | Commit dasar: 7e80b9f | Windows 11, Docker Desktop 29.9.2
+# Python 3.14 (.venv) + paho-mqtt 2.2.0 | Node-RED 4.1 + node-red-contrib-influxdb 0.7.0
+# Alur: simulator ESP32 <-> backend (TLS 8883, CA lokal, hostname localhost)
+#       <-> Mosquitto Docker; Node-RED (mosquitto:1883, user nodered_lokal) -> InfluxDB bucket traffic.
+# Pengukuran: replay configs/mqtt/pengukuran-replay.example.json; parameter draft s04-w09-t02-draft-v2.
+# Belum mencakup: firmware ESP32 aktual (WiFi belum tersambung), CCTV/YOLO langsung, server target.
+#
+# Temuan dan perbaikan selama uji:
+# 1. Backend terputus dari broker saat trigger duplikat (uji-docker-001): log Mosquitto
+#    "SSL routines::unexpected eof while reading ... connection closed by client".
+#    Sebab: loop_forever() + publish() dari thread worker -> dua thread memakai soket SSL
+#    yang sama. Perbaikan: mqtt_klien.py memakai loop_start(). Sesudahnya 0 kali terputus.
+# 2. Flow Node-RED memakai node "influxdb out" untuk payload format batch
+#    ({measurement, tags, fields, timestamp}) -> tersimpan hanya field "measurement" dan
+#    "timestamp" tanpa tag. Perbaikan: node diganti "influxdb batch". Data rusak uji dihapus.
+# 3. Flow memakai localhost (tidak berlaku di dalam kontainer), bucket traffic_events dan
+#    org kelompok10 (berbeda dari Compose). Diselaraskan ke mosquitto/influxdb, traffic, kelompok-10.
+# 4. Simulator mengisi mode=static pada status turn_locked giliran adaptif. Diperbaiki:
+#    mode/plan_id = giliran yang berjalan, locked_* = keputusan giliran berikutnya.
+
+== 1. Unit test backend (.venv/Scripts/python -m unittest discover -s backend/kendali/tests -t .)
+Ran 43 tests ... OK
+
+== 2. Simulator: py -m backend.kendali.simulasi_esp32 --env-file .env --sesi uji-docker-004 --giliran 1 --fase A --jumlah 3 --duplikat
+[
+  {
+    "turn_id": 2,
+    "fase": "B",
+    "plan_diterima": true,
+    "plan_id": "plan-uji-docker-004-2",
+    "kategori": "rendah",
+    "green_s": 18,
+    "vehicle_count": 11,
+    "density_k": 152.77777777777777,
+    "response_ms_pc": 50,
+    "identitas_cocok": true,
+    "mode": "adaptive",
+    "jumlah_plan_diterima": 2,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 3,
+    "fase": "C",
+    "plan_diterima": true,
+    "plan_id": "plan-uji-docker-004-3",
+    "kategori": "tinggi",
+    "green_s": 12,
+    "vehicle_count": 30,
+    "density_k": 500.0,
+    "response_ms_pc": 51,
+    "identitas_cocok": true,
+    "mode": "adaptive",
+    "jumlah_plan_diterima": 2,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 4,
+    "fase": "A",
+    "plan_diterima": true,
+    "plan_id": "plan-uji-docker-004-4",
+    "kategori": "sedang",
+    "green_s": 27,
+    "vehicle_count": 25,
+    "density_k": 1388.888888888889,
+    "response_ms_pc": 49,
+    "identitas_cocok": true,
+    "mode": "adaptive",
+    "jumlah_plan_diterima": 2,
+    "jumlah_measurement_diterima": 1
+  }
+]
+
+== 3. Penelusuran backend: py -m backend.kendali.telusuri --sesi uji-docker-004
+Sesi uji-docker-004
+turn_id  phase  vehicle_count  category  green_s  ack_accepted  response_ms  green_started_mode  green_started_remaining_s  kesimpulan           alasan                      
+-------  -----  -------------  --------  -------  ------------  -----------  ------------------  -------------------------  -------------------  ----------------------------
+1        A                                                                   static              27                         statis_cadangan      giliran_pertama_setelah_boot
+2        B      11             rendah    18       True          50           adaptive            18                         adaptif_sesuai_plan                              
+3        C      30             tinggi    12       True          51           adaptive            12                         adaptif_sesuai_plan                              
+4        A      25             sedang    27       True          49           adaptive            27                         adaptif_sesuai_plan                              
+Ringkasan: adaptif_sesuai_plan=3, statis_cadangan=1
+
+== 4. InfluxDB traffic_events sesi uji-docker-004 (pivot, kolom terpilih)
+Result: _result
+Table: keys: []
+                    _time:time     message_type:string            phase:string          plan_id:string                 turn_id:float         category:string                 green_s:float                accepted:float            event:string             mode:string
+------------------------------  ----------------------  ----------------------  ----------------------  ----------------------------  ----------------------  ----------------------------  ----------------------------  ----------------------  ----------------------
+2026-12-10T11:27:49.534000000Z                  status                    none                                                     0                                                                                                     startup                        
+2026-12-10T11:27:49.537000000Z                  status                       A                                                     1                                                                                               green_started                  static
+2026-12-10T11:27:49.539000000Z                 trigger                       B                                                     2                                                                                                                                    
+2026-12-10T11:27:49.542000000Z                 trigger                       B                                                     2                                                                                                                                    
+2026-12-10T11:27:49.548000000Z                    plan                       B   plan-uji-docker-004-2                             2                  rendah                            18                                                                              
+2026-12-10T11:27:49.548000000Z             measurement                       B                                                     2                                                                                                                                    
+2026-12-10T11:27:49.590000000Z                     ack                       B   plan-uji-docker-004-2                             2                                                                                   1                                                
+2026-12-10T11:27:49.638000000Z                  status                       A                                                     1                                                                                                 turn_locked                  static
+2026-12-10T11:27:49.643000000Z                  status                       B   plan-uji-docker-004-2                             2                                                                                               green_started                adaptive
+2026-12-10T11:27:49.654000000Z                 trigger                       C                                                     3                                                                                                                                    
+2026-12-10T11:27:49.657000000Z                 trigger                       C                                                     3                                                                                                                                    
+2026-12-10T11:27:49.661000000Z             measurement                       C                                                     3                                                                                                                                    
+2026-12-10T11:27:49.661000000Z                    plan                       C   plan-uji-docker-004-3                             3                  tinggi                            12                                                                              
+2026-12-10T11:27:49.706000000Z                     ack                       C   plan-uji-docker-004-3                             3                                                                                   1                                                
+2026-12-10T11:27:49.750000000Z                  status                       B   plan-uji-docker-004-2                             2                                                                                                 turn_locked                adaptive
+2026-12-10T11:27:49.754000000Z                  status                       C   plan-uji-docker-004-3                             3                                                                                               green_started                adaptive
+2026-12-10T11:27:49.757000000Z                 trigger                       A                                                     4                                                                                                                                    
+2026-12-10T11:27:49.760000000Z                 trigger                       A                                                     4                                                                                                                                    
+2026-12-10T11:27:49.767000000Z                    plan                       A   plan-uji-docker-004-4                             4                  sedang                            27                                                                              
+2026-12-10T11:27:49.767000000Z             measurement                       A                                                     4                                                                                                                                    
+2026-12-10T11:27:49.806000000Z                     ack                       A   plan-uji-docker-004-4                             4                                                                                   1                                                
+2026-12-10T11:27:49.808000000Z                  status                       C   plan-uji-docker-004-3                             3                                                                                                 turn_locked                adaptive
+2026-12-10T11:27:49.858000000Z                  status                       A   plan-uji-docker-004-4                             4                                                                                               green_started                adaptive
+
+== 5. Jumlah per message_type
+Result: _result
+Table: keys: []
+                _value:int     message_type:string
+--------------------------  ----------------------
+                         3                     ack
+                         3             measurement
+                         3                    plan
+                         8                  status
+                         6                 trigger
+
+== 6. API internal Node-RED: GET /api/internal/measurement-plan/d8a65cdc3a1d404d995704aa9741aa49
+{"ok":true,"measurement_id":"d8a65cdc3a1d404d995704aa9741aa49","session_id":"uji-docker-004","turn_id":4,"controller_id":"esp32-01","camera_id":"cctv-A","frame_id":"replay-A-0001","phase":"A","measured_at":"2026-12-10T11:27:49.767Z","measurement_valid":true,"measurement_status":"valid_with_vehicles","failure_reason":null,"vehicle_count":25,"density_k":1388.888888888889,"plan_available":true,"plan_status":"plan_ready","plan":{"plan_id":"plan-uji-docker-004-4","planned_at":"2026-12-10T11:27:49.767Z","category":"sedang","green_proposed_s":27,"green_s":27,"parameter_version":"s04-w09-t02-draft-v2-A"}}
+
+== 7. Log broker: koneksi klien
+1796901858: New client connected from 172.18.0.1:60460 as sim-uji-docker-002 (p4, c1, k30, u'backend_lokal').
+1796901972: New client connected from 172.18.0.4:39216 as nodered-s05-pencatatan (p4, c1, k60, u'nodered_lokal').
+1796901989: New client connected from 172.18.0.1:54368 as sim-uji-docker-003 (p4, c1, k30, u'backend_lokal').
+1796902069: New client connected from 172.18.0.1:55078 as sim-uji-docker-004 (p4, c1, k30, u'backend_lokal').

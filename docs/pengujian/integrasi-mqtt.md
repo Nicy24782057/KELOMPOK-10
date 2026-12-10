@@ -104,6 +104,8 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 
 **Batas hasil.** Uji lokal memakai broker Python sementara (amqtt) karena Docker Desktop gagal start di mesin uji, serta CA uji sekali pakai, pengukuran replay sintetis, dan parameter draft. `response_ms` simulator diukur dengan jam PC, bukan jam monotonic ESP32. Hasil ini membuktikan logika backend dan perilaku TLS/autentikasi klien, **bukan** waktu respons perangkat.
 
+**Uji ulang pada Mosquitto Docker (10 Desember 2026).** Backend dan simulator dijalankan terhadap `infra/compose.yaml` (TLS 8883, CA `infra/mosquitto/certs/ca.crt`, hostname `localhost`), sementara Node-RED berlangganan `traffic/+/+` dan menyimpan ke InfluxDB. Uji pertama memperlihatkan backend terputus dari broker saat trigger duplikat (T8). Setelah perbaikan, sesi `uji-docker-004` menghasilkan giliran 2–4 `adaptif_sesuai_plan` tanpa satu pun koneksi terputus. Seluruh trigger, measurement, plan, ACK, dan status tersimpan di `traffic_events`, dan API `GET /api/internal/measurement-plan/:measurement_id` mengembalikan pasangan measurement–plan yang cocok. Bukti: `evidence/S05/uji-docker-nodered-influx.txt`.
+
 ## 4. Temuan dan tindak lanjut
 
 | No | Temuan | Dampak | Tindak lanjut / PIC |
@@ -115,6 +117,9 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 | T5 | Data di `evidence/S05/mqtt-pemicu-rencana.txt` dan `rekap-integrasi.csv` tidak cocok dengan konfigurasi: `length_m` 100, versi `s04-roi-maps-v2-w10-integrasi`, B berkategori tinggi 30 s, kode `no_valid_candidate`. Di `control.json`, B memakai L = 36 m dengan semua kategori 18 s, dan kode `no_valid_candidate` tidak ada di kontrak | Bukti tersebut tidak bisa dihasilkan oleh backend ini dengan konfigurasi saat ini | Perlu dicek bersama Ikrom: ulang uji W10-T05 setelah T1/T2 selesai |
 | T6 | Pemeriksaan umur trigger bergantung pada jam UTC ESP32 | Jika jam ESP32 meleset lebih dari ~4 s, semua trigger ditolak `trigger_stale` | ESP32 mengirim `event_ts: null` selama NTP belum sinkron; atur `trigger_max_age_ms` bila perlu |
 | T7 | Pembaca CCTV di penyedia AI belum membuka ulang sumber yang putus | Setelah stream putus, measurement menjadi `frame_stale`/`decode_failed` dan tidak ada plan (ESP32 statis) | Tambahkan reconnect sumber pada iterasi berikutnya (bersama Rizky) |
+| T8 | `mqtt_klien.py` memakai `loop_forever()` sementara `publish()` juga dipanggil dari thread worker, sehingga dua thread memakai soket SSL yang sama | Pada TLS, sesi SSL rusak dan koneksi terputus tepat saat plan dikirim; giliran itu jatuh ke statis | **Selesai** (Putu): beralih ke `loop_start()`; I/O soket hanya di thread paho. Uji ulang Docker 0 kali terputus |
+| T9 | Flow Node-RED memakai `localhost` untuk broker/InfluxDB (tidak berlaku di dalam kontainer), bucket `traffic_events`/org `kelompok10` (berbeda dari Compose), dan node `influxdb out` untuk payload format batch | Node-RED tidak terhubung; setelah alamat dibetulkan, InfluxDB hanya menyimpan field `measurement`/`timestamp` tanpa tag | **Selesai** (Putu; perlu ditinjau Ikrom sebagai pemilik flow): alamat `mosquitto`/`influxdb`, bucket `traffic`, org `kelompok-10`, node `influxdb batch`. Kredensial dipasang oleh `infra/deploy-nodered.py` |
+| T10 | Simulator mengisi `mode: static` pada status `turn_locked` meskipun giliran yang berjalan adaptif | Data status di InfluxDB tampak statis untuk giliran adaptif | **Selesai**: `mode`/`plan_id` mengikuti giliran berjalan; `locked_*` tetap untuk keputusan giliran berikutnya. Firmware Ramdhani sebaiknya mengikuti pola yang sama |
 
 ## 5. Langkah uji dengan perangkat (bersama Ramdhani)
 
