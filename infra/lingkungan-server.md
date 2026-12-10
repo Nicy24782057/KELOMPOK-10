@@ -2,10 +2,11 @@
 
 | Keterangan | Nilai |
 |---|---|
-| Versi dan tanggal | 0.2 / 25 November 2026 |
+| Versi dan tanggal | 0.3 / 10 Desember 2026 |
 | Lingkungan yang tercatat pada bukti S02 | Windows 11, Ubuntu WSL2, Docker Desktop |
+| Lingkungan pemeriksaan persistensi S05 | Windows 11, Docker Desktop 29.9.2, Docker Compose v5.6.1 |
 | Target implementasi | Satu server Ubuntu/GPU mengikuti SRS; diperiksa pada lingkungan aktual |
-| Status panduan | Perintah dan lokasi konfigurasi diselaraskan; layanan tidak dijalankan ulang dalam penyusunan paket |
+| Status panduan | Persistensi volume dan langkah menjalankan ulang diperiksa lokal pada S05-W11-T04; server target belum |
 
 ## Acuan bukti dan batasnya
 
@@ -73,13 +74,47 @@ docker compose --env-file .env -f infra/compose.yaml down
 
 Data layanan memakai volume mosquitto_data, nodered_data, influxdb_data, dan influxdb_config. Setelah setup awal InfluxDB, perubahan kredensial pada .env tidak otomatis menulis ulang akun yang tersimpan dalam volume; perubahan pada instalasi yang sudah berisi data ditangani melalui administrasi layanan.
 
+## Volume persisten dan menjalankan ulang layanan (S05-W11-T04)
+
+Compose memberi awalan nama proyek `kelompok-10` sehingga volume di Docker bernama `kelompok-10_<nama>`:
+
+| Volume | Kontainer dan path | Isi |
+|---|---|---|
+| kelompok-10_influxdb_data | kelompok10-influxdb: /var/lib/influxdb2 | Bucket `traffic` (retensi tak terbatas), measurement `traffic_events` |
+| kelompok-10_influxdb_config | kelompok10-influxdb: /etc/influxdb2 | Konfigurasi CLI `influx` dan token hasil setup awal |
+| kelompok-10_nodered_data | kelompok10-nodered: /data | flows.json, kredensial flow terenkripsi, modul tambahan |
+| kelompok-10_mosquitto_data | kelompok10-mosquitto: /mosquitto/data | Basis persistensi Mosquitto (`persistence true`) |
+
+Image Mosquitto juga membuat volume anonim untuk /mosquitto/log. Volume itu tidak dipakai karena konfigurasi mengarahkan log ke stdout (`log_dest stdout`), sehingga log dibaca dengan `docker compose ... logs`.
+
+Ketiga layanan memakai `restart: unless-stopped`. Layanan otomatis berjalan lagi setelah Docker atau host dinyalakan ulang, kecuali sebelumnya dihentikan manual dengan `stop`/`down`.
+
+| Kebutuhan | Perintah (dari root KELOMPOK-10) | Dampak data |
+|---|---|---|
+| Menjalankan ulang satu layanan | `docker compose --env-file .env -f infra/compose.yaml restart influxdb` | Volume tetap |
+| Menghentikan lalu membuat ulang kontainer | `... down` kemudian `... up -d` | Volume tetap |
+| Menerapkan perubahan compose/image | `... pull` (bila perlu) kemudian `... up -d` | Volume tetap |
+| Menghapus seluruh data | `... down -v` | **Volume terhapus**; jangan dipakai pada data uji/operasional |
+
+Setelah `up -d`, tunggu status `healthy` pada `docker compose ... ps` sebelum memeriksa data. Pada pemeriksaan lokal, InfluxDB berstatus healthy sekitar 28 detik setelah dibuat ulang. Selama InfluxDB/Node-RED belum siap, pengendalian tetap berjalan: backend dan ESP32 hanya memakai Mosquitto, sedangkan jalur pencatatan tidak menahan rencana.
+
+Pemeriksaan persistensi dapat diulang dengan:
+
+```bash
+bash infra/periksa-persistensi.sh
+```
+
+Skrip menulis titik penanda `uji_persistensi` (terpisah dari `traffic_events`) ke bucket `traffic`, menjalankan `down` lalu `up -d`, membaca ulang penanda, membandingkan hash `/data/flows.json` Node-RED, lalu mengulang pembacaan setelah `restart influxdb`. Pada Git Bash Windows, skrip memakai `MSYS_NO_PATHCONV=1` agar path di dalam kontainer tidak diubah menjadi path Windows.
+
+Hasil lokal 10 Desember 2026: penanda InfluxDB tetap terbaca setelah `down`/`up -d` dan setelah `restart`, keempat volume tetap ada setelah `down`, dan hash flows.json Node-RED tidak berubah. Bukti lengkap tersedia di [pemeriksaan-persistensi-layanan.txt](../evidence/S05/pemeriksaan-persistensi-layanan.txt). Pemeriksaan data `traffic_events` setelah gangguan menjadi bagian W11-T05 (Ikrom).
+
 ## Pemeriksaan pada lingkungan pelaksana
 
 | Pemeriksaan | Bukti terdahulu | Yang dicatat saat pelaksanaan berikutnya |
 |---|---|---|
 | Layanan berjalan dan dapat diakses | Dilaporkan berhasil lokal pada S02 | Versi Docker/Compose, tanggal, host, status/log aktual |
 | MQTT autentikasi/TLS | Dilaporkan berhasil lokal pada S02 | Identitas host/CA, hasil klien sah dan penolakan kredensial tidak sah |
-| Persistensi | Konfigurasi volume tersedia | Data uji tetap ada setelah layanan dijalankan ulang |
+| Persistensi | Lulus lokal pada S05-W11-T04 ([bukti](../evidence/S05/pemeriksaan-persistensi-layanan.txt)) | Ulangi `infra/periksa-persistensi.sh` pada server target |
 | AI/ESP32/flow pencatatan | Belum dibuktikan oleh laporan layanan | Bukti integrasi pada sprint terkait |
 | Server Ubuntu/GPU target | Belum diverifikasi pada bukti ini | Versi, kapasitas, lingkungan dan hasil beban aktual |
 

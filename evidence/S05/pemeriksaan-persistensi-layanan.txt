@@ -1,0 +1,87 @@
+# Bukti pemeriksaan persistensi layanan S05-W11-T04
+# Tanggal: 2026-12-10 | Commit dasar: aaed56e | Host: Windows 11, Docker Desktop (WSL2)
+# Perintah: bash infra/periksa-persistensi.sh (dari Git Bash, root KELOMPOK-10)
+# Lingkup: volume InfluxDB (influxdb_data, influxdb_config) dan Node-RED (nodered_data)
+#          bertahan setelah "compose down" (tanpa -v) + "up -d" serta "restart influxdb".
+# Belum mencakup: server Ubuntu/GPU target, data traffic_events aktual dari flow Node-RED
+#                 (bucket traffic pada host ini belum berisi peristiwa), retained message Mosquitto.
+#
+# Pemeriksaan konfigurasi sebelum uji (docker inspect):
+#   kelompok10-influxdb  restart=unless-stopped  volume kelompok-10_influxdb_data   -> /var/lib/influxdb2
+#                                                volume kelompok-10_influxdb_config -> /etc/influxdb2
+#   kelompok10-nodered   restart=unless-stopped  volume kelompok-10_nodered_data    -> /data
+#   kelompok10-mosquitto restart=unless-stopped  volume kelompok-10_mosquitto_data  -> /mosquitto/data
+#                                                (+ volume anonim /mosquitto/log dari image; log ke stdout)
+#   Bucket traffic: retensi infinite.
+#
+# Keluaran aktual:
+[2026-12-10T17:48:49+07:00] uji_id=w11t04-20261210174849
+[2026-12-10T17:48:49+07:00] Docker: 29.9.2; Docker Compose version v5.6.1
+[2026-12-10T17:48:50+07:00] compose config --quiet: OK
+   Container kelompok10-nodered Running 
+   Container kelompok10-influxdb Running 
+   Container kelompok10-mosquitto Running 
+[2026-12-10T17:48:51+07:00] kelompok10-influxdb healthy setelah 2 detik
+[2026-12-10T17:48:52+07:00] Node-RED /data/flows.json sha256 (16 awal) sebelum: 58288453124a715f
+[2026-12-10T17:48:52+07:00] titik penanda ditulis
+[2026-12-10T17:48:52+07:00] Baca sebelum down:
+  Result: _result
+  Table: keys: [_field, tahap, uji_id]
+           _field:string            tahap:string           uji_id:string                      _time:time                  _value:int
+  ----------------------  ----------------------  ----------------------  ------------------------------  --------------------------
+                   nilai            sebelum_down   w11t04-20261210174849  2026-12-10T10:48:52.000000000Z                           1
+[2026-12-10T17:48:53+07:00] == docker compose down (tanpa -v) ==
+   Container kelompok10-nodered Stopping 
+   Container kelompok10-influxdb Stopping 
+   Container kelompok10-nodered Stopped 
+   Container kelompok10-nodered Removing 
+   Container kelompok10-nodered Removed 
+   Container kelompok10-mosquitto Stopping 
+   Container kelompok10-influxdb Stopped 
+   Container kelompok10-influxdb Removing 
+   Container kelompok10-influxdb Removed 
+   Container kelompok10-mosquitto Stopped 
+   Container kelompok10-mosquitto Removing 
+   Container kelompok10-mosquitto Removed 
+   Network kelompok-10_backend Removing 
+   Network kelompok-10_backend Removed 
+[2026-12-10T17:48:54+07:00] Volume setelah down:
+  kelompok-10_influxdb_config
+  kelompok-10_influxdb_data
+  kelompok-10_mosquitto_data
+  kelompok-10_nodered_data
+[2026-12-10T17:48:55+07:00] == docker compose up -d ==
+   Network kelompok-10_backend Creating 
+   Network kelompok-10_backend Creating 
+   Network kelompok-10_backend Created 
+   Network kelompok-10_backend Created 
+   Container kelompok10-mosquitto Creating 
+   Container kelompok10-influxdb Creating 
+   Container kelompok10-influxdb Created 
+   Container kelompok10-mosquitto Created 
+   Container kelompok10-nodered Creating 
+   Container kelompok10-nodered Created 
+   Container kelompok10-influxdb Starting 
+   Container kelompok10-mosquitto Starting 
+   Container kelompok10-influxdb Started 
+   Container kelompok10-mosquitto Started 
+   Container kelompok10-nodered Starting 
+   Container kelompok10-nodered Started 
+[2026-12-10T17:49:28+07:00] kelompok10-influxdb healthy setelah 28 detik
+[2026-12-10T17:49:28+07:00] kelompok10-nodered healthy setelah 2 detik
+[2026-12-10T17:49:28+07:00] Baca setelah up:
+  Result: _result
+  Table: keys: [_field, tahap, uji_id]
+           _field:string            tahap:string           uji_id:string                      _time:time                  _value:int
+  ----------------------  ----------------------  ----------------------  ------------------------------  --------------------------
+                   nilai            sebelum_down   w11t04-20261210174849  2026-12-10T10:48:52.000000000Z                           1
+[2026-12-10T17:49:29+07:00] Node-RED /data/flows.json sha256 (16 awal) sesudah: 58288453124a715f
+[2026-12-10T17:49:29+07:00] == docker compose restart influxdb ==
+   Container kelompok10-influxdb Restarting 
+   Container kelompok10-influxdb Started 
+[2026-12-10T17:50:00+07:00] kelompok10-influxdb healthy setelah 28 detik
+[2026-12-10T17:50:01+07:00] HASIL: influx setelah down/up=LULUS; influx setelah restart=LULUS; flows Node-RED tetap=LULUS
+  NAME                   IMAGE                         COMMAND                  SERVICE     CREATED              STATUS                        PORTS
+  kelompok10-influxdb    influxdb:2.7                  "/entrypoint.sh infl…"   influxdb    About a minute ago   Up 31 seconds (healthy)       0.0.0.0:8086->8086/tcp, [::]:8086->8086/tcp
+  kelompok10-mosquitto   eclipse-mosquitto:2           "/docker-entrypoint.…"   mosquitto   About a minute ago   Up About a minute             0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp, 0.0.0.0:8883->8883/tcp, [::]:8883->8883/tcp
+  kelompok10-nodered     nodered/node-red:4.1-debian   "./entrypoint.sh"        nodered     About a minute ago   Up About a minute (healthy)   0.0.0.0:1880->1880/tcp, [::]:1880->1880/tcp
