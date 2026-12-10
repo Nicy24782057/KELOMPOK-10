@@ -4,7 +4,7 @@
 |---|---|
 | Tim / sprint / minggu | KELOMPOK-10 / S05 / 10 |
 | Tugas / PIC | S05-W10-T02 / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
-| Versi / tanggal | 0.2 / 10 Desember 2026 (perbaikan pemulihan cache `giliran.jsonl`) |
+| Versi / tanggal | 0.3 / 10 Desember 2026 (kontrak topik dan pesan untuk tim, Bagian 6) |
 | Status | Backend dan uji lokal selesai. Uji dengan firmware ESP32 aktual dan broker server target **belum** dilakukan |
 | Acuan | `docs/operasional/konfigurasi-backend-dan-mqtt.md` (kontrak schema 1.0), `configs/control.json`, `ai/pengukuran.py` |
 | Bukti | `evidence/S05/uji-backend-mqtt.txt` |
@@ -100,7 +100,7 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 | No | Temuan | Dampak | Tindak lanjut / PIC |
 |---|---|---|---|
 | T1 | Firmware `traffic_light_esp32.ino` belum memiliki kode WiFi/MQTT | Uji ujung-ke-ujung dengan perangkat belum bisa dilakukan | Ramdhani: implementasi trigger/status/ACK sesuai kontrak §4. Simulator dapat dipakai sebagai acuan perilaku |
-| T2 | Struktur topik berbeda: kontrak memakai `traffic/{controller_id}/{jenis}` (3 level), sedangkan flow Node-RED berlangganan `traffic/+/+/+` dan bukti W10-T05 memakai `traffic/esp32-01/{session_id}/{jenis}` (4 level) | Node-RED tidak menerima pesan backend dengan topik 3 level | Tim memilih satu struktur. Backend mendukung keduanya lewat `topic_template` di `configs/mqtt/backend.json`. Bila memilih 4 level, perbarui juga kontrak §2 |
+| T2 | Struktur topik berbeda: kontrak memakai `traffic/{controller_id}/{jenis}` (3 level), sedangkan flow Node-RED berlangganan `traffic/+/+/+` dan bukti W10-T05 memakai `traffic/esp32-01/{session_id}/{jenis}` (4 level) | Node-RED tidak menerima pesan backend dengan topik 3 level | **Disepakati** (arahan PM): tetap memakai pola kontrak `traffic/{controller_id}/{jenis}`. Ikrom mengubah langganan Node-RED menjadi `traffic/+/+`. Rincian ada di Bagian 6 |
 | T3 | `configs/control.json` masih `draft_unverified` dan `runtime_enabled: false` | Plan hanya boleh dipakai untuk uji integrasi | Validasi/persetujuan parameter, lalu bekukan (`validated_frozen`) |
 | T4 | `infra/mosquitto/config/mosquitto.conf`: listener 1883 tanpa TLS masih terbuka; tidak ada `acl_file`; satu akun bersama (`kelompok10`) | Belum sesuai kontrak §8 (akun terpisah ESP32/backend/Node-RED dengan ACL) | Tambahkan akun dan ACL per peran; tutup 1883 atau batasi ke localhost (terkait W11-T04) |
 | T5 | Data di `evidence/S05/mqtt-pemicu-rencana.txt` dan `rekap-integrasi.csv` tidak cocok dengan konfigurasi: `length_m` 100, versi `s04-roi-maps-v2-w10-integrasi`, B berkategori tinggi 30 s, kode `no_valid_candidate`. Di `control.json`, B memakai L = 36 m dengan semua kategori 18 s, dan kode `no_valid_candidate` tidak ada di kontrak | Bukti tersebut tidak bisa dihasilkan oleh backend ini dengan konfigurasi saat ini | Perlu dicek bersama Ikrom: ulang uji W10-T05 setelah T1/T2 selesai |
@@ -116,3 +116,230 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 5. Amati minimal satu siklus A→B→C. Catat `response_ms` dan `response_target_met` dari ACK, serta kecocokan `green_s` plan dengan durasi aktual di status `green_started`.
 6. Uji gangguan: matikan backend sebelum trigger (ESP32 harus statis), lalu restart backend saat giliran berjalan (tidak boleh ada plan berbeda).
 7. Lampirkan log backend, log serial ESP32, dan `giliran.jsonl` ke `evidence/S05/`.
+
+## 6. Kontrak topik dan pesan untuk tim (ESP32 dan Node-RED)
+
+Bagian ini merangkum kontrak `docs/operasional/konfigurasi-backend-dan-mqtt.md` untuk pengembangan firmware (Dani) dan flow Node-RED (Ikrom). Semua contoh di bawah **sudah dijalankan melalui koordinator backend** (`backend/kendali`) dengan `configs/control.json` saat ini, dan semuanya diterima. Kalau `control_config_version` berubah, contoh ini ikut berubah.
+
+### 6.1 Topik
+
+Pola: `traffic/{controller_id}/{jenis}`, misalnya `traffic/esp32-01/plan`. `session_id` **tidak** ada di topik; nilainya ada di isi pesan.
+
+| Topik | Penerbit | Pelanggan |
+|---|---|---|
+| `traffic/esp32-01/trigger` | ESP32 | Backend, Node-RED |
+| `traffic/esp32-01/status` | ESP32 | Backend, Node-RED |
+| `traffic/esp32-01/ack` | ESP32 | Backend, Node-RED |
+| `traffic/esp32-01/plan` | Backend | ESP32, Node-RED |
+| `traffic/esp32-01/measurement` | Backend | Node-RED (bukan masukan ESP32) |
+
+- Langganan ESP32: `traffic/esp32-01/plan`.
+- Langganan Node-RED untuk kelima jenis: `traffic/+/+`. Ini menggantikan `traffic/+/+/+` yang tidak menerima topik dua level setelah `traffic/`.
+- Semua pesan memakai QoS 1 dan retain **false**.
+
+### 6.2 Koneksi broker
+
+| Item | Nilai |
+|---|---|
+| Protokol | MQTT 3.1.1 melalui TLS, port 8883 |
+| Host | Nama yang sama dengan sertifikat server (verifikasi hostname aktif) |
+| Autentikasi | Username/password; anonim ditolak broker |
+| CA | `ca.crt` dari Putu (bukan private key) |
+| Client ID ESP32 | Tetap, misalnya `esp32-01` |
+
+### 6.3 Aturan yang membuat pesan ditolak backend
+
+| Aturan | Kode penolakan di log backend |
+|---|---|
+| `schema_version` = `"1.0"`; `example_only` = `false` (boolean) | `schema_unsupported` / `example_payload` |
+| `controller_id` = `esp32-01` dan sama dengan topik | `controller_mismatch` |
+| `control_config_version` = `"s04-w09-t02-draft-v2"` (persis) | `config_mismatch` |
+| Kirim status `startup` (turn_id 0) setelah boot **sebelum** trigger pertama | `session_unknown` |
+| `session_id` baru setiap boot; reconnect WiFi/MQTT memakai sesi yang sama | `session_mismatch` / `session_closed` |
+| Trigger: `turn_id = current_turn_id + 1`; `next_phase` = penerus A→B→C→A | `turn_mismatch` / `phase_mismatch` |
+| Trigger tidak boleh memakai giliran yang sudah lewat | `turn_outdated` |
+| Field angka berupa integer, bukan string/boolean; tidak ada NaN | `invalid_value` / `malformed_payload` |
+| `event_ts` RFC3339 dengan zona waktu, atau `null` jika jam belum sinkron NTP. Trigger lebih dari 4000 ms setelah `event_ts` ditolak | `trigger_stale` |
+| Satu `event_id` hanya untuk satu peristiwa; pengiriman ulang memakai `event_id` dan isi yang sama | `trigger_conflict` |
+
+Jika trigger yang sama terkirim dua kali (QoS 1), backend mengirim ulang plan yang **identik** tanpa menghitung ulang.
+
+### 6.4 Urutan satu giliran
+
+1. Boot: buat `session_id` baru, terhubung ke broker, kirim status `startup`.
+2. Fase pertama dimulai dengan statis lokal karena belum ada plan, lalu kirim status `green_started` dengan `mode: "static"`.
+3. Saat hijau tersisa 1 detik: kirim trigger untuk giliran berikutnya.
+4. Terima plan pada topik `plan`. Periksa `session_id`, `turn_id`, `phase`, `control_config_version`, dan `green_s` (integer dalam batas lokal 5–40 s). Terima kandidat pertama yang sah, lalu kirim ACK.
+5. Kunci durasi sebelum merah bersama. Bila belum ada kandidat sah saat penguncian, pakai statis lokal.
+6. Saat hijau fase berikutnya benar-benar dimulai, kirim status `green_started` dengan `mode` aktual (`adaptive` atau `static`).
+
+### 6.5 Contoh pesan yang lolos validasi
+
+Contoh berikut memakai sesi `boot-7f3a9c21`, giliran 1 (A, statis) → giliran 2 (B, adaptif). `event_ts: null` dipakai karena jam ESP32 belum tentu sinkron.
+
+**ESP32 → status (startup)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "example_only": false,
+  "event_id": "evt-status-boot-7f3a9c21-0-startup",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 0,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "phase": null,
+  "lamp_state": "all_red",
+  "remaining_s": null,
+  "mode": null,
+  "event": "startup",
+  "plan_id": null,
+  "measurement_id": null,
+  "esp_monotonic_ms": 1200,
+  "vehicle_count": null,
+  "density_k": null,
+  "density_unit": "kendaraan/km/lajur",
+  "category": null,
+  "config_version": null,
+  "parameter_version": null
+}
+```
+
+**ESP32 → status (green_started, statis)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "example_only": false,
+  "event_id": "evt-status-boot-7f3a9c21-1-green_started",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 1,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "phase": "A",
+  "lamp_state": "green",
+  "remaining_s": 27,
+  "mode": "static",
+  "event": "green_started",
+  "plan_id": null,
+  "measurement_id": null,
+  "esp_monotonic_ms": 2200,
+  "vehicle_count": null,
+  "density_k": null,
+  "density_unit": "kendaraan/km/lajur",
+  "category": null,
+  "config_version": null,
+  "parameter_version": null,
+  "local_static_config_version": "s04-w09-t02-draft-v2"
+}
+```
+
+**ESP32 → trigger (hijau A tersisa 1 detik)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "trigger",
+  "example_only": false,
+  "event_id": "evt-trigger-boot-7f3a9c21-2",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "current_phase": "A",
+  "next_phase": "B",
+  "current_turn_id": 1,
+  "remaining_s": 1,
+  "esp_monotonic_ms": 28200
+}
+```
+
+**Backend → plan (diterima ESP32)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "plan",
+  "example_only": false,
+  "event_id": "evt-plan-boot-7f3a9c21-2",
+  "event_ts": "2026-12-10T08:00:28.640Z",
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "plan_id": "plan-boot-7f3a9c21-2",
+  "measurement_id": "01f0113cc1a64b5aba39666efa3a8640",
+  "phase": "B",
+  "camera_id": "cctv-B",
+  "vehicle_count": 11,
+  "density_k": 152.77777777777777,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "rendah",
+  "green_proposed_s": 18,
+  "green_s": 18,
+  "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+  "parameter_version": "s04-w09-t02-draft-v2-B"
+}
+```
+
+`measurement_id` dibuat AI dan berbeda di setiap pengukuran. `event_ts` diisi jam server.
+
+**ESP32 → ack (kandidat diterima)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "ack",
+  "example_only": false,
+  "event_id": "evt-ack-plan-boot-7f3a9c21-2",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "plan_id": "plan-boot-7f3a9c21-2",
+  "phase": "B",
+  "accepted": true,
+  "reason": "accepted_candidate",
+  "response_ms": 640,
+  "response_target_met": true,
+  "esp_received_monotonic_ms": 28840
+}
+```
+
+**ESP32 → status (green_started, adaptif, memakai plan)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "example_only": false,
+  "event_id": "evt-status-boot-7f3a9c21-2-green_started",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "phase": "B",
+  "lamp_state": "green",
+  "remaining_s": 18,
+  "mode": "adaptive",
+  "event": "green_started",
+  "plan_id": "plan-boot-7f3a9c21-2",
+  "measurement_id": "01f0113cc1a64b5aba39666efa3a8640",
+  "esp_monotonic_ms": 32200,
+  "vehicle_count": 11,
+  "density_k": 152.77777777777777,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "rendah",
+  "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+  "parameter_version": "s04-w09-t02-draft-v2-B"
+}
+```
+
+Untuk menguji tanpa perangkat, jalankan `py -m backend.kendali.simulasi_esp32`. Simulator ini mengirim urutan pesan yang sama.
