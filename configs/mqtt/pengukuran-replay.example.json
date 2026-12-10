@@ -1,0 +1,87 @@
+{
+  "replay_only": true,
+  "keterangan": "Data sintetis untuk uji integrasi MQTT tanpa CCTV/YOLO. Bukan hasil pengukuran lalu lintas. Hitungan B mengikuti evidence/S05/keluaran-ai.json; A dan C buatan agar kategori sedang/tinggi ikut teruji.",
+  "phases": {
+    "A": {
+      "camera_id": "cctv-A",
+      "phase": "A",
+      "frame_id": "replay-A-0001",
+      "valid": true,
+      "reason": null,
+      "vehicle_count": 25,
+      "class_counts": {
+        "car": 9,
+        "motorcycle": 14,
+        "bus": 1,
+        "truck": 1
+      },
+      "density_k": 1388.888888888889,
+      "density_unit": "kendaraan/km/lajur",
+      "length_m": 18,
+      "lanes": 1,
+      "frame_source_ts": null,
+      "frame_received_ts": null,
+      "frame_selected_ts": null,
+      "frame_age_basis": "server_buffer_residence",
+      "frame_age_ms": null,
+      "source_age_known": false,
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "model_version": "replay-sintetis",
+      "inference_version": "replay-sintetis"
+    },
+    "B": {
+      "camera_id": "cctv-B",
+      "phase": "B",
+      "frame_id": "replay-B-0001",
+      "valid": true,
+      "reason": null,
+      "vehicle_count": 11,
+      "class_counts": {
+        "car": 7,
+        "motorcycle": 3,
+        "bus": 0,
+        "truck": 1
+      },
+      "density_k": 152.77777777777777,
+      "density_unit": "kendaraan/km/lajur",
+      "length_m": 36,
+      "lanes": 2,
+      "frame_source_ts": null,
+      "frame_received_ts": null,
+      "frame_selected_ts": null,
+      "frame_age_basis": "server_buffer_residence",
+      "frame_age_ms": null,
+      "source_age_known": false,
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "model_version": "replay-sintetis",
+      "inference_version": "replay-sintetis"
+    },
+    "C": {
+      "camera_id": "cctv-C",
+      "phase": "C",
+      "frame_id": "replay-C-0001",
+      "valid": true,
+      "reason": null,
+      "vehicle_count": 30,
+      "class_counts": {
+        "car": 10,
+        "motorcycle": 18,
+        "bus": 0,
+        "truck": 2
+      },
+      "density_k": 500.0,
+      "density_unit": "kendaraan/km/lajur",
+      "length_m": 30,
+      "lanes": 2,
+      "frame_source_ts": null,
+      "frame_received_ts": null,
+      "frame_selected_ts": null,
+      "frame_age_basis": "server_buffer_residence",
+      "frame_age_ms": null,
+      "source_age_known": false,
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "model_version": "replay-sintetis",
+      "inference_version": "replay-sintetis"
+    }
+  }
+}

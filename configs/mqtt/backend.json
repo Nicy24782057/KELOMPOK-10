@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "keterangan": "Konfigurasi backend kendali S05-W10-T02. Tidak memuat rahasia; kredensial, CA, bobot, dan sumber CCTV dibaca dari variabel lingkungan.",
+  "control_config_path": "configs/control.json",
+  "camera_config_path": "configs/cameras.w06-test.json",
+  "topic_template": "traffic/{controller_id}/{message_type}",
+  "client_id": "backend-kelompok10",
+  "host_env": "MQTT_HOST",
+  "port_env": "MQTT_TLS_PORT",
+  "port_plain_env": "MQTT_PORT",
+  "keepalive_s": 30,
+  "trigger_max_age_ms": null,
+  "state_path": "data/outputs/backend/giliran.jsonl",
+  "ai": {
+    "weights_env": "YOLO_WEIGHTS",
+    "weights_sha256_env": "YOLO_WEIGHTS_SHA256",
+    "device": "cpu",
+    "imgsz": 1280,
+    "agnostic_nms": true,
+    "model_version": null,
+    "inference_version": "infer-s05-v1"
+  }
+}
