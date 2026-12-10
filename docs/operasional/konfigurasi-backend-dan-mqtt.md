@@ -182,7 +182,7 @@ Server/UTC contoh diselaraskan untuk mudah dibaca; pengukuran respons tetap seli
 | calibration | Dataset/report, tiga pusat, ukuran kelompok, setting K-means dan cakupan final; null berarti belum ada hasil |
 | timing_tolerance_ms | Null sekarang; metode dan toleransi diisi sebelum uji timing oleh Ramdhani/Ikrom |
 
-Untuk contoh B, N=6, L=100 m, lajur=2 memberi k=30, kategori sedang karena 20≤30<40, g_usulan=10+10=20, dan clamp(20,5,40)=20. Nilai sama dipakai semua kamera pada fixture hanya agar pembaca dapat mengikuti format, bukan hasil kalibrasi tiga lokasi.
+Untuk contoh B (Pingit), N=6, L=36 m, dan 2 lajur menghasilkan k=83,33 kendaraan/km/lajur. Dengan K2=40 pada konfigurasi contoh, kategorinya tinggi. Durasi usulan adalah 10+20=30 detik dan durasi setelah pembatasan tetap 30 detik. Perhitungan ini menggunakan parameter sintetis dari `configs/control.example.json` untuk menunjukkan hubungan antar-payload. Aktifkan kendali adaptif dengan parameter operasional yang telah divalidasi.
 
 Kalibrasi offline: masukan manual per kamera → K-means 1D tiga kelompok tidak kosong dengan pusat berbeda/terurut → titik tengah K1/K2 → kategori manual → layanan kelompok awal → kandidat P90/coverage → susun durasi tidak menurun → base/tambahan → clamp → cek ulang cakupan ≥90% per kamera/kategori → bekukan versi. Tidak ada K-means pada setiap pemicu. Parameter belum tervalidasi menghentikan pembentukan plan adaptif, sementara ESP32 dapat beroperasi statis bila statis lokal telah sah.
 

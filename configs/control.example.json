@@ -3,7 +3,7 @@
   "example_only": true,
   "runtime_enabled": false,
   "config_status": "example_unverified",
-  "control_config_version": "control-demo-w03-v1",
+  "control_config_version": "control-demo-w03-v2",
   "controller_id": "esp32-01",
   "phase_order": [
     "A",
@@ -65,12 +65,12 @@
   "phases": {
     "A": {
       "camera_id": "cctv-A",
-      "config_version": "cam-demo-A-v1",
+      "config_version": "cam-demo-A-v2",
       "parameter_version": "param-demo-A-v1",
       "parameter_status": "example_unverified",
       "observation_example": {
-        "length_m": 100,
-        "lanes": 2,
+        "length_m": 18,
+        "lanes": 1,
         "frame_age_basis": "server_buffer_residence",
         "max_buffer_residence_ms": 1000,
         "max_source_age_ms": null,
@@ -118,11 +118,11 @@
     },
     "B": {
       "camera_id": "cctv-B",
-      "config_version": "cam-demo-B-v1",
+      "config_version": "cam-demo-B-v2",
       "parameter_version": "param-demo-B-v1",
       "parameter_status": "example_unverified",
       "observation_example": {
-        "length_m": 100,
+        "length_m": 36,
         "lanes": 2,
         "frame_age_basis": "server_buffer_residence",
         "max_buffer_residence_ms": 1000,
@@ -171,11 +171,11 @@
     },
     "C": {
       "camera_id": "cctv-C",
-      "config_version": "cam-demo-C-v1",
+      "config_version": "cam-demo-C-v2",
       "parameter_version": "param-demo-C-v1",
       "parameter_status": "example_unverified",
       "observation_example": {
-        "length_m": 100,
+        "length_m": 30,
         "lanes": 2,
         "frame_age_basis": "server_buffer_residence",
         "max_buffer_residence_ms": 1000,

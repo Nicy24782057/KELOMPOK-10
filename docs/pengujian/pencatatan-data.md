@@ -1,4 +1,4 @@
-﻿# Pencatatan Peristiwa Sistem melalui Node-RED dan InfluxDB (S05-W11-T03)
+# Pencatatan Peristiwa Sistem melalui Node-RED dan InfluxDB (S05-W11-T03)
 
 ## 1. Alur Node-RED (`backend/node-red/flow.json`)
 Alur menerima peristiwa MQTT (`trigger`, `measurement`, `plan`, `ack`, `status`), memvalidasi kelengkapan field wajib serta keterkaitan ID dalam satu `session_id` dan `turn_id`, lalu membentuk `point` untuk disimpan ke InfluxDB (`measurement: traffic_events`).
@@ -15,7 +15,7 @@ Alur menerima peristiwa MQTT (`trigger`, `measurement`, `plan`, `ack`, `status`)
 4. **`status`:** melaporkan eksekusi aktual perangkat (`lamp_state`, `remaining_s`, `mode`, `event`, `esp_monotonic_ms`) yang mengacu ke `plan_id` dan `measurement_id` pada giliran yang sama.
 
 ## 4. Contoh Hasil Pencatatan Aktual
-Rujukan skema contoh mengacu pada berkas `configs/mqtt/*.example.json` (`session_id: demo-boot-001`, `turn_id: 42`, `controller_id: esp32-01`, `measurement_id: meas-demo-42`, `plan_id: plan-demo-42`, `phase: B`) dan dituangkan ke `evidence/S05/pemeriksaan-pencatatan.csv`.
+Contoh payload `configs/mqtt/*.example.json` memakai sesi `demo-pingit-s05-001`, giliran 42, dan profil ROI Pingit 36 m dengan 2 lajur. `evidence/S05/pemeriksaan-pencatatan.csv` mencatat hasil sesi demo terdahulu `demo-boot-001` beserta ID dan nilai yang tercatat pada saat uji. Gunakan data dari sesi uji fisik baru untuk validasi pencatatan profil aktif.
 
 ---
 
