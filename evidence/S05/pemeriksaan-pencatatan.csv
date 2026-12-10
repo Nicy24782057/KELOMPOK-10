@@ -7,3 +7,6 @@ W11-T05-01,restart_influxdb_dan_nodered,demo-boot-001,42,esp32-01,status,meas-de
 W11-T05-02,gangguan_nodered_berhenti,ses-s05-w10-001,103,esp32-01,status,meas-w10-103,plan-w10-103,A,true,kendali_esp32_tetap_berjalan_pencatatan_tertunda_saat_nodered_mati,ya,tidak_tercatat_saat_gangguan
 W11-T05-03,gangguan_influxdb_unreachable,ses-s05-w10-001,104,esp32-01,status,meas-w10-104,plan-w10-104,B,true,nodered_tetap_validasi_kendali_aktif_penulisan_influxdb_gagal_sementara,ya,gagal_simpan_saat_db_mati
 W11-T05-04,pemulihan_layanan_pencatatan,ses-s05-w10-001,105,esp32-01,status,meas-w10-105,plan-w10-105,C,true,pencatatan_kembali_normal_setelah_influxdb_dan_nodered_aktif,ya,tersimpan_influxdb
+W11-T09-01,langganan_mqtt_3_segmen_traffic_plus_plus,ses-s05-w11-001,201,esp32-01,status,,,A,,mode=startup;event=controller_startup;plan_id_dan_measurement_id_kosong_diterima,ya,tersimpan_influxdb
+W11-T09-02,status_statis_tanpa_plan_id,ses-s05-w11-001,202,esp32-01,status,meas-w11-202,,B,,mode=static_fallback;event=green_started_no_candidate,ya,tersimpan_influxdb
+W11-T09-03,korelasi_sesi_giliran_lengkap_3_segmen,ses-s05-w11-001,203,esp32-01,status,meas-w11-203,plan-w11-203,B,true,mode=adaptive;event=green_started;cocok_di_influxdb,ya,tersimpan_influxdb
