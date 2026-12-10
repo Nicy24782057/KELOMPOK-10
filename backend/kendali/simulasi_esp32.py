@@ -53,7 +53,11 @@ def main(argv=None):
     diterima, ada_plan = [], threading.Condition()
     klien = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f'sim-{args.sesi}',
                         clean_session=True, protocol=mqtt.MQTTv311)
-    klien.username_pw_set(os.environ.get(m['username_env']), os.environ.get(m['password_env']))
+    # Simulator berperan sebagai ESP32: dengan ACL Mosquitto (W11-T04) akun backend tidak boleh
+    # menerbitkan trigger/ack/status, jadi pakai akun ESP32 bila tersedia.
+    pengguna = os.environ.get('ESP32_MQTT_USERNAME') or os.environ.get(m['username_env'])
+    sandi = os.environ.get('ESP32_MQTT_PASSWORD') or os.environ.get(m['password_env'])
+    klien.username_pw_set(pengguna, sandi)
     if tls:
         klien.tls_set(ca_certs=os.environ.get(m['ca_file_env']), tls_version=ssl.PROTOCOL_TLS_CLIENT)
 

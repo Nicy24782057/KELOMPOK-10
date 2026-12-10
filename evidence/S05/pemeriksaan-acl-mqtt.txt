@@ -1,0 +1,54 @@
+# Bukti pemeriksaan ACL Mosquitto per peran (S05-W11-T04; kontrak MQTT §8)
+# Tanggal: 2026-12-10 | Broker: Docker Mosquitto 2.1.2, listener TLS 8883 (localhost, CA lokal)
+# Perintah: .venv/Scripts/python infra/periksa-acl.py
+# Konfigurasi: infra/mosquitto/config/aclfile + acl_file pada kedua listener mosquitto.conf
+# Metode: tiap peran menerbitkan penanda ke lima topik traffic/esp32-01/*; akun pemantau
+#   memeriksa penanda mana yang sampai (izin publish). Izin baca diuji dari pesan yang benar-
+#   benar diterima tiap peran (Mosquitto 2 tetap menjawab SUBACK sukses lalu menyaring pesan).
+# Catatan: uji awal yang menilai dari kode SUBACK memberi 6 "GAGAL" palsu karena perilaku itu;
+#   metode diperbaiki menjadi uji pengiriman pesan.
+# Kelangsungan: setelah ACL aktif, ESP32 fisik (sesi boot-fedf61852c9f), backend, dan Node-RED
+#   tersambung ulang; 15 giliran adaptif_sesuai_plan; penolakan backend hanya pesan uji {"uji_acl"}.
+
+Broker localhost:8883 (TLS) | 2026-12-10T20:08:45+0700
+LULUS  esp32    publish   traffic/esp32-01/trigger         harap=izin  hasil=izin
+LULUS  esp32    publish   traffic/esp32-01/measurement     harap=tolak hasil=tolak
+LULUS  esp32    publish   traffic/esp32-01/plan            harap=tolak hasil=tolak
+LULUS  esp32    publish   traffic/esp32-01/ack             harap=izin  hasil=izin
+LULUS  esp32    publish   traffic/esp32-01/status          harap=izin  hasil=izin
+LULUS  backend  publish   traffic/esp32-01/trigger         harap=tolak hasil=tolak
+LULUS  backend  publish   traffic/esp32-01/measurement     harap=izin  hasil=izin
+LULUS  backend  publish   traffic/esp32-01/plan            harap=izin  hasil=izin
+LULUS  backend  publish   traffic/esp32-01/ack             harap=tolak hasil=tolak
+LULUS  backend  publish   traffic/esp32-01/status          harap=tolak hasil=tolak
+LULUS  nodered  publish   traffic/esp32-01/trigger         harap=tolak hasil=tolak
+LULUS  nodered  publish   traffic/esp32-01/measurement     harap=tolak hasil=tolak
+LULUS  nodered  publish   traffic/esp32-01/plan            harap=tolak hasil=tolak
+LULUS  nodered  publish   traffic/esp32-01/ack             harap=tolak hasil=tolak
+LULUS  nodered  publish   traffic/esp32-01/status          harap=tolak hasil=tolak
+LULUS  pemantau publish   traffic/esp32-01/trigger         harap=tolak hasil=tolak
+LULUS  pemantau publish   traffic/esp32-01/measurement     harap=tolak hasil=tolak
+LULUS  pemantau publish   traffic/esp32-01/plan            harap=tolak hasil=tolak
+LULUS  pemantau publish   traffic/esp32-01/ack             harap=tolak hasil=tolak
+LULUS  pemantau publish   traffic/esp32-01/status          harap=tolak hasil=tolak
+LULUS  esp32    baca      traffic/esp32-01/trigger         harap=tolak hasil=tolak
+LULUS  esp32    baca      traffic/esp32-01/measurement     harap=tolak hasil=tolak
+LULUS  esp32    baca      traffic/esp32-01/plan            harap=izin  hasil=izin
+LULUS  esp32    baca      traffic/esp32-01/ack             harap=tolak hasil=tolak
+LULUS  esp32    baca      traffic/esp32-01/status          harap=tolak hasil=tolak
+LULUS  backend  baca      traffic/esp32-01/trigger         harap=izin  hasil=izin
+LULUS  backend  baca      traffic/esp32-01/measurement     harap=tolak hasil=tolak
+LULUS  backend  baca      traffic/esp32-01/plan            harap=tolak hasil=tolak
+LULUS  backend  baca      traffic/esp32-01/ack             harap=izin  hasil=izin
+LULUS  backend  baca      traffic/esp32-01/status          harap=izin  hasil=izin
+LULUS  nodered  baca      traffic/esp32-01/trigger         harap=izin  hasil=izin
+LULUS  nodered  baca      traffic/esp32-01/measurement     harap=izin  hasil=izin
+LULUS  nodered  baca      traffic/esp32-01/plan            harap=izin  hasil=izin
+LULUS  nodered  baca      traffic/esp32-01/ack             harap=izin  hasil=izin
+LULUS  nodered  baca      traffic/esp32-01/status          harap=izin  hasil=izin
+LULUS  pemantau baca      traffic/esp32-01/trigger         harap=izin  hasil=izin
+LULUS  pemantau baca      traffic/esp32-01/measurement     harap=izin  hasil=izin
+LULUS  pemantau baca      traffic/esp32-01/plan            harap=izin  hasil=izin
+LULUS  pemantau baca      traffic/esp32-01/ack             harap=izin  hasil=izin
+LULUS  pemantau baca      traffic/esp32-01/status          harap=izin  hasil=izin
+RINGKASAN: 40 lulus, 0 gagal

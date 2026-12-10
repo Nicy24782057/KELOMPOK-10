@@ -1,0 +1,45 @@
+# ACL Mosquitto per peran (kontrak MQTT §8; S05-W11-T04).
+# Tidak memuat rahasia: hanya nama akun dan topik. Password ada di passwordfile (tidak di-commit).
+# Pengendali terdaftar: esp32-01. Untuk pengendali baru, salin blok topiknya dengan
+# controller_id baru pada akun ESP32 dan backend.
+# Akun yang tidak tercantum di sini tidak mendapat akses topik apa pun.
+# Uji: py infra/periksa-acl.py
+
+# --- ESP32 pengendali: terbitkan trigger/ack/status miliknya, baca plan miliknya ---
+user esp32_client
+topic write traffic/esp32-01/trigger
+topic write traffic/esp32-01/ack
+topic write traffic/esp32-01/status
+topic read traffic/esp32-01/plan
+
+user esp32_lokal
+topic write traffic/esp32-01/trigger
+topic write traffic/esp32-01/ack
+topic write traffic/esp32-01/status
+topic read traffic/esp32-01/plan
+
+# --- Backend kendali: terbitkan measurement/plan, baca trigger/ack/status pengendali terdaftar ---
+user kelompok10
+topic write traffic/esp32-01/measurement
+topic write traffic/esp32-01/plan
+topic read traffic/esp32-01/trigger
+topic read traffic/esp32-01/ack
+topic read traffic/esp32-01/status
+
+user backend_lokal
+topic write traffic/esp32-01/measurement
+topic write traffic/esp32-01/plan
+topic read traffic/esp32-01/trigger
+topic read traffic/esp32-01/ack
+topic read traffic/esp32-01/status
+
+# --- Node-RED pencatatan: hanya membaca lima topik peristiwa (traffic/{controller_id}/{jenis}) ---
+user nodered_client
+topic read traffic/+/+
+
+user nodered_lokal
+topic read traffic/+/+
+
+# --- Pemantau (MQTTX/uji manual): hanya membaca, tidak dapat menerbitkan ---
+user pemantau_lokal
+topic read traffic/#

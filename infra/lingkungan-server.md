@@ -44,6 +44,27 @@ docker run --rm -it --mount "type=bind,source=$PWD/infra/mosquitto/config,target
 
 Opsi -c membuat database baru dan digunakan pada pembuatan awal. Untuk menambahkan pengguna pada database yang sudah ada, jalankan perintah yang sama tanpa -c. Periksa pengguna sebelum mengubah file yang telah digunakan oleh tim.
 
+### Akun per layanan dan ACL topik (S05-W11-T04)
+
+`infra/mosquitto/config/aclfile` (di-commit, tanpa rahasia) dipasang pada kedua listener melalui `acl_file`. Akun yang tidak tercantum tidak mendapat akses topik apa pun, jadi setiap akun baru perlu ditambahkan ke `passwordfile` **dan** `aclfile`.
+
+| Peran | Akun | Publish | Baca |
+|---|---|---|---|
+| ESP32 | `esp32_client`, `esp32_lokal` | `traffic/esp32-01/{trigger,ack,status}` | `traffic/esp32-01/plan` |
+| Backend | `kelompok10`, `backend_lokal` | `traffic/esp32-01/{measurement,plan}` | `traffic/esp32-01/{trigger,ack,status}` |
+| Node-RED | `nodered_client`, `nodered_lokal` | — | `traffic/+/+` |
+| Pemantau (MQTTX) | `pemantau_lokal` | — | `traffic/#` |
+
+Variabel `.env` per peran: `MQTT_USERNAME/PASSWORD` (backend), `ESP32_MQTT_*` (simulator ESP32), `NODERED_MQTT_*` (deploy flow), `PEMANTAU_MQTT_*` (MQTTX). Firmware membaca akunnya dari `rahasia.h`. Perubahan `aclfile` atau `passwordfile` berlaku setelah `docker compose ... restart mosquitto`; klien tersambung ulang otomatis.
+
+Periksa ACL setelah perubahan:
+
+```bash
+.venv/Scripts/python infra/periksa-acl.py
+```
+
+Hasil 10 Desember 2026: 40/40 lulus (izin publish dan izin baca keempat peran), dengan ESP32 fisik, backend, dan Node-RED tetap berjalan. Bukti: [pemeriksaan-acl-mqtt.txt](../evidence/S05/pemeriksaan-acl-mqtt.txt). Mosquitto 2 menjawab SUBACK sukses walaupun topik tidak boleh dibaca dan menyaring pesannya saat dikirim, sehingga izin baca diuji dari pesan yang benar-benar diterima.
+
 ## Pemeriksaan dan menjalankan layanan
 
 ```bash
