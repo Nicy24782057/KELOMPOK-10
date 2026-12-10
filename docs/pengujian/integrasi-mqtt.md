@@ -3,8 +3,8 @@
 | Identitas | Nilai |
 |---|---|
 | Tim / sprint / minggu | KELOMPOK-10 / S05 / 10 |
-| Tugas / PIC | S05-W10-T02 / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
-| Versi / tanggal | 0.3 / 10 Desember 2026 (kontrak topik dan pesan untuk tim, Bagian 6) |
+| Tugas / PIC | S05-W10-T02, S05-W11-T02 (penelusuran backend) / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
+| Versi / tanggal | 0.4 / 10 Desember 2026 (pencatatan status ESP32 dan penelusuran per giliran, `--log-file`) |
 | Status | Backend dan uji lokal selesai. Uji dengan firmware ESP32 aktual dan broker server target **belum** dilakukan |
 | Acuan | `docs/operasional/konfigurasi-backend-dan-mqtt.md` (kontrak schema 1.0), `configs/control.json`, `ai/pengukuran.py` |
 | Bukti | `evidence/S05/uji-backend-mqtt.txt` |
@@ -62,7 +62,7 @@ cp .env.example .env             # isi MQTT_HOST, MQTT_PASSWORD, MQTT_CA_FILE, Y
 py -m backend.kendali --periksa --izinkan-parameter-draft
 
 # 2) Uji offline
-py -m unittest backend.kendali.tests.test_koordinator -v
+py -m unittest backend.kendali.tests.test_koordinator backend.kendali.tests.test_penelusuran -v
 
 # 3a) Jalankan backend dengan CCTV + YOLO
 py -m backend.kendali --env-file .env --izinkan-parameter-draft
@@ -73,6 +73,13 @@ py -m backend.kendali --env-file .env --izinkan-parameter-draft \
 
 # 4) Tanpa ESP32: simulator 3 giliran mulai dari fase C giliran 3, dengan trigger duplikat
 py -m backend.kendali.simulasi_esp32 --env-file .env --sesi uji-001 --giliran 3 --fase C --jumlah 3 --duplikat
+
+# 5) Simpan log backend ke berkas (untuk bukti sesi uji); bisa digabung dengan 3a/3b
+py -m backend.kendali --env-file .env --izinkan-parameter-draft --log-file evidence/S05/backend-sesi.log
+
+# 6) Penelusuran per giliran dari cache backend (S05-W11-T02)
+py -m backend.kendali.telusuri                                  # tabel ringkas di terminal
+py -m backend.kendali.telusuri --sesi <session_id> --format csv --output evidence/S05/penelusuran-giliran.csv
 ```
 
 `MQTT_HOST` harus sama dengan nama pada sertifikat server karena verifikasi hostname aktif.
@@ -92,6 +99,8 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 | Boot baru `uji-w10-002` lalu trigger dari sesi lama | Sesi lama ditutup; trigger ditolak `session_mismatch`; simulator jatuh ke statis |
 | Sandi salah / anonim / CA tidak dipercaya | Ditolak (`Not authorized` / `CERTIFICATE_VERIFY_FAILED`) |
 | Payload `configs/mqtt/trigger.example.json` | Ditolak backend: `example_payload` |
+| Unit test penelusuran W11-T02 (11 kasus: adaptif sesuai plan, putaran penuh + CSV, statis karena measurement gagal / trigger ditolak / ACK ditolak / tanpa ACK, durasi berbeda, belum terlaksana, status ganda dan restart, sesi tertutup, payload rusak) | **11/11 OK**, total bersama koordinator 43/43 |
+| Penelusuran ujung ke ujung (proses nyata via broker TLS, `--log-file`): putaran A→B→C→A, backend dimatikan satu giliran, lalu hidup lagi | Giliran 2–4 dan 6 `adaptif_sesuai_plan` (B 18 s dengan 36 m/2 lajur, C 12 s, A 27 s). Giliran 1 `statis_cadangan`/`giliran_pertama_setelah_boot`. Giliran 5 `statis_cadangan`/`trigger_tidak_diterima_backend`, tercatat dari `green_started` yang dikirim ulang setelah backend hidup |
 
 **Batas hasil.** Uji lokal memakai broker Python sementara (amqtt) karena Docker Desktop gagal start di mesin uji, serta CA uji sekali pakai, pengukuran replay sintetis, dan parameter draft. `response_ms` simulator diukur dengan jam PC, bukan jam monotonic ESP32. Hasil ini membuktikan logika backend dan perilaku TLS/autentikasi klien, **bukan** waktu respons perangkat.
 
@@ -111,11 +120,12 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 
 1. Jalankan broker server target (`infra/compose.yaml`) dengan sertifikat untuk hostname server, lalu isi `.env`.
 2. Jalankan `py -m backend.kendali --periksa --izinkan-parameter-draft`. Pastikan topik dan broker sesuai.
-3. Jalankan backend (replay dulu, lalu CCTV/YOLO).
+3. Jalankan backend dengan `--log-file evidence/S05/<nama-sesi>-backend.log` (replay dulu, lalu CCTV/YOLO).
 4. Nyalakan ESP32. Catat status `startup` di log backend (`Sesi aktif ...`).
-5. Amati minimal satu siklus A→B→C. Catat `response_ms` dan `response_target_met` dari ACK, serta kecocokan `green_s` plan dengan durasi aktual di status `green_started`.
+5. Amati minimal satu siklus A→B→C. Catat `response_ms` dan `response_target_met` dari ACK, serta kecocokan `green_s` plan dengan durasi aktual di status `green_started`. Bukti adaptif diambil dari `mode: adaptive` dan `plan_id` di `green_started` (§9.1 LLD), karena durasi B dan C sama dengan statis.
 6. Uji gangguan: matikan backend sebelum trigger (ESP32 harus statis), lalu restart backend saat giliran berjalan (tidak boleh ada plan berbeda).
-7. Lampirkan log backend, log serial ESP32, dan `giliran.jsonl` ke `evidence/S05/`.
+7. Jalankan `py -m backend.kendali.telusuri --sesi <session_id> --format csv --output evidence/S05/<nama-sesi>-penelusuran.csv`. Cocokkan setiap baris dengan log serial ESP32 dan data InfluxDB untuk `session_id` dan `turn_id` yang sama.
+8. Lampirkan log backend, log serial ESP32, hasil penelusuran, dan `giliran.jsonl` ke `evidence/S05/`.
 
 ## 6. Kontrak topik dan pesan untuk tim (ESP32 dan Node-RED)
 

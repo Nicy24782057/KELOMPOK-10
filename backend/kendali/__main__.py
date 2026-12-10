@@ -10,6 +10,7 @@ import logging
 import os
 import signal
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from .koordinator import KoordinatorGiliran, PenyimpananJSONL, muat_konfigurasi_kendali
@@ -41,6 +42,13 @@ def periksa_kamera(kamera, kendali):
             raise ValueError(f'Panjang/lajur ROI fase {fase} berbeda dari parameter kalibrasi.')
 
 
+class FormatISO(logging.Formatter):
+    """Waktu log ISO 8601 lokal dengan milidetik dan offset, mis. 2026-12-10T17:18:04.258+07:00."""
+
+    def formatTime(self, record, datefmt=None):
+        return datetime.fromtimestamp(record.created).astimezone().isoformat(timespec='milliseconds')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--konfigurasi', type=Path, default=ROOT / 'configs/mqtt/backend.json')
@@ -54,9 +62,17 @@ def main(argv=None):
     ap.add_argument('--periksa', action='store_true',
                     help='Periksa konfigurasi dan tampilkan ringkasan tanpa terhubung ke broker.')
     ap.add_argument('--verbose', '-v', action='store_true')
+    ap.add_argument('--log-file', type=Path,
+                    help='Simpan log juga ke berkas (ditambahkan, UTF-8), untuk bukti sesi uji.')
     args = ap.parse_args(argv)
-    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
-                        format='%(asctime)s %(levelname)s %(name)s: %(message)s')
+    handlers = [logging.StreamHandler()]
+    if args.log_file:
+        args.log_file.parent.mkdir(parents=True, exist_ok=True)
+        handlers.append(logging.FileHandler(args.log_file, encoding='utf-8'))
+    format_log = FormatISO('%(asctime)s %(levelname)s %(name)s: %(message)s')
+    for h in handlers:
+        h.setFormatter(format_log)
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, handlers=handlers)
     try:
         return jalankan(args)
     except (ValueError, FileNotFoundError) as e:

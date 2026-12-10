@@ -187,6 +187,7 @@ class KoordinatorGiliran:
         self._giliran_terakhir = {}    # session_id -> turn_id trigger terbesar yang pernah ditangani
         self._giliran = {}             # (session_id, turn_id) -> catatan
         self._ack = {}                 # (session_id, turn_id, plan_id) -> ACK pertama
+        self._status_event = set()     # (session_id, event_id) status yang sudah dicatat (QoS 1 dapat mengulang)
         self._pulihkan()
 
     # ------------------------------------------------------------------ status
@@ -215,6 +216,8 @@ class KoordinatorGiliran:
                     self._giliran_terakhir.get(c['session_id'], 0), c['turn_id'])
             elif c['jenis'] == 'ack':
                 self._ack.setdefault((c['session_id'], c['turn_id'], c['ack'].get('plan_id')), c['ack'])
+            elif c['jenis'] == 'status':
+                self._status_event.add((c['session_id'], c['status']['event_id']))
         for kunci, c in list(self._giliran.items()):
             if c['status'] == 'processing':
                 # Hasil tidak pasti: jangan inferensi ulang atau terbitkan plan berbeda.
@@ -229,6 +232,7 @@ class KoordinatorGiliran:
         info = self.pola.urai(topik)
         if info is None:
             return Hasil('topik_tidak_dikenal')
+        data = None
         try:
             data = baca_json(payload)
             validasi_amplop(data, info, controller_id=self.k.controller_id,
@@ -243,13 +247,30 @@ class KoordinatorGiliran:
             return Hasil('jenis_tidak_ditangani')
         except PesanDitolak as e:
             log.warning('Ditolak %s: %s', topik, e)
+            self._catat_penolakan(info['message_type'], data, e)
             return Hasil(e.alasan)
+
+    def _catat_penolakan(self, jenis, data, galat):
+        """Simpan alasan penolakan bila identitas sesi/giliran dapat dibaca (penelusuran W11-T02).
+
+        Payload yang tidak dapat diparse hanya dicatat di log karena identitasnya tidak diketahui.
+        """
+        if not isinstance(data, dict) or not isinstance(data.get('session_id'), str) \
+                or type(data.get('turn_id')) is not int:
+            return
+        with self._kunci:
+            self.simpan.tambah({'jenis': 'penolakan', 'controller_id': self.k.controller_id,
+                                'controller_id_pesan': data.get('controller_id'),
+                                'message_type': jenis, 'session_id': data['session_id'],
+                                'turn_id': data['turn_id'], 'event_id': data.get('event_id'),
+                                'alasan': galat.alasan, 'detail': galat.detail,
+                                'server_ts': waktu_iso(self._jam())})
 
     def _status(self, data):
         validasi_status(data)
         sesi = data['session_id']
         if sesi in self._sesi_ditutup:
-            return Hasil('session_closed')
+            raise PesanDitolak('session_closed', sesi)
         if sesi != self._sesi_aktif:
             lama = self._sesi_aktif or self._sesi_terakhir
             ditutup = lama if lama not in (None, sesi) else None
@@ -262,6 +283,15 @@ class KoordinatorGiliran:
             log.info('Sesi aktif %s (event %s); sesi ditutup: %s', sesi, data['event'], ditutup)
         if self._giliran_aktif is None or data['turn_id'] > self._giliran_aktif:
             self._giliran_aktif = data['turn_id']
+        if (sesi, data['event_id']) in self._status_event:
+            return Hasil('status_duplikat')
+        self._status_event.add((sesi, data['event_id']))
+        self.simpan.tambah({'jenis': 'status', 'controller_id': self.k.controller_id,
+                            'session_id': sesi, 'turn_id': data['turn_id'], 'status': data,
+                            'server_ts': waktu_iso(self._jam())})
+        log.info('Status giliran %s fase %s: %s mode=%s plan=%s sisa=%s', data['turn_id'],
+                 data.get('phase'), data['event'], data.get('mode'), data.get('plan_id'),
+                 data.get('remaining_s'))
         return Hasil('status_dicatat')
 
     def _ack_masuk(self, data):

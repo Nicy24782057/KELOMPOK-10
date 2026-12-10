@@ -143,3 +143,55 @@ backend tanpa MQTT_CA_FILE   -> berhenti sebelum konek: TLS wajib: isi berkas CA
   inferensi/penetapan plan baru: ['4 fase A: n=', '5 fase B: n=', '6 fase C: n=']
   inferensi pada restart 2: 0
   berkas salinan ekor terpotong: ['jsonl']
+
+== 4. Penelusuran per giliran S05-W11-T02 (pencatatan status ESP32, alat telusuri, --log-file)
+# Basis 17f29c5 + perubahan kerja. Unit test: py -m unittest backend.kendali.tests.test_penelusuran -v
+test_payload_rusak_tidak_dicatat_tanpa_identitas (backend.kendali.tests.test_penelusuran.UjiPencatatanStatus.test_payload_rusak_tidak_dicatat_tanpa_identitas) ... ok
+test_status_dicatat_sekali_dan_bertahan_setelah_restart (backend.kendali.tests.test_penelusuran.UjiPencatatanStatus.test_status_dicatat_sekali_dan_bertahan_setelah_restart) ... ok
+test_status_sesi_tertutup_dicatat_sebagai_penolakan (backend.kendali.tests.test_penelusuran.UjiPencatatanStatus.test_status_sesi_tertutup_dicatat_sebagai_penolakan) ... ok
+test_adaptif_tetapi_durasi_berbeda (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_adaptif_tetapi_durasi_berbeda) ... ok
+test_belum_terlaksana (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_belum_terlaksana) ... ok
+test_giliran_adaptif_sesuai_plan (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_giliran_adaptif_sesuai_plan) ... ok
+test_satu_putaran_penuh_dan_csv (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_satu_putaran_penuh_dan_csv) ... ok
+test_statis_karena_kandidat_ditolak_esp32 (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_kandidat_ditolak_esp32) ... ok
+test_statis_karena_measurement_gagal (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_measurement_gagal) ... ok
+test_statis_karena_plan_tanpa_ack (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_plan_tanpa_ack) ... ok
+test_statis_karena_trigger_ditolak (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_trigger_ditolak) ... ok
+Ran 11 tests in 0.012s
+OK
+# Gabungan dengan koordinator:
+Ran 43 tests in 0.163s
+OK
+
+-- 4a. Ujung ke ujung: broker TLS uji + backend proses nyata (--log-file, replay) + simulator ESP32
+== 1. Backend hidup: boot, satu putaran A -> B -> C -> A
+   sim: [(2, 'B', 18, 'adaptive'), (3, 'C', 12, 'adaptive'), (4, 'A', 27, 'adaptive')]
+== 2. Backend mati: giliran 5 (B) harus statis
+   sim: [(5, 'B', None, 'static (tidak ada kandidat sah sebelum lock)')]
+== 3. Backend hidup lagi: ESP32 lanjut dari giliran 5, giliran 6 (C)
+   sim: [(6, 'C', 12, 'adaptive')]
+== 4. Penelusuran
+Sesi e2e-telusur
+turn_id  phase  vehicle_count  category  green_s  ack_accepted  response_ms  green_started_mode  green_started_remaining_s  kesimpulan           alasan                        
+-------  -----  -------------  --------  -------  ------------  -----------  ------------------  -------------------------  -------------------  ------------------------------
+1        A                                                                   static              27                         statis_cadangan      giliran_pertama_setelah_boot  
+2        B      11             rendah    18       True          19           adaptive            18                         adaptif_sesuai_plan                                
+3        C      30             tinggi    12       True          11           adaptive            12                         adaptif_sesuai_plan                                
+4        A      25             sedang    27       True          10           adaptive            27                         adaptif_sesuai_plan                                
+5        B                                                                   static              18                         statis_cadangan      trigger_tidak_diterima_backend
+6        C      30             tinggi    12       True          16           adaptive            12                         adaptif_sesuai_plan                                
+Ringkasan: adaptif_sesuai_plan=4, statis_cadangan=2
+
+   catatan cache per jenis: {'sesi': 2, 'status': 11, 'giliran': 8, 'ack': 4}
+   log berkas: 37 baris; contoh status:
+   2026-12-10T17:21:35.103+07:00 INFO kendali: Status giliran 2 fase B: green_started mode=adaptive plan=plan-e2e-telusur-2 sisa=18
+
+-- 4b. CSV penelusuran (py -m backend.kendali.telusuri --format csv), kolom terpilih
+turn_id,phase,camera_id,length_m,lanes,vehicle_count,category,plan_id,green_s,ack_accepted,response_ms,lock_mode,green_started_mode,green_started_remaining_s,kesimpulan,alasan
+1,A,,,,,,,,,,,static,27,statis_cadangan,giliran_pertama_setelah_boot
+2,B,cctv-B,36,2,11,rendah,plan-e2e-telusur-2,18,True,19,adaptive,adaptive,18,adaptif_sesuai_plan,
+3,C,cctv-C,30,2,30,tinggi,plan-e2e-telusur-3,12,True,11,adaptive,adaptive,12,adaptif_sesuai_plan,
+4,A,cctv-A,18,1,25,sedang,plan-e2e-telusur-4,27,True,10,adaptive,adaptive,27,adaptif_sesuai_plan,
+5,B,,,,,,,,,,,static,18,statis_cadangan,trigger_tidak_diterima_backend
+6,C,cctv-C,30,2,30,tinggi,plan-e2e-telusur-6,12,True,16,adaptive,adaptive,12,adaptif_sesuai_plan,
+# Catatan: simulator mengukur response_ms dengan jam PC; data replay sintetis; parameter draft.
