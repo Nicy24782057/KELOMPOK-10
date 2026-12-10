@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "keterangan": "Konfigurasi backend kendali S05-W10-T02. Tidak memuat rahasia; kredensial, CA, bobot, dan sumber CCTV dibaca dari variabel lingkungan.",
   "control_config_path": "configs/control.json",
-  "camera_config_path": "configs/cameras.w06-test.json",
+  "camera_config_path": "configs/cameras.s05-integrasi.json",
   "topic_template": "traffic/{controller_id}/{message_type}",
   "client_id": "backend-kelompok10",
   "host_env": "MQTT_HOST",
