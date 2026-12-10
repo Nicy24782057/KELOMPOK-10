@@ -81,3 +81,8 @@ reports/generated/
 *.safetensors
 infra/mosquitto/config/passwordfile
 infra/mosquitto/certs/*.key
+
+# Cadangan sertifikat server dari infra/terbitkan-sertifikat-server.sh
+infra/mosquitto/certs/*.bak-*
+# Rahasia firmware (WiFi/MQTT/CA); salin dari rahasia.example.h
+firmware/esp32/**/rahasia.h
