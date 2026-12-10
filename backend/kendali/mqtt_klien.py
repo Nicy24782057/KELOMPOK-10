@@ -4,9 +4,15 @@
   di broker selama backend mati tidak diproses ulang (sudah lewat batas lock).
 - TLS dengan verifikasi CA dan hostname; username/password dari variabel lingkungan.
 - Pemrosesan trigger berjalan di worker tunggal agar callback jaringan tidak terblokir.
+- Loop jaringan memakai loop_start() (thread milik paho). Dengan loop_forever(),
+  publish() dari thread worker menulis langsung ke soket sementara thread utama
+  membacanya; pada TLS ini merusak sesi SSL dan memutus koneksi (uji Docker
+  S05-W11, 10 Des 2026). Dengan loop_start(), publish dari thread lain hanya
+  mengantre dan semua I/O soket tetap di satu thread.
 """
 import logging
 import ssl
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from .kontrak import tulis_json
@@ -42,15 +48,26 @@ class KlienMQTT:
         self.klien.on_message = self._saat_pesan
 
     def jalankan(self):
+        """Blok sampai hentikan() dipanggil. Koneksi awal yang gagal dicoba ulang."""
         log.info('Menghubungkan ke %s:%s ...', self.host, self.port)
-        self.klien.connect(self.host, self.port, keepalive=self.keepalive)
+        self._berhenti = threading.Event()
+        self.klien.connect_async(self.host, self.port, keepalive=self.keepalive)
+        self.klien.loop_start()
         try:
-            self.klien.loop_forever(retry_first_connection=True)
+            # wait() bertenggat agar handler SIGINT tetap dapat berjalan di thread utama.
+            while not self._berhenti.wait(0.5):
+                pass
         finally:
+            self.klien.disconnect()
+            self.klien.loop_stop()
             self._eksekutor.shutdown(wait=False, cancel_futures=True)
 
     def hentikan(self):
-        self.klien.disconnect()
+        berhenti = getattr(self, '_berhenti', None)
+        if berhenti is not None:
+            berhenti.set()
+        else:
+            self.klien.disconnect()
 
     def _saat_terhubung(self, klien, userdata, flags, reason_code, properties):
         if reason_code.is_failure:

@@ -109,6 +109,7 @@ def main(argv=None):
     if not args.tanpa_startup:
         status('startup', 0, None)
     giliran, fase, laporan = args.giliran, args.fase, []
+    berjalan = None   # plan yang sedang dijalankan pada giliran aktif (None = statis)
     mulai_hijau(giliran, fase, None)
     for _ in range(args.jumlah):
         berikut = urutan[(urutan.index(fase) + 1) % len(urutan)]
@@ -145,13 +146,17 @@ def main(argv=None):
                          response_ms_pc=respons, identitas_cocok=cocok)
             kandidat = plan if cocok else None
         # Kunci sebelum merah bersama: kandidat sah dipakai, selain itu statis lokal.
+        # mode/plan_id = giliran yang sedang berjalan; locked_* = keputusan giliran berikutnya.
         status('turn_locked', giliran, fase, lamp_state='yellow', remaining_s=0,
+               mode='adaptive' if berjalan else 'static',
+               plan_id=berjalan['plan_id'] if berjalan else None,
+               measurement_id=berjalan['measurement_id'] if berjalan else None,
                locked_next_turn_id=giliran + 1, locked_next_phase=berikut,
                locked_mode='adaptive' if kandidat else 'static',
                locked_plan_id=kandidat['plan_id'] if kandidat else None)
         hasil['mode'] = 'adaptive' if kandidat else 'static (tidak ada kandidat sah sebelum lock)'
         laporan.append(hasil)
-        giliran, fase = giliran + 1, berikut
+        giliran, fase, berjalan = giliran + 1, berikut, kandidat
         mulai_hijau(giliran, fase, kandidat)
     time.sleep(1.0)   # tunggu salinan measurement dan plan duplikat
     with ada_plan:
