@@ -75,33 +75,70 @@ def muat_konfigurasi_kendali(path, *, izinkan_draft=False):
     )
 
 
+class CacheRusak(ValueError):
+    """Catatan rusak di tengah berkas: bukan akibat penulisan terakhir yang terputus."""
+
+
 class PenyimpananJSONL:
-    """Catatan append-only agar restart tidak menghasilkan rencana berbeda (kontrak Bagian 5)."""
+    """Catatan append-only agar restart tidak menghasilkan rencana berbeda (kontrak Bagian 5).
+
+    Proses dapat mati saat menulis baris terakhir. `pulihkan()` memotong berkas kembali
+    ke akhir catatan valid terakhir sebelum catatan baru ditulis; tanpa ini catatan
+    berikutnya akan menyambung ke potongan rusak dan hilang/merusak restart berikutnya.
+    """
 
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._dipulihkan = False
 
-    def baca(self):
+    def pulihkan(self):
+        """Baca semua catatan valid dan perbaiki ekor berkas yang terpotong."""
+        self._dipulihkan = True
         if not self.path.exists():
             return []
-        baris = self.path.read_text(encoding='utf-8').splitlines()
-        hasil = []
-        for i, teks in enumerate(baris):
-            if not teks.strip():
+        data = self.path.read_bytes()
+        bagian = data.split(b'\n')        # elemen terakhir = sisa setelah '\n' terakhir
+        hasil, akhir_sah, posisi = [], 0, 0
+        perlu_newline = False
+        for i, baris in enumerate(bagian):
+            terakhir = i == len(bagian) - 1
+            posisi += len(baris) + (0 if terakhir else 1)
+            if not baris.strip():
+                if not terakhir:
+                    akhir_sah = posisi
                 continue
             try:
-                hasil.append(json.loads(teks))
-            except json.JSONDecodeError:
-                if i == len(baris) - 1:   # baris terakhir terpotong karena proses mati saat menulis
-                    log.warning('Baris terakhir %s rusak dan diabaikan.', self.path)
-                    continue
-                raise
+                hasil.append(json.loads(baris.decode('utf-8')))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                if terakhir:
+                    break                  # terputus saat menulis: dipotong di bawah
+                raise CacheRusak(f'Catatan rusak di tengah {self.path} (baris {i + 1}); '
+                                 'periksa manual, jangan dihapus otomatis.') from None
+            akhir_sah = posisi
+            perlu_newline = terakhir       # JSON utuh tetapi '\n' belum sempat ditulis
+        if akhir_sah < len(data):
+            sisa = data[akhir_sah:]
+            cap = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+            cadangan = self.path.with_name(f'{self.path.name}.terpotong-{cap}')
+            cadangan.write_bytes(sisa)
+            log.warning('Ekor %s terpotong (%d byte) dibuang; salinan: %s',
+                        self.path.name, len(sisa), cadangan.name)
+        if akhir_sah < len(data) or perlu_newline:
+            with self.path.open('r+b') as f:
+                f.truncate(akhir_sah)
+                if perlu_newline:
+                    f.seek(0, os.SEEK_END)
+                    f.write(b'\n')
+                f.flush()
+                os.fsync(f.fileno())
         return hasil
 
     def tambah(self, catatan):
+        if not self._dipulihkan:
+            self.pulihkan()               # jangan pernah menulis di atas ekor yang belum diperiksa
         with self.path.open('a', encoding='utf-8', newline='\n') as f:
-            f.write(json.dumps(catatan, ensure_ascii=False, sort_keys=True, allow_nan=False) + '\n')
+            f.write(json.dumps(catatan, ensure_ascii=False, allow_nan=False) + '\n')
             f.flush()
             os.fsync(f.fileno())
 
@@ -110,7 +147,7 @@ class PenyimpananMemori:
     def __init__(self, catatan=None):
         self.catatan = list(catatan or [])
 
-    def baca(self):
+    def pulihkan(self):
         return [json.loads(json.dumps(c)) for c in self.catatan]
 
     def tambah(self, catatan):
@@ -164,7 +201,7 @@ class KoordinatorGiliran:
 
     # -------------------------------------------------------------- pemulihan
     def _pulihkan(self):
-        for c in self.simpan.baca():
+        for c in self.simpan.pulihkan():
             if c.get('controller_id') != self.k.controller_id:
                 continue
             if c['jenis'] == 'sesi':

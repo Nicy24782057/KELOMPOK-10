@@ -4,7 +4,7 @@
 |---|---|
 | Tim / sprint / minggu | KELOMPOK-10 / S05 / 10 |
 | Tugas / PIC | S05-W10-T02 / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
-| Versi / tanggal | 0.1 / 10 Desember 2026 |
+| Versi / tanggal | 0.2 / 10 Desember 2026 (perbaikan pemulihan cache `giliran.jsonl`) |
 | Status | Backend dan uji lokal selesai. Uji dengan firmware ESP32 aktual dan broker server target **belum** dilakukan |
 | Acuan | `docs/operasional/konfigurasi-backend-dan-mqtt.md` (kontrak schema 1.0), `configs/control.json`, `ai/pengukuran.py` |
 | Bukti | `evidence/S05/uji-backend-mqtt.txt` |
@@ -29,7 +29,7 @@ Kode ada di `backend/kendali/`. Alurnya mengikuti kontrak Bagian 5:
 | `backend/kendali/mqtt_klien.py` | Adapter paho-mqtt 2.x: TLS, autentikasi, worker pemrosesan |
 | `backend/kendali/__main__.py` | CLI backend |
 | `backend/kendali/simulasi_esp32.py` | Simulator sisi ESP32 untuk uji tanpa perangkat |
-| `backend/kendali/tests/test_koordinator.py` | 26 uji offline |
+| `backend/kendali/tests/test_koordinator.py` | 32 uji offline |
 | `configs/mqtt/backend.json` | Konfigurasi backend tanpa rahasia: topik, path, nama variabel lingkungan |
 | `configs/mqtt/pengukuran-replay.example.json` | Pengukuran sintetis A/B/C untuk mode replay |
 | `configs/mqtt/dashboard-giliran.example.json` | Contoh data satu giliran untuk API dashboard W11 |
@@ -42,6 +42,8 @@ Kode ada di `backend/kendali/`. Alurnya mengikuti kontrak Bagian 5:
 | Sesi | Sesi aktif hanya dipelajari dari pesan `status` ESP32. Sesi yang tergantikan oleh boot baru ditutup permanen. Trigger sebelum ada status ditolak dengan `session_unknown` | Kontrak §3: tunggu status; ESP32 tetap statis |
 | Deduplikasi | Trigger yang sama saat diproses diabaikan. Trigger yang sama setelah selesai memicu pengiriman ulang plan **identik** (event_id dan event_ts sama). Giliran sama dengan isi berbeda ditolak dengan `trigger_conflict`. Giliran lampau ditolak dengan `turn_outdated` | Kontrak §5 tabel kondisi |
 | Restart | Cache JSONL dibaca ulang. Giliran yang masih `processing` saat proses mati ditandai `tidak_pasti` dan tidak diproses ulang | Kontrak §5: jangan membuat rencana berbeda setelah restart |
+| Baris terakhir cache terpotong | Saat start, berkas dipotong kembali ke akhir catatan valid terakhir **sebelum** ada penulisan. Potongan rusak disalin ke `giliran.jsonl.terpotong-<waktu>`. JSON utuh yang belum sempat diberi newline dipertahankan dan diberi newline. Kerusakan di tengah berkas menghentikan start (`CacheRusak`) dan tidak dihapus otomatis | Tanpa ini, catatan baru menyambung ke potongan rusak: catatan itu hilang diam-diam pada restart berikutnya, lalu backend gagal start setelah ada catatan lain |
+| Urutan field cache | Catatan disimpan dengan urutan field asli (tanpa `sort_keys`) | Plan yang dikirim ulang setelah restart harus identik per byte, bukan hanya setara isinya |
 | Umur trigger | Ditolak (`trigger_stale`) bila `server_terima − event_ts > (trigger_remaining_s + yellow_s)·1000 = 4000 ms`. Pemeriksaan ini dilewati bila `event_ts` null | Setelah lock, plan tidak bisa dipakai. Pemeriksaan ini bergantung pada jam ESP32 (NTP) |
 | Sesi MQTT | `clean_session=true` | Trigger yang tertahan di broker saat backend mati pasti sudah melewati lock |
 | ID | `plan_id = plan-{session_id}-{turn_id}`, `event_id = evt-{jenis}-{session_id}-{turn_id}` | Deterministik sehingga pengiriman ulang identik dan Node-RED dapat menyaring duplikat lewat event_id |
@@ -81,11 +83,12 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 
 | Uji | Hasil |
 |---|---|
-| Unit test koordinator (26 kasus: alur normal, tiap fase, duplikat, konflik, giliran lampau, sesi, restart, measurement invalid, 15 pesan tidak sah, umur trigger, ACK, konfigurasi) | **26/26 OK** |
+| Unit test koordinator (32 kasus: alur normal, tiap fase, duplikat, konflik, giliran lampau, sesi, restart, measurement invalid, 15 pesan tidak sah, umur trigger, ACK, konfigurasi, pemulihan cache terpotong) | **32/32 OK** |
 | `--periksa` tanpa flag draft | Ditolak, exit 2: parameter belum tervalidasi |
 | Uji lokal via broker TLS: 3 giliran C→A→B→C, replay | Plan diterima: A sedang 27 s, B rendah 18 s, C tinggi 12 s. Identitas cocok, ACK tercatat |
 | Trigger duplikat pada setiap giliran | Plan dikirim ulang 2×, measurement 1× (AI dipanggil sekali) |
 | Restart backend, lalu trigger giliran 6 dikirim ulang | Plan `plan-uji-w10-001-6` dikirim ulang tanpa inferensi baru |
+| Backend di-kill, ekor `giliran.jsonl` dipotong 40 byte, lalu restart dua kali (proses nyata via broker TLS) | Restart 1: ekor dibuang dan disalin, catatan lama terbaca, plan giliran 5 dikirim ulang, giliran baru 6 diproses. Restart 2: start normal, 12 catatan valid, plan giliran 5 dan 6 dikirim ulang. Semua pengiriman ulang identik per byte; 0 inferensi pada restart 2 |
 | Boot baru `uji-w10-002` lalu trigger dari sesi lama | Sesi lama ditutup; trigger ditolak `session_mismatch`; simulator jatuh ke statis |
 | Sandi salah / anonim / CA tidak dipercaya | Ditolak (`Not authorized` / `CERTIFICATE_VERIFY_FAILED`) |
 | Payload `configs/mqtt/trigger.example.json` | Ditolak backend: `example_payload` |
