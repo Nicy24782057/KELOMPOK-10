@@ -1,0 +1,129 @@
+# Bukti uji backend kendali S05-W10-T02
+# Tanggal: 2026-12-10 | Commit dasar: a3f3305 | Python 3.14.7 | paho-mqtt 2.2.0
+# Lingkup: uji offline koordinator + uji lokal melalui broker MQTT ber-TLS dengan simulator ESP32.
+# Belum mencakup: firmware ESP32 aktual, CCTV/YOLO langsung, broker Mosquitto pada server target.
+
+== 1. Unit test (py -m unittest backend.kendali.tests.test_koordinator -v)
+test_ack_pertama_dipertahankan (backend.kendali.tests.test_koordinator.UjiAck.test_ack_pertama_dipertahankan) ... ok
+test_setiap_fase_memakai_parameter_kameranya (backend.kendali.tests.test_koordinator.UjiAlurNormal.test_setiap_fase_memakai_parameter_kameranya) ... ok
+test_trigger_menghasilkan_plan_lalu_measurement (backend.kendali.tests.test_koordinator.UjiAlurNormal.test_trigger_menghasilkan_plan_lalu_measurement) ... ok
+test_duplikat_saat_processing_tidak_memicu_ai_kedua (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_duplikat_saat_processing_tidak_memicu_ai_kedua) ... ok
+test_duplikat_setelah_selesai_mengirim_ulang_plan_identik (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_duplikat_setelah_selesai_mengirim_ulang_plan_identik) ... ok
+test_giliran_lampau_ditolak (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_giliran_lampau_ditolak) ... Ditolak traffic/esp32-01/trigger: turn_outdated: giliran 3
+test_giliran_sama_isi_berbeda_ditolak_konflik (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_giliran_sama_isi_berbeda_ditolak_konflik) ... Ditolak traffic/esp32-01/trigger: trigger_conflict: giliran 4 sudah tercatat dengan isi lain
+test_hasil_gagal_tidak_diinferensi_ulang (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_hasil_gagal_tidak_diinferensi_ulang) ... Pengukuran AI gagal untuk fase A.
+test_contoh_mqtt_lolos_validasi_amplop_kecuali_example_only (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_contoh_mqtt_lolos_validasi_amplop_kecuali_example_only) ... ok
+test_konfigurasi_contoh_ditolak (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_konfigurasi_contoh_ditolak) ... ok
+test_parameter_draft_ditolak_tanpa_izin (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_parameter_draft_ditolak_tanpa_izin) ... ok
+test_pola_topik (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_pola_topik) ... ok
+test_frame_gagal_tidak_diberi_nol_dan_tanpa_plan (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_frame_gagal_tidak_diberi_nol_dan_tanpa_plan) ... Tanpa plan giliran 4 fase A: frame_stale
+test_jumlah_kelas_tidak_sama_dengan_total (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_jumlah_kelas_tidak_sama_dengan_total) ... Tanpa plan giliran 4 fase A: inference_failed
+test_k_tidak_konsisten_dengan_hitungan (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_k_tidak_konsisten_dengan_hitungan) ... Tanpa plan giliran 4 fase A: inference_failed
+test_nol_kendaraan_valid_tetap_membentuk_plan (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_nol_kendaraan_valid_tetap_membentuk_plan) ... ok
+test_versi_konfigurasi_kamera_berbeda (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_versi_konfigurasi_kamera_berbeda) ... Tanpa plan giliran 4 fase A: invalid_camera_config
+test_event_ts_null_diterima (backend.kendali.tests.test_koordinator.UjiPesanTidakSah.test_event_ts_null_diterima) ... ok
+test_kasus_penolakan (backend.kendali.tests.test_koordinator.UjiPesanTidakSah.test_kasus_penolakan) ... Ditolak traffic/esp32-01/trigger: malformed_payload: JSON tidak dapat diparse
+test_topik_dan_payload_tidak_cocok (backend.kendali.tests.test_koordinator.UjiPesanTidakSah.test_topik_dan_payload_tidak_cocok) ... Ditolak traffic/esp32-02/trigger: controller_mismatch: esp32-01
+test_trigger_kedaluwarsa_ditolak (backend.kendali.tests.test_koordinator.UjiPesanTidakSah.test_trigger_kedaluwarsa_ditolak) ... Ditolak traffic/esp32-01/trigger: trigger_stale: umur 4001 ms > 4000 ms
+test_restart_lalu_boot_baru_menutup_sesi_sebelum_restart (backend.kendali.tests.test_koordinator.UjiRestart.test_restart_lalu_boot_baru_menutup_sesi_sebelum_restart) ... ok
+test_restart_mengirim_ulang_plan_yang_sama_tanpa_inferensi (backend.kendali.tests.test_koordinator.UjiRestart.test_restart_mengirim_ulang_plan_yang_sama_tanpa_inferensi) ... Ditolak traffic/esp32-01/trigger: session_unknown: tunggu status ESP32; ESP32 tetap statis
+test_restart_saat_processing_menghentikan_penerbitan (backend.kendali.tests.test_koordinator.UjiRestart.test_restart_saat_processing_menghentikan_penerbitan) ... Giliran boot-001/4 tidak pasti setelah restart; penerbitan dihentikan.
+test_boot_baru_menutup_sesi_lama (backend.kendali.tests.test_koordinator.UjiSesi.test_boot_baru_menutup_sesi_lama) ... Ditolak traffic/esp32-01/trigger: session_mismatch: boot-001
+test_trigger_sebelum_status_ditolak (backend.kendali.tests.test_koordinator.UjiSesi.test_trigger_sebelum_status_ditolak) ... Ditolak traffic/esp32-01/trigger: session_unknown: tunggu status ESP32; ESP32 tetap statis
+Ran 26 tests in 0.155s
+OK
+
+== 2. Uji lokal melalui broker (TLS localhost:18883, auth wajib, pengukuran replay sintetis, parameter draft)
+Broker uji: amqtt 0.12.2 sementara (Docker Desktop tidak dapat dijalankan pada mesin uji); CA dan sertifikat server uji dibuat sekali pakai.
+
+-- 2a. Tiga giliran berurutan C->A->B->C dengan trigger duplikat (--duplikat)
+[
+  {
+    "turn_id": 4,
+    "fase": "A",
+    "plan_diterima": true,
+    "plan_id": "plan-uji-w10-001-4",
+    "kategori": "sedang",
+    "green_s": 27,
+    "vehicle_count": 25,
+    "density_k": 1388.888888888889,
+    "response_ms_pc": 26,
+    "identitas_cocok": true,
+    "jumlah_plan_diterima": 2,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 5,
+    "fase": "B",
+    "plan_diterima": true,
+    "plan_id": "plan-uji-w10-001-5",
+    "kategori": "rendah",
+    "green_s": 18,
+    "vehicle_count": 11,
+    "density_k": 152.77777777777777,
+    "response_ms_pc": 11,
+    "identitas_cocok": true,
+    "jumlah_plan_diterima": 2,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 6,
+    "fase": "C",
+    "plan_diterima": true,
+    "plan_id": "plan-uji-w10-001-6",
+    "kategori": "tinggi",
+    "green_s": 12,
+    "vehicle_count": 30,
+    "density_k": 500.0,
+    "response_ms_pc": 10,
+    "identitas_cocok": true,
+    "jumlah_plan_diterima": 2,
+    "jumlah_measurement_diterima": 1
+  }
+]
+
+-- 2b. Log backend sesi pertama
+11:40:32,356 WARNING kendali: PARAMETER DRAFT (s04-w09-t02-draft-v2): plan hanya untuk uji integrasi, bukan operasi.
+11:40:32,370 WARNING kendali: Mode REPLAY: pengukuran dari configs\mqtt\pengukuran-replay.example.json, bukan CCTV aktual.
+11:40:32,639 INFO kendali.mqtt: Menghubungkan ke localhost:18883 ...
+11:40:34,861 INFO kendali.mqtt: Terhubung; berlangganan traffic/esp32-01/trigger, traffic/esp32-01/ack, traffic/esp32-01/status
+11:40:45,804 INFO kendali: Sesi aktif uji-w10-001 (event startup); sesi ditutup: None
+11:40:45,810 INFO kendali: Plan giliran 4 fase A: n=25 k=1388.889 sedang 27 s
+11:40:45,811 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-4
+11:40:45,812 INFO kendali.mqtt: Terbit traffic/esp32-01/measurement event_id=evt-measurement-uji-w10-001-4
+11:40:45,811 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-4
+11:40:45,819 INFO kendali: ACK giliran 4 plan plan-uji-w10-001-4: accepted=True reason=accepted_candidate response_ms=26
+11:40:45,824 INFO kendali: Plan giliran 5 fase B: n=11 k=152.778 rendah 18 s
+11:40:45,825 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-5
+11:40:45,825 INFO kendali.mqtt: Terbit traffic/esp32-01/measurement event_id=evt-measurement-uji-w10-001-5
+11:40:45,825 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-5
+11:40:45,832 INFO kendali: ACK giliran 5 plan plan-uji-w10-001-5: accepted=True reason=accepted_candidate response_ms=11
+11:40:45,838 INFO kendali: Plan giliran 6 fase C: n=30 k=500.000 tinggi 12 s
+11:40:45,838 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-6
+11:40:45,838 INFO kendali.mqtt: Terbit traffic/esp32-01/measurement event_id=evt-measurement-uji-w10-001-6
+11:40:45,838 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-6
+11:40:45,845 INFO kendali: ACK giliran 6 plan plan-uji-w10-001-6: accepted=True reason=accepted_candidate response_ms=10
+
+-- 2c. Log backend setelah restart: giliran 6 dikirim ulang tanpa inferensi; boot baru menutup sesi lama
+11:41:04,108 WARNING kendali: PARAMETER DRAFT (s04-w09-t02-draft-v2): plan hanya untuk uji integrasi, bukan operasi.
+11:41:04,112 WARNING kendali: Mode REPLAY: pengukuran dari configs\mqtt\pengukuran-replay.example.json, bukan CCTV aktual.
+11:41:04,351 INFO kendali.mqtt: Menghubungkan ke localhost:18883 ...
+11:41:06,552 INFO kendali.mqtt: Terhubung; berlangganan traffic/esp32-01/trigger, traffic/esp32-01/ack, traffic/esp32-01/status
+11:41:14,457 INFO kendali: Sesi aktif uji-w10-001 (event green_started); sesi ditutup: None
+11:41:14,458 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-001-6
+11:41:20,022 INFO kendali: Sesi aktif uji-w10-002 (event startup); sesi ditutup: uji-w10-001
+11:41:20,029 INFO kendali: Plan giliran 2 fase B: n=11 k=152.778 rendah 18 s
+11:41:20,029 INFO kendali.mqtt: Terbit traffic/esp32-01/plan event_id=evt-plan-uji-w10-002-2
+11:41:20,030 INFO kendali.mqtt: Terbit traffic/esp32-01/measurement event_id=evt-measurement-uji-w10-002-2
+11:41:20,035 INFO kendali: ACK giliran 2 plan plan-uji-w10-002-2: accepted=True reason=accepted_candidate response_ms=24
+11:41:25,596 WARNING kendali: Ditolak traffic/esp32-01/trigger: session_mismatch: uji-w10-001
+11:42:07,380 WARNING kendali: Ditolak traffic/esp32-01/trigger: example_payload
+
+-- 2d. Keamanan koneksi
+tls_sandi_benar              -> Success
+tls_sandi_salah              -> Not authorized
+tls_anonim                   -> Not authorized
+tls_ca_tidak_dipercaya       -> SSLCertVerificationError CERTIFICATE_VERIFY_FAILED
+konteks TLS backend          -> check_hostname=True verify_mode=CERT_REQUIRED
+payload trigger.example.json -> diterima broker, ditolak backend: example_payload
+backend tanpa MQTT_CA_FILE   -> berhenti sebelum konek: TLS wajib: isi berkas CA (MQTT_CA_FILE).

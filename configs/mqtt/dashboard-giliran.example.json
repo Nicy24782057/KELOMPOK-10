@@ -1,0 +1,125 @@
+{
+  "example_only": true,
+  "keterangan": "Contoh satu giliran untuk API dashboard W11, diambil dari catatan backend (data/outputs/backend/giliran.jsonl) pada uji integrasi lokal 10 Desember 2026: broker uji, simulator ESP32, pengukuran replay sintetis, dan parameter draft. Bukan data lalu lintas aktual.",
+  "sumber_catatan": "backend/kendali/koordinator.py: catatan jenis 'giliran' (status selesai) dan 'ack'",
+  "giliran": {
+    "controller_id": "esp32-01",
+    "session_id": "uji-w10-001",
+    "turn_id": 4,
+    "status_penanganan": "selesai",
+    "alasan": null,
+    "trigger_event_ts": "2026-12-10T04:40:45.788Z",
+    "trigger_diterima_server_ts": "2026-12-10T04:40:45.805Z",
+    "selesai_server_ts": "2026-12-10T04:40:45.808Z",
+    "kamera": {
+      "phase": "A",
+      "camera_id": "cctv-A",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer"
+    },
+    "frame": {
+      "frame_id": "replay-A-0001",
+      "frame_source_ts": null,
+      "frame_received_ts": null,
+      "frame_selected_ts": "2026-12-10T04:40:45.808Z",
+      "frame_age_basis": "server_buffer_residence",
+      "frame_age_ms": null,
+      "source_age_known": false
+    },
+    "pengukuran": {
+      "measurement_id": "936fbce584994fe28e007ec1a4fc4573",
+      "valid": true,
+      "reason": null,
+      "vehicle_count": 25,
+      "class_counts": {
+        "bus": 1,
+        "car": 9,
+        "motorcycle": 14,
+        "truck": 1
+      },
+      "density_k": 1388.888888888889,
+      "density_unit": "kendaraan/km/lajur",
+      "length_m": 18,
+      "lanes": 1,
+      "model_version": "replay-sintetis",
+      "inference_version": "replay-sintetis",
+      "event_ts": "2026-12-10T04:40:45.808Z"
+    },
+    "rencana": {
+      "plan_id": "plan-uji-w10-001-4",
+      "category": "sedang",
+      "green_proposed_s": 27,
+      "green_s": 27,
+      "parameter_version": "s04-w09-t02-draft-v2-A",
+      "event_ts": "2026-12-10T04:40:45.808Z"
+    },
+    "ack": {
+      "accepted": true,
+      "reason": "accepted_candidate",
+      "response_ms": 26,
+      "response_target_met": true,
+      "event_ts": "2026-12-10T04:40:45.814Z"
+    }
+  },
+  "pesan_mqtt": {
+    "measurement": {
+      "camera_id": "cctv-A",
+      "class_counts": {
+        "bus": 1,
+        "car": 9,
+        "motorcycle": 14,
+        "truck": 1
+      },
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "control_config_version": "s04-w09-t02-draft-v2",
+      "controller_id": "esp32-01",
+      "density_k": 1388.888888888889,
+      "density_unit": "kendaraan/km/lajur",
+      "event_id": "evt-measurement-uji-w10-001-4",
+      "event_ts": "2026-12-10T04:40:45.808Z",
+      "example_only": false,
+      "frame_age_basis": "server_buffer_residence",
+      "frame_age_ms": null,
+      "frame_id": "replay-A-0001",
+      "frame_received_ts": null,
+      "frame_selected_ts": "2026-12-10T04:40:45.808Z",
+      "frame_source_ts": null,
+      "inference_version": "replay-sintetis",
+      "lanes": 1,
+      "length_m": 18,
+      "measurement_id": "936fbce584994fe28e007ec1a4fc4573",
+      "message_type": "measurement",
+      "model_version": "replay-sintetis",
+      "phase": "A",
+      "reason": null,
+      "schema_version": "1.0",
+      "session_id": "uji-w10-001",
+      "source_age_known": false,
+      "turn_id": 4,
+      "valid": true,
+      "vehicle_count": 25
+    },
+    "plan": {
+      "camera_id": "cctv-A",
+      "category": "sedang",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "control_config_version": "s04-w09-t02-draft-v2",
+      "controller_id": "esp32-01",
+      "density_k": 1388.888888888889,
+      "density_unit": "kendaraan/km/lajur",
+      "event_id": "evt-plan-uji-w10-001-4",
+      "event_ts": "2026-12-10T04:40:45.808Z",
+      "example_only": false,
+      "green_proposed_s": 27,
+      "green_s": 27,
+      "measurement_id": "936fbce584994fe28e007ec1a4fc4573",
+      "message_type": "plan",
+      "parameter_version": "s04-w09-t02-draft-v2-A",
+      "phase": "A",
+      "plan_id": "plan-uji-w10-001-4",
+      "schema_version": "1.0",
+      "session_id": "uji-w10-001",
+      "turn_id": 4,
+      "vehicle_count": 25
+    }
+  }
+}
