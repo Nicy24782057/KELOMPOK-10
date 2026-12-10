@@ -9,8 +9,15 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+<<<<<<< HEAD
 from backend.kendali.koordinator import (KoordinatorGiliran, PenyimpananMemori,
                                          muat_konfigurasi_kendali)
+=======
+import tempfile
+
+from backend.kendali.koordinator import (CacheRusak, KoordinatorGiliran, PenyimpananJSONL,
+                                         PenyimpananMemori, muat_konfigurasi_kendali)
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 from backend.kendali.kontrak import PolaTopik, baca_json, tulis_json
 from backend.kendali.penyedia import PenyediaReplay
 
@@ -347,5 +354,101 @@ class UjiKonfigurasi(unittest.TestCase):
             self.assertEqual(ctx.exception.alasan, 'example_payload')
 
 
+<<<<<<< HEAD
+=======
+class UjiCacheJSONL(DasarUji):
+    """Proses mati saat menulis baris terakhir giliran.jsonl, lalu backend dijalankan ulang dua kali."""
+
+    def setUp(self):
+        super().setUp()
+        self._tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self._tmp.name) / 'giliran.jsonl'
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def baru(self):
+        return self.buat(PenyimpananJSONL(self.path))
+
+    def sama_persis(self, hasil, pub):
+        """Pengiriman ulang harus identik per byte, bukan hanya setara sebagai dict."""
+        self.assertEqual([(p.topik, tulis_json(p.pesan)) for p in hasil.publikasi],
+                         [(pub.topik, tulis_json(pub.pesan))])
+
+    def baris_sah(self):
+        data = self.path.read_bytes()
+        self.assertTrue(data.endswith(b'\n'))
+        return [json.loads(b) for b in data.decode('utf-8').splitlines()]
+
+    def test_restart_kedua_setelah_ekor_terpotong(self):
+        # Sesi awal: giliran 4 selesai, giliran 5 mati saat menulis catatan hasil.
+        ko1 = self.baru()
+        self.siapkan_sesi(ko1)
+        plan4 = self.proses(self.kirim(self.trigger(4, 'C', 'A'), ko1))[0]
+        self.kirim(self.status(4, 'A', 'green_started'), ko1)
+        self.proses(self.kirim(self.trigger(5, 'A', 'B'), ko1))
+        utuh = self.path.read_bytes()
+        self.path.write_bytes(utuh[:-40])          # catatan 'selesai' giliran 5 terpotong
+        lama = [json.loads(b) for b in utuh.splitlines()[:-1]]
+
+        # Restart 1: catatan lama terbaca, ekor dibuang, giliran 5 ditandai tidak pasti.
+        ko2 = self.baru()
+        catatan = self.baris_sah()
+        self.assertEqual(catatan[:len(lama)], lama)
+        self.assertEqual([(c['turn_id'], c['status']) for c in catatan[len(lama):]],
+                         [(5, 'tidak_pasti')])
+        self.assertEqual(len(list(self.path.parent.glob('giliran.jsonl.terpotong-*'))), 1)
+        self.kirim(self.status(5, 'B', 'reconnected'), ko2)
+        self.sama_persis(self.kirim(self.trigger(4, 'C', 'A'), ko2), plan4)
+        hasil5 = self.kirim(self.trigger(5, 'A', 'B'), ko2)
+        self.assertEqual((hasil5.alasan, hasil5.publikasi), ('duplikat_tidak_pasti', []))
+        plan6 = self.proses(self.kirim(self.trigger(6, 'B', 'C'), ko2))[0]
+
+        # Restart 2: seluruh berkas valid, tidak ada catatan hilang, rencana tetap identik.
+        ko3 = self.baru()
+        catatan = self.baris_sah()
+        status6 = [c['status'] for c in catatan if c['jenis'] == 'giliran' and c['turn_id'] == 6]
+        self.assertEqual(status6, ['processing', 'selesai'])
+        self.kirim(self.status(6, 'C', 'reconnected'), ko3)
+        self.sama_persis(self.kirim(self.trigger(4, 'C', 'A'), ko3), plan4)
+        self.sama_persis(self.kirim(self.trigger(6, 'B', 'C'), ko3), plan6)
+        self.assertEqual(self.kirim(self.trigger(5, 'A', 'B'), ko3).alasan, 'duplikat_tidak_pasti')
+        self.assertEqual(self.penyedia.panggilan, ['A', 'B', 'C'])   # tidak ada inferensi ulang
+        self.assertEqual(ko3.ringkasan()['jumlah_giliran'], 3)
+
+    def test_terpotong_di_tengah_karakter_utf8(self):
+        simpan = PenyimpananJSONL(self.path)
+        simpan.tambah({'jenis': 'sesi', 'catatan': 'ok'})
+        with self.path.open('ab') as f:
+            f.write('{"jenis": "giliran", "alasan": "kendaraan—'.encode('utf-8')[:-1])
+        self.assertEqual(PenyimpananJSONL(self.path).pulihkan(), [{'jenis': 'sesi', 'catatan': 'ok'}])
+        self.assertEqual(len(self.baris_sah()), 1)
+
+    def test_json_utuh_tanpa_newline_dipertahankan(self):
+        self.path.write_bytes(b'{"n": 1}\n{"n": 2}')
+        simpan = PenyimpananJSONL(self.path)
+        self.assertEqual(simpan.pulihkan(), [{'n': 1}, {'n': 2}])
+        simpan.tambah({'n': 3})
+        self.assertEqual(PenyimpananJSONL(self.path).pulihkan(), [{'n': 1}, {'n': 2}, {'n': 3}])
+        self.assertEqual(list(self.path.parent.glob('*.terpotong-*')), [])
+
+    def test_tambah_sebelum_pulihkan_tetap_memperbaiki_ekor(self):
+        self.path.write_bytes(b'{"n": 1}\n{"n": 2')
+        PenyimpananJSONL(self.path).tambah({'n': 3})
+        self.assertEqual(PenyimpananJSONL(self.path).pulihkan(), [{'n': 1}, {'n': 3}])
+
+    def test_kerusakan_di_tengah_tidak_dibuang_diam_diam(self):
+        self.path.write_bytes(b'{"n": 1}\n{"n": 2\n{"n": 3}\n')
+        with self.assertRaises(CacheRusak):
+            PenyimpananJSONL(self.path).pulihkan()
+        self.assertEqual(self.path.read_bytes(), b'{"n": 1}\n{"n": 2\n{"n": 3}\n')
+
+    def test_berkas_kosong_dan_baris_kosong(self):
+        self.assertEqual(PenyimpananJSONL(self.path).pulihkan(), [])
+        self.path.write_bytes(b'{"n": 1}\n\n')
+        self.assertEqual(PenyimpananJSONL(self.path).pulihkan(), [{'n': 1}])
+
+
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 if __name__ == '__main__':
     unittest.main()

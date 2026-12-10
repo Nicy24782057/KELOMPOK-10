@@ -4,7 +4,7 @@
 |---|---|
 | Tim / sprint / minggu | KELOMPOK-10 / S01 / 3 |
 | Tugas / PIC | W03-T02, W03-T03 / Putu Radit Ardika |
-| Versi / tanggal | 0.2 / 25 November 2026 |
+| Versi / tanggal | 0.3 / 10 Desember 2026 (§9.1 catatan penelusuran backend, S05-W11-T02) |
 | Status | Kontrak dan contoh lengkap untuk review; belum diuji publish/subscribe atau perangkat |
 | Lokasi | `KELOMPOK-10/docs/operasional/konfigurasi-backend-dan-mqtt.md` |
 
@@ -182,7 +182,7 @@ Server/UTC contoh diselaraskan untuk mudah dibaca; pengukuran respons tetap seli
 | calibration | Dataset/report, tiga pusat, ukuran kelompok, setting K-means dan cakupan final; null berarti belum ada hasil |
 | timing_tolerance_ms | Null sekarang; metode dan toleransi diisi sebelum uji timing oleh Ramdhani/Ikrom |
 
-Untuk contoh B, N=6, L=100 m, lajur=2 memberi k=30, kategori sedang karena 20≤30<40, g_usulan=10+10=20, dan clamp(20,5,40)=20. Nilai sama dipakai semua kamera pada fixture hanya agar pembaca dapat mengikuti format, bukan hasil kalibrasi tiga lokasi.
+Untuk contoh B (Pingit), N=6, L=36 m, dan 2 lajur menghasilkan k=83,33 kendaraan/km/lajur. Dengan K2=40 pada konfigurasi contoh, kategorinya tinggi. Durasi usulan adalah 10+20=30 detik dan durasi setelah pembatasan tetap 30 detik. Perhitungan ini menggunakan parameter sintetis dari `configs/control.example.json` untuk menunjukkan hubungan antar-payload. Aktifkan kendali adaptif dengan parameter operasional yang telah divalidasi.
 
 Kalibrasi offline: masukan manual per kamera → K-means 1D tiga kelompok tidak kosong dengan pusat berbeda/terurut → titik tengah K1/K2 → kategori manual → layanan kelompok awal → kandidat P90/coverage → susun durasi tidak menurun → base/tambahan → clamp → cek ulang cakupan ≥90% per kamera/kategori → bekukan versi. Tidak ada K-means pada setiap pemicu. Parameter belum tervalidasi menghentikan pembentukan plan adaptif, sementara ESP32 dapat beroperasi statis bila statis lokal telah sah.
 
@@ -203,6 +203,30 @@ Username/password, private key dan token InfluxDB disimpan pada lingkungan/berka
 Kelompok data mengikuti Tabel 5.6 proposal: `traffic_measurement`, `traffic_plan`, `controller_event`, `traffic_execution`. ID kamera/phase/controller dapat menjadi tag; ID unik seperti plan_id/event_id, nilai, alasan dan versi menjadi field agar cardinality terkendali sesuai versi InfluxDB yang dipilih. Peristiwa status/pemicu/ACK dihubungkan dengan ID dan waktu. Rancangan deduplikasi log harus mempertahankan satu record per event_id tanpa menimpa peristiwa berbeda yang timestamp-nya sama; identitas storage/precision diputuskan dan diuji saat implementasi.
 
 InfluxDB tidak menyimpan field null sebagai nilai numerik: tulis valid=false/reason dan hilangkan field count/k pada point invalid. Volume persisten diuji melalui restart. Jalur log menggunakan antrean/penanganan gagal terpisah sehingga kegagalan log tidak menunggu/menunda plan atau timer. Pesan hilang selama log mati dicatat sebagai gap; replay penuh belum dijanjikan tanpa implementasi/bukti. Masa simpan, versi InfluxDB, batas antrean dan interval status diputuskan minggu 4/integrasi, kemudian dicatat sebelum uji terkait.
+
+### 9.1 Catatan penelusuran di backend (S05-W11-T02)
+
+Selain InfluxDB melalui Node-RED, backend menyimpan catatannya sendiri di `state_path` (`data/outputs/backend/giliran.jsonl`, tidak masuk Git). Formatnya satu objek JSON per baris, UTF-8, dan baris hanya ditambahkan. Berkas ini sekaligus menjadi cache deduplikasi, jadi berkas ini tetap terisi walaupun Node-RED atau InfluxDB mati.
+
+| `jenis` | Isi | Ditulis saat |
+|---|---|---|
+| `sesi` | `session_id`, `ditutup` (sesi lama yang ditutup), `event` | Status pertama dari sesi yang belum aktif di proses backend |
+| `giliran` | `trigger` utuh, `trigger_diterima_ts`, `measurement`, `plan`, `status` (`processing`, `selesai`, `gagal`, `tidak_pasti`), `alasan` | Trigger baru diterima dan saat hasilnya diputuskan. Catatan terakhir per giliran adalah keadaan akhirnya |
+| `ack` | ACK pertama per (`session_id`, `turn_id`, `plan_id`) | ACK pertama diterima. Ulangan diabaikan |
+| `status` | Payload status ESP32 utuh, termasuk `turn_locked` dan `green_started` | Setiap status yang lolos validasi. `event_id` yang sama dalam satu sesi diabaikan (pengiriman ulang QoS 1) |
+| `penolakan` | `message_type`, `session_id`, `turn_id`, `event_id`, `alasan`, `detail` | Pesan JSON yang identitasnya terbaca tetapi ditolak, misalnya `config_mismatch`, `trigger_stale`, `session_mismatch`, `session_closed`. Payload yang tidak dapat diparse hanya masuk log |
+
+Semua catatan membawa `controller_id` dan `server_ts` (UTC). Alat `py -m backend.kendali.telusuri` menggabungkan catatan per (`session_id`, `turn_id`) menjadi satu baris: trigger → measurement (`camera_id`, `vehicle_count`, `density_k`, `length_m`, `lanes`, versi) → plan (`category`, `green_s`) → ACK (`accepted`, `reason`, `response_ms`) → `turn_locked` → `green_started`. Kesimpulan diambil dari status `green_started` giliran itu:
+
+| Kesimpulan | Syarat |
+|---|---|
+| `adaptif_sesuai_plan` | `mode` `adaptive`, `plan_id` sama dengan plan backend, `remaining_s` awal hijau sama dengan `green_s` |
+| `adaptif_durasi_berbeda` | `plan_id` sama tetapi `remaining_s` awal berbeda dari `green_s` |
+| `adaptif_plan_tidak_dikenal` | `mode` `adaptive` dengan `plan_id` yang tidak diterbitkan backend untuk giliran itu |
+| `statis_cadangan` | `mode` `static`. Alasan diturunkan berurutan: `trigger_ditolak:<alasan>`, `giliran_pertama_setelah_boot`, `trigger_tidak_diterima_backend` (mis. backend mati), `tanpa_plan:<alasan measurement>`, `plan_tanpa_ack_sebelum_lock`, `kandidat_ditolak:<reason ACK>` |
+| `belum_terlaksana` | Belum ada `green_started` untuk giliran itu |
+
+Bukti pelaksanaan diambil dari `mode` dan `plan_id`, bukan dari lamanya hijau. Dengan `control.json` saat ini, durasi B dan C sama untuk semua kategori dan sama dengan durasi statis, jadi lamanya lampu saja tidak membedakan adaptif dari statis. Status yang dikirim ESP32 saat backend mati tidak sampai ke backend (`clean_session=True`). Pelaksanaan statis selama backend mati dibuktikan dari log serial ESP32 dan InfluxDB, atau dari `green_started` yang dikirim ulang ESP32 setelah tersambung kembali.
 
 ## 10. Pemeriksaan sebelum implementasi
 

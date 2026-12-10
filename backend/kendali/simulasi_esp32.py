@@ -87,15 +87,40 @@ def main(argv=None):
         return pesan
 
     def status(event, giliran, fase, **isi):
+<<<<<<< HEAD
         return terbit('status', event_id=f'evt-status-{args.sesi}-{giliran}-{event}', turn_id=giliran,
                       phase=fase, lamp_state='green' if fase else 'all_red', remaining_s=None,
                       mode='static' if fase else None, event=event, esp_monotonic_ms=mono(),
                       plan_id=None, measurement_id=None, **isi)
+=======
+        dasar = dict(event_id=f'evt-status-{args.sesi}-{giliran}-{event}', turn_id=giliran, phase=fase,
+                     lamp_state='green' if fase else 'all_red', remaining_s=None,
+                     mode='static' if fase else None, event=event, esp_monotonic_ms=mono(),
+                     plan_id=None, measurement_id=None, vehicle_count=None, density_k=None,
+                     density_unit='kendaraan/km/lajur', category=None, config_version=None,
+                     parameter_version=None)
+        return terbit('status', **{**dasar, **isi})
+
+    def mulai_hijau(giliran, fase, plan):
+        """green_started sesuai kandidat terkunci: adaptif memakai plan, statis memakai durasi lokal."""
+        if plan:
+            return status('green_started', giliran, fase, mode='adaptive', remaining_s=plan['green_s'],
+                          **{k: plan[k] for k in ('plan_id', 'measurement_id', 'vehicle_count',
+                                                   'density_k', 'category', 'config_version',
+                                                   'parameter_version')})
+        return status('green_started', giliran, fase, mode='static',
+                      remaining_s=kontrol['phases'][fase]['green']['static_s'],
+                      local_static_config_version=versi)
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 
     if not args.tanpa_startup:
         status('startup', 0, None)
     giliran, fase, laporan = args.giliran, args.fase, []
+<<<<<<< HEAD
     status('green_started', giliran, fase)
+=======
+    mulai_hijau(giliran, fase, None)
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
     for _ in range(args.jumlah):
         berikut = urutan[(urutan.index(fase) + 1) % len(urutan)]
         kirim_ms = mono()
@@ -115,6 +140,10 @@ def main(argv=None):
                     break
                 ada_plan.wait(sisa)
         hasil = {'turn_id': giliran + 1, 'fase': berikut, 'plan_diterima': bool(plans)}
+<<<<<<< HEAD
+=======
+        kandidat = None
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         if plans:
             plan = plans[0]
             respons = mono() - kirim_ms
@@ -128,11 +157,24 @@ def main(argv=None):
             hasil.update(plan_id=plan['plan_id'], kategori=plan['category'], green_s=plan['green_s'],
                          vehicle_count=plan['vehicle_count'], density_k=plan['density_k'],
                          response_ms_pc=respons, identitas_cocok=cocok)
+<<<<<<< HEAD
         else:
             hasil['mode'] = 'static (tidak ada kandidat sebelum batas)'
         laporan.append(hasil)
         giliran, fase = giliran + 1, berikut
         status('green_started', giliran, fase)
+=======
+            kandidat = plan if cocok else None
+        # Kunci sebelum merah bersama: kandidat sah dipakai, selain itu statis lokal.
+        status('turn_locked', giliran, fase, lamp_state='yellow', remaining_s=0,
+               locked_next_turn_id=giliran + 1, locked_next_phase=berikut,
+               locked_mode='adaptive' if kandidat else 'static',
+               locked_plan_id=kandidat['plan_id'] if kandidat else None)
+        hasil['mode'] = 'adaptive' if kandidat else 'static (tidak ada kandidat sah sebelum lock)'
+        laporan.append(hasil)
+        giliran, fase = giliran + 1, berikut
+        mulai_hijau(giliran, fase, kandidat)
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
     time.sleep(1.0)   # tunggu salinan measurement dan plan duplikat
     with ada_plan:
         for h in laporan:

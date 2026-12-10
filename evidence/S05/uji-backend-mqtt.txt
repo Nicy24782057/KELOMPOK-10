@@ -4,6 +4,7 @@
 # Belum mencakup: firmware ESP32 aktual, CCTV/YOLO langsung, broker Mosquitto pada server target.
 
 == 1. Unit test (py -m unittest backend.kendali.tests.test_koordinator -v)
+<<<<<<< HEAD
 test_ack_pertama_dipertahankan (backend.kendali.tests.test_koordinator.UjiAck.test_ack_pertama_dipertahankan) ... ok
 test_setiap_fase_memakai_parameter_kameranya (backend.kendali.tests.test_koordinator.UjiAlurNormal.test_setiap_fase_memakai_parameter_kameranya) ... ok
 test_trigger_menghasilkan_plan_lalu_measurement (backend.kendali.tests.test_koordinator.UjiAlurNormal.test_trigger_menghasilkan_plan_lalu_measurement) ... ok
@@ -12,10 +13,22 @@ test_duplikat_setelah_selesai_mengirim_ulang_plan_identik (backend.kendali.tests
 test_giliran_lampau_ditolak (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_giliran_lampau_ditolak) ... Ditolak traffic/esp32-01/trigger: turn_outdated: giliran 3
 test_giliran_sama_isi_berbeda_ditolak_konflik (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_giliran_sama_isi_berbeda_ditolak_konflik) ... Ditolak traffic/esp32-01/trigger: trigger_conflict: giliran 4 sudah tercatat dengan isi lain
 test_hasil_gagal_tidak_diinferensi_ulang (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_hasil_gagal_tidak_diinferensi_ulang) ... Pengukuran AI gagal untuk fase A.
+=======
+# Diperbarui setelah perbaikan pemulihan cache (basis 18f10e5).
+test_ack_pertama_dipertahankan (backend.kendali.tests.test_koordinator.UjiAck.test_ack_pertama_dipertahankan) ... ok
+test_setiap_fase_memakai_parameter_kameranya (backend.kendali.tests.test_koordinator.UjiAlurNormal.test_setiap_fase_memakai_parameter_kameranya) ... ok
+test_trigger_menghasilkan_plan_lalu_measurement (backend.kendali.tests.test_koordinator.UjiAlurNormal.test_trigger_menghasilkan_plan_lalu_measurement) ... ok
+test_berkas_kosong_dan_baris_kosong (backend.kendali.tests.test_koordinator.UjiCacheJSONL.test_berkas_kosong_dan_baris_kosong) ... ok
+test_json_utuh_tanpa_newline_dipertahankan (backend.kendali.tests.test_koordinator.UjiCacheJSONL.test_json_utuh_tanpa_newline_dipertahankan) ... ok
+test_kerusakan_di_tengah_tidak_dibuang_diam_diam (backend.kendali.tests.test_koordinator.UjiCacheJSONL.test_kerusakan_di_tengah_tidak_dibuang_diam_diam) ... ok
+test_duplikat_saat_processing_tidak_memicu_ai_kedua (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_duplikat_saat_processing_tidak_memicu_ai_kedua) ... ok
+test_duplikat_setelah_selesai_mengirim_ulang_plan_identik (backend.kendali.tests.test_koordinator.UjiDuplikasi.test_duplikat_setelah_selesai_mengirim_ulang_plan_identik) ... ok
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 test_contoh_mqtt_lolos_validasi_amplop_kecuali_example_only (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_contoh_mqtt_lolos_validasi_amplop_kecuali_example_only) ... ok
 test_konfigurasi_contoh_ditolak (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_konfigurasi_contoh_ditolak) ... ok
 test_parameter_draft_ditolak_tanpa_izin (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_parameter_draft_ditolak_tanpa_izin) ... ok
 test_pola_topik (backend.kendali.tests.test_koordinator.UjiKonfigurasi.test_pola_topik) ... ok
+<<<<<<< HEAD
 test_frame_gagal_tidak_diberi_nol_dan_tanpa_plan (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_frame_gagal_tidak_diberi_nol_dan_tanpa_plan) ... Tanpa plan giliran 4 fase A: frame_stale
 test_jumlah_kelas_tidak_sama_dengan_total (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_jumlah_kelas_tidak_sama_dengan_total) ... Tanpa plan giliran 4 fase A: inference_failed
 test_k_tidak_konsisten_dengan_hitungan (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_k_tidak_konsisten_dengan_hitungan) ... Tanpa plan giliran 4 fase A: inference_failed
@@ -31,6 +44,12 @@ test_restart_saat_processing_menghentikan_penerbitan (backend.kendali.tests.test
 test_boot_baru_menutup_sesi_lama (backend.kendali.tests.test_koordinator.UjiSesi.test_boot_baru_menutup_sesi_lama) ... Ditolak traffic/esp32-01/trigger: session_mismatch: boot-001
 test_trigger_sebelum_status_ditolak (backend.kendali.tests.test_koordinator.UjiSesi.test_trigger_sebelum_status_ditolak) ... Ditolak traffic/esp32-01/trigger: session_unknown: tunggu status ESP32; ESP32 tetap statis
 Ran 26 tests in 0.155s
+=======
+test_nol_kendaraan_valid_tetap_membentuk_plan (backend.kendali.tests.test_koordinator.UjiMeasurementTidakSah.test_nol_kendaraan_valid_tetap_membentuk_plan) ... ok
+test_event_ts_null_diterima (backend.kendali.tests.test_koordinator.UjiPesanTidakSah.test_event_ts_null_diterima) ... ok
+test_restart_lalu_boot_baru_menutup_sesi_sebelum_restart (backend.kendali.tests.test_koordinator.UjiRestart.test_restart_lalu_boot_baru_menutup_sesi_sebelum_restart) ... ok
+Ran 32 tests in 0.216s
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 OK
 
 == 2. Uji lokal melalui broker (TLS localhost:18883, auth wajib, pengukuran replay sintetis, parameter draft)
@@ -105,6 +124,11 @@ Broker uji: amqtt 0.12.2 sementara (Docker Desktop tidak dapat dijalankan pada m
 11:40:45,845 INFO kendali: ACK giliran 6 plan plan-uji-w10-001-6: accepted=True reason=accepted_candidate response_ms=10
 
 -- 2c. Log backend setelah restart: giliran 6 dikirim ulang tanpa inferensi; boot baru menutup sesi lama
+<<<<<<< HEAD
+=======
+# Catatan: uji ini dijalankan sebelum perbaikan Bagian 3. Saat itu cache menulis kunci terurut (sort_keys),
+# sehingga plan yang dikirim ulang setelah restart setara isinya tetapi urutan field-nya berbeda.
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 11:41:04,108 WARNING kendali: PARAMETER DRAFT (s04-w09-t02-draft-v2): plan hanya untuk uji integrasi, bukan operasi.
 11:41:04,112 WARNING kendali: Mode REPLAY: pengukuran dari configs\mqtt\pengukuran-replay.example.json, bukan CCTV aktual.
 11:41:04,351 INFO kendali.mqtt: Menghubungkan ke localhost:18883 ...
@@ -127,3 +151,82 @@ tls_ca_tidak_dipercaya       -> SSLCertVerificationError CERTIFICATE_VERIFY_FAIL
 konteks TLS backend          -> check_hostname=True verify_mode=CERT_REQUIRED
 payload trigger.example.json -> diterima broker, ditolak backend: example_payload
 backend tanpa MQTT_CA_FILE   -> berhenti sebelum konek: TLS wajib: isi berkas CA (MQTT_CA_FILE).
+<<<<<<< HEAD
+=======
+
+== 3. Pemulihan cache giliran.jsonl setelah backend mati saat menulis (perbaikan S05-W10-T02)
+# Proses backend nyata (TLS, replay, parameter draft) dihentikan paksa (kill), lalu 40 byte terakhir
+# giliran.jsonl dipotong untuk meniru penulisan yang terputus. Backend dijalankan ulang dua kali.
+# Perekam terpisah berlangganan topik plan dan membandingkan payload mentah per giliran.
+# "payload berbeda = 1" berarti semua pengiriman ulang identik per byte.
+== Jalan 1: giliran 4 dan 5
+  sim: [(4, 'plan-e2e-001-4', 27), (5, 'plan-e2e-001-5', 18)]
+  sebelum dipotong: 7 catatan valid, diakhiri newline=True
+  backend di-kill; 40 byte terakhir dipotong (catatan terakhir: ('ack', 5, None))
+== Restart 1: trigger 5 diulang + giliran baru 6
+   WARNING kendali: Ekor giliran.jsonl terpotong (536 byte) dibuang; salinan: giliran.jsonl.terpotong-20261210T052143994476Z
+  sim: [(5, 'plan-e2e-001-5', 18), (6, 'plan-e2e-001-6', 12)]
+  setelah restart 1: 11 catatan valid, diakhiri newline=True
+== Restart 2: trigger 5 dan 6 diulang
+  sim: [(5, 'plan-e2e-001-5', 18), (6, 'plan-e2e-001-6', 12)]
+  setelah restart 2: 12 catatan valid, diakhiri newline=True
+== Hasil
+  plan giliran 4: diterima pada ['jalan1'], payload berbeda = 1
+  plan giliran 5: diterima pada ['jalan1', 'restart1', 'restart2'], payload berbeda = 1
+  plan giliran 6: diterima pada ['restart1', 'restart2'], payload berbeda = 1
+  inferensi/penetapan plan baru: ['4 fase A: n=', '5 fase B: n=', '6 fase C: n=']
+  inferensi pada restart 2: 0
+  berkas salinan ekor terpotong: ['jsonl']
+
+== 4. Penelusuran per giliran S05-W11-T02 (pencatatan status ESP32, alat telusuri, --log-file)
+# Basis 17f29c5 + perubahan kerja. Unit test: py -m unittest backend.kendali.tests.test_penelusuran -v
+test_payload_rusak_tidak_dicatat_tanpa_identitas (backend.kendali.tests.test_penelusuran.UjiPencatatanStatus.test_payload_rusak_tidak_dicatat_tanpa_identitas) ... ok
+test_status_dicatat_sekali_dan_bertahan_setelah_restart (backend.kendali.tests.test_penelusuran.UjiPencatatanStatus.test_status_dicatat_sekali_dan_bertahan_setelah_restart) ... ok
+test_status_sesi_tertutup_dicatat_sebagai_penolakan (backend.kendali.tests.test_penelusuran.UjiPencatatanStatus.test_status_sesi_tertutup_dicatat_sebagai_penolakan) ... ok
+test_adaptif_tetapi_durasi_berbeda (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_adaptif_tetapi_durasi_berbeda) ... ok
+test_belum_terlaksana (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_belum_terlaksana) ... ok
+test_giliran_adaptif_sesuai_plan (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_giliran_adaptif_sesuai_plan) ... ok
+test_satu_putaran_penuh_dan_csv (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_satu_putaran_penuh_dan_csv) ... ok
+test_statis_karena_kandidat_ditolak_esp32 (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_kandidat_ditolak_esp32) ... ok
+test_statis_karena_measurement_gagal (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_measurement_gagal) ... ok
+test_statis_karena_plan_tanpa_ack (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_plan_tanpa_ack) ... ok
+test_statis_karena_trigger_ditolak (backend.kendali.tests.test_penelusuran.UjiPenelusuran.test_statis_karena_trigger_ditolak) ... ok
+Ran 11 tests in 0.012s
+OK
+# Gabungan dengan koordinator:
+Ran 43 tests in 0.163s
+OK
+
+-- 4a. Ujung ke ujung: broker TLS uji + backend proses nyata (--log-file, replay) + simulator ESP32
+== 1. Backend hidup: boot, satu putaran A -> B -> C -> A
+   sim: [(2, 'B', 18, 'adaptive'), (3, 'C', 12, 'adaptive'), (4, 'A', 27, 'adaptive')]
+== 2. Backend mati: giliran 5 (B) harus statis
+   sim: [(5, 'B', None, 'static (tidak ada kandidat sah sebelum lock)')]
+== 3. Backend hidup lagi: ESP32 lanjut dari giliran 5, giliran 6 (C)
+   sim: [(6, 'C', 12, 'adaptive')]
+== 4. Penelusuran
+Sesi e2e-telusur
+turn_id  phase  vehicle_count  category  green_s  ack_accepted  response_ms  green_started_mode  green_started_remaining_s  kesimpulan           alasan                        
+-------  -----  -------------  --------  -------  ------------  -----------  ------------------  -------------------------  -------------------  ------------------------------
+1        A                                                                   static              27                         statis_cadangan      giliran_pertama_setelah_boot  
+2        B      11             rendah    18       True          19           adaptive            18                         adaptif_sesuai_plan                                
+3        C      30             tinggi    12       True          11           adaptive            12                         adaptif_sesuai_plan                                
+4        A      25             sedang    27       True          10           adaptive            27                         adaptif_sesuai_plan                                
+5        B                                                                   static              18                         statis_cadangan      trigger_tidak_diterima_backend
+6        C      30             tinggi    12       True          16           adaptive            12                         adaptif_sesuai_plan                                
+Ringkasan: adaptif_sesuai_plan=4, statis_cadangan=2
+
+   catatan cache per jenis: {'sesi': 2, 'status': 11, 'giliran': 8, 'ack': 4}
+   log berkas: 37 baris; contoh status:
+   2026-12-10T17:21:35.103+07:00 INFO kendali: Status giliran 2 fase B: green_started mode=adaptive plan=plan-e2e-telusur-2 sisa=18
+
+-- 4b. CSV penelusuran (py -m backend.kendali.telusuri --format csv), kolom terpilih
+turn_id,phase,camera_id,length_m,lanes,vehicle_count,category,plan_id,green_s,ack_accepted,response_ms,lock_mode,green_started_mode,green_started_remaining_s,kesimpulan,alasan
+1,A,,,,,,,,,,,static,27,statis_cadangan,giliran_pertama_setelah_boot
+2,B,cctv-B,36,2,11,rendah,plan-e2e-telusur-2,18,True,19,adaptive,adaptive,18,adaptif_sesuai_plan,
+3,C,cctv-C,30,2,30,tinggi,plan-e2e-telusur-3,12,True,11,adaptive,adaptive,12,adaptif_sesuai_plan,
+4,A,cctv-A,18,1,25,sedang,plan-e2e-telusur-4,27,True,10,adaptive,adaptive,27,adaptif_sesuai_plan,
+5,B,,,,,,,,,,,static,18,statis_cadangan,trigger_tidak_diterima_backend
+6,C,cctv-C,30,2,30,tinggi,plan-e2e-telusur-6,12,True,16,adaptive,adaptive,12,adaptif_sesuai_plan,
+# Catatan: simulator mengukur response_ms dengan jam PC; data replay sintetis; parameter draft.
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb

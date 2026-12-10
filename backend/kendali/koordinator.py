@@ -75,12 +75,27 @@ def muat_konfigurasi_kendali(path, *, izinkan_draft=False):
     )
 
 
+<<<<<<< HEAD
 class PenyimpananJSONL:
     """Catatan append-only agar restart tidak menghasilkan rencana berbeda (kontrak Bagian 5)."""
+=======
+class CacheRusak(ValueError):
+    """Catatan rusak di tengah berkas: bukan akibat penulisan terakhir yang terputus."""
+
+
+class PenyimpananJSONL:
+    """Catatan append-only agar restart tidak menghasilkan rencana berbeda (kontrak Bagian 5).
+
+    Proses dapat mati saat menulis baris terakhir. `pulihkan()` memotong berkas kembali
+    ke akhir catatan valid terakhir sebelum catatan baru ditulis; tanpa ini catatan
+    berikutnya akan menyambung ke potongan rusak dan hilang/merusak restart berikutnya.
+    """
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
 
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
 
     def baca(self):
         if not self.path.exists():
@@ -102,6 +117,57 @@ class PenyimpananJSONL:
     def tambah(self, catatan):
         with self.path.open('a', encoding='utf-8', newline='\n') as f:
             f.write(json.dumps(catatan, ensure_ascii=False, sort_keys=True, allow_nan=False) + '\n')
+=======
+        self._dipulihkan = False
+
+    def pulihkan(self):
+        """Baca semua catatan valid dan perbaiki ekor berkas yang terpotong."""
+        self._dipulihkan = True
+        if not self.path.exists():
+            return []
+        data = self.path.read_bytes()
+        bagian = data.split(b'\n')        # elemen terakhir = sisa setelah '\n' terakhir
+        hasil, akhir_sah, posisi = [], 0, 0
+        perlu_newline = False
+        for i, baris in enumerate(bagian):
+            terakhir = i == len(bagian) - 1
+            posisi += len(baris) + (0 if terakhir else 1)
+            if not baris.strip():
+                if not terakhir:
+                    akhir_sah = posisi
+                continue
+            try:
+                hasil.append(json.loads(baris.decode('utf-8')))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                if terakhir:
+                    break                  # terputus saat menulis: dipotong di bawah
+                raise CacheRusak(f'Catatan rusak di tengah {self.path} (baris {i + 1}); '
+                                 'periksa manual, jangan dihapus otomatis.') from None
+            akhir_sah = posisi
+            perlu_newline = terakhir       # JSON utuh tetapi '\n' belum sempat ditulis
+        if akhir_sah < len(data):
+            sisa = data[akhir_sah:]
+            cap = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+            cadangan = self.path.with_name(f'{self.path.name}.terpotong-{cap}')
+            cadangan.write_bytes(sisa)
+            log.warning('Ekor %s terpotong (%d byte) dibuang; salinan: %s',
+                        self.path.name, len(sisa), cadangan.name)
+        if akhir_sah < len(data) or perlu_newline:
+            with self.path.open('r+b') as f:
+                f.truncate(akhir_sah)
+                if perlu_newline:
+                    f.seek(0, os.SEEK_END)
+                    f.write(b'\n')
+                f.flush()
+                os.fsync(f.fileno())
+        return hasil
+
+    def tambah(self, catatan):
+        if not self._dipulihkan:
+            self.pulihkan()               # jangan pernah menulis di atas ekor yang belum diperiksa
+        with self.path.open('a', encoding='utf-8', newline='\n') as f:
+            f.write(json.dumps(catatan, ensure_ascii=False, allow_nan=False) + '\n')
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
             f.flush()
             os.fsync(f.fileno())
 
@@ -110,7 +176,11 @@ class PenyimpananMemori:
     def __init__(self, catatan=None):
         self.catatan = list(catatan or [])
 
+<<<<<<< HEAD
     def baca(self):
+=======
+    def pulihkan(self):
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         return [json.loads(json.dumps(c)) for c in self.catatan]
 
     def tambah(self, catatan):
@@ -150,6 +220,10 @@ class KoordinatorGiliran:
         self._giliran_terakhir = {}    # session_id -> turn_id trigger terbesar yang pernah ditangani
         self._giliran = {}             # (session_id, turn_id) -> catatan
         self._ack = {}                 # (session_id, turn_id, plan_id) -> ACK pertama
+<<<<<<< HEAD
+=======
+        self._status_event = set()     # (session_id, event_id) status yang sudah dicatat (QoS 1 dapat mengulang)
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         self._pulihkan()
 
     # ------------------------------------------------------------------ status
@@ -164,7 +238,11 @@ class KoordinatorGiliran:
 
     # -------------------------------------------------------------- pemulihan
     def _pulihkan(self):
+<<<<<<< HEAD
         for c in self.simpan.baca():
+=======
+        for c in self.simpan.pulihkan():
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
             if c.get('controller_id') != self.k.controller_id:
                 continue
             if c['jenis'] == 'sesi':
@@ -178,6 +256,11 @@ class KoordinatorGiliran:
                     self._giliran_terakhir.get(c['session_id'], 0), c['turn_id'])
             elif c['jenis'] == 'ack':
                 self._ack.setdefault((c['session_id'], c['turn_id'], c['ack'].get('plan_id')), c['ack'])
+<<<<<<< HEAD
+=======
+            elif c['jenis'] == 'status':
+                self._status_event.add((c['session_id'], c['status']['event_id']))
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         for kunci, c in list(self._giliran.items()):
             if c['status'] == 'processing':
                 # Hasil tidak pasti: jangan inferensi ulang atau terbitkan plan berbeda.
@@ -192,6 +275,10 @@ class KoordinatorGiliran:
         info = self.pola.urai(topik)
         if info is None:
             return Hasil('topik_tidak_dikenal')
+<<<<<<< HEAD
+=======
+        data = None
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         try:
             data = baca_json(payload)
             validasi_amplop(data, info, controller_id=self.k.controller_id,
@@ -206,13 +293,39 @@ class KoordinatorGiliran:
             return Hasil('jenis_tidak_ditangani')
         except PesanDitolak as e:
             log.warning('Ditolak %s: %s', topik, e)
+<<<<<<< HEAD
             return Hasil(e.alasan)
 
+=======
+            self._catat_penolakan(info['message_type'], data, e)
+            return Hasil(e.alasan)
+
+    def _catat_penolakan(self, jenis, data, galat):
+        """Simpan alasan penolakan bila identitas sesi/giliran dapat dibaca (penelusuran W11-T02).
+
+        Payload yang tidak dapat diparse hanya dicatat di log karena identitasnya tidak diketahui.
+        """
+        if not isinstance(data, dict) or not isinstance(data.get('session_id'), str) \
+                or type(data.get('turn_id')) is not int:
+            return
+        with self._kunci:
+            self.simpan.tambah({'jenis': 'penolakan', 'controller_id': self.k.controller_id,
+                                'controller_id_pesan': data.get('controller_id'),
+                                'message_type': jenis, 'session_id': data['session_id'],
+                                'turn_id': data['turn_id'], 'event_id': data.get('event_id'),
+                                'alasan': galat.alasan, 'detail': galat.detail,
+                                'server_ts': waktu_iso(self._jam())})
+
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
     def _status(self, data):
         validasi_status(data)
         sesi = data['session_id']
         if sesi in self._sesi_ditutup:
+<<<<<<< HEAD
             return Hasil('session_closed')
+=======
+            raise PesanDitolak('session_closed', sesi)
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         if sesi != self._sesi_aktif:
             lama = self._sesi_aktif or self._sesi_terakhir
             ditutup = lama if lama not in (None, sesi) else None
@@ -225,6 +338,18 @@ class KoordinatorGiliran:
             log.info('Sesi aktif %s (event %s); sesi ditutup: %s', sesi, data['event'], ditutup)
         if self._giliran_aktif is None or data['turn_id'] > self._giliran_aktif:
             self._giliran_aktif = data['turn_id']
+<<<<<<< HEAD
+=======
+        if (sesi, data['event_id']) in self._status_event:
+            return Hasil('status_duplikat')
+        self._status_event.add((sesi, data['event_id']))
+        self.simpan.tambah({'jenis': 'status', 'controller_id': self.k.controller_id,
+                            'session_id': sesi, 'turn_id': data['turn_id'], 'status': data,
+                            'server_ts': waktu_iso(self._jam())})
+        log.info('Status giliran %s fase %s: %s mode=%s plan=%s sisa=%s', data['turn_id'],
+                 data.get('phase'), data['event'], data.get('mode'), data.get('plan_id'),
+                 data.get('remaining_s'))
+>>>>>>> aaed56eda0e9f4e7a6dbee3abfc79c94b30b9cdb
         return Hasil('status_dicatat')
 
     def _ack_masuk(self, data):

@@ -117,5 +117,764 @@
         "inference_version": "w10-replay-2dda3e282d15"
       }
     }
+  },
+  "revisi_w10_t01": {
+    "status": "profil_awal_siap_uji_sesi_tiga_sumber_live_pending",
+    "profil": {
+      "path": "configs/cameras.s05-integrasi.json",
+      "asal": "configs/cameras.w06-test.json",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "acuan_kendali": "configs/control.json",
+      "age_basis": "server_buffer_residence",
+      "max_frame_age_ms_awal": {
+        "A": 1000,
+        "B": 1000,
+        "C": 1000
+      },
+      "dasar_ambang": "Ambang awal W06 untuk sesi integrasi. Data replay tidak menetapkan ambang final. Ukur ulang pada laptop/server sesi dengan tiga sumber live."
+    },
+    "pemeriksaan_roi": {
+      "A": {
+        "roi_version": "roi-A-20261202T104410Z-f7f0e6f6-maps-v2",
+        "dimensi_px": [
+          1280,
+          720
+        ],
+        "panjang_m": 18,
+        "lajur": 1,
+        "overlay_snapshot_pengembangan": "cocok",
+        "overlay_frame_hls": "belum_tersedia",
+        "catatan": "Poligon sesuai dengan patokan zebra cross dan tepi jalan pada snapshot pengembangan. Tautan HLS arsip W06 dan playlist APPI 2 pada daftar Pemkot mengembalikan HTTP 404 pada uji ini."
+      },
+      "B": {
+        "roi_version": "roi-B-20261202T105008Z-b3c1937b-maps-v1",
+        "dimensi_px": [
+          1280,
+          720
+        ],
+        "panjang_m": 36,
+        "lajur": 2,
+        "overlay_snapshot_pengembangan": "cocok",
+        "overlay_frame_hls": "cocok",
+        "catatan": "Frame HLS terdekode 1280 × 720. Poligon W06 mengikuti pendekat yang sama pada frame arsip dan frame HLS, dengan patokan zebra cross dan tepi trotoar. Geo ROI 36 m dan 2 lajur mengikuti konfigurasi kendali."
+      },
+      "C": {
+        "roi_version": "roi-C-20261202T105057Z-bb303b4e-maps-v1",
+        "dimensi_px": [
+          1920,
+          1080
+        ],
+        "panjang_m": 30,
+        "lajur": 2,
+        "overlay_snapshot_pengembangan": "cocok",
+        "overlay_frame_hls": "cocok",
+        "catatan": "Frame HLS terdekode 1920 × 1080. Poligon W06 mengikuti pendekat yang sama pada frame arsip dan frame HLS, dengan patokan zebra cross dan trotoar merah."
+      }
+    },
+    "sumber_hls": {
+      "rujukan": "docs/operasional/konfigurasi-kamera.md dan direktori CCTV publik Pemkot Yogyakarta",
+      "akses": {
+        "A": "http_404",
+        "B": "satu_frame_terdekode_ffmpeg",
+        "C": "satu_frame_terdekode_ffmpeg"
+      },
+      "buka_opencv_langsung": {
+        "B": "timeout",
+        "C": "timeout"
+      },
+      "tiga_pembaca_hls_bersamaan": "belum_terukur"
+    },
+    "uji_tiga_pembaca_lokal": {
+      "waktu_mulai_wib": "2026-12-10T13:00:30+07:00",
+      "commit_dasar": "8314b99c3935839fba7c18c744e89b6d8495c4d6",
+      "mode": "putar_ulang_snapshot_pengembangan",
+      "fase_pembaca_aktif_bersamaan": [
+        "A",
+        "B",
+        "C"
+      ],
+      "ruang_lingkup": "Uji pengukuran dan validator backend pada proses lokal, tanpa broker MQTT dan ESP32.",
+      "versi_paket": {
+        "torch": "2.7.1+cpu",
+        "ultralytics": "8.4.228",
+        "opencv-python": "5.1.0.95"
+      },
+      "bobot_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "umur_frame": "Waktu tinggal buffer server. Timestamp perekaman kamera tidak tersedia.",
+      "cara_uji_kedaluwarsa": "Pekerja sumber dihentikan setelah uji valid; buffer dipertahankan sampai umur melewati ambang.",
+      "frame_dan_roi": {
+        "B": {
+          "path": "evidence/S04/snapshot-pengembangan/B.png",
+          "sha256": "6b26afcf3731b18d75e60e0b16f81fa3d7dcbd80982dbafe37a190b364904f8f",
+          "ukuran_px": [
+            1280,
+            720
+          ]
+        },
+        "A": {
+          "path": "evidence/S04/snapshot-pengembangan/A.png",
+          "sha256": "cd7de5c54b97c289ad97612b622d160a4381a1af836d5287a65d904d0b197d78",
+          "ukuran_px": [
+            1280,
+            720
+          ]
+        },
+        "C": {
+          "path": "evidence/S04/snapshot-pengembangan/C.png",
+          "sha256": "7b789323050e6cf5d28e9d2c1960730d72ea08c235ebe621738eef88ca5f2ccc",
+          "ukuran_px": [
+            1920,
+            1080
+          ]
+        }
+      },
+      "umur_buffer_saat_pembaca_aktif": {
+        "A": {
+          "sampel": 30,
+          "valid": 30,
+          "minimum_ms": 17.335,
+          "median_ms": 42.219,
+          "p95_ms": 64.463,
+          "maksimum_ms": 66.146,
+          "pengamatan": [
+            {
+              "umur_buffer_ms": 34.035,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 66.146,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 31.408,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 64.463,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 30.331,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 63.129,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 29.059,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 62.04,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 28.001,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 61.08,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 27.143,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 60.165,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 26.057,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 59.178,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 25.143,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 58.133,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 23.769,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 55.78,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 21.764,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 54.762,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 20.764,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 54.354,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 20.278,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 53.328,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 19.285,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 52.312,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 18.335,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 51.396,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 17.335,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 50.404,
+              "alasan_pembaca": null
+            }
+          ]
+        },
+        "B": {
+          "sampel": 30,
+          "valid": 30,
+          "minimum_ms": 5.139,
+          "median_ms": 35.862,
+          "p95_ms": 51.445,
+          "maksimum_ms": 65.116,
+          "pengamatan": [
+            {
+              "umur_buffer_ms": 33.47,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 65.116,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 18.349,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 51.445,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 17.535,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 50.714,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 15.82,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 48.994,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 15.137,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 48.298,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 13.939,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 46.471,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 11.374,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 44.448,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 10.533,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 43.663,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 9.774,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 42.933,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 9.035,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 42.168,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 8.251,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 41.914,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 8.007,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 41.235,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 7.16,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 40.167,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 6.255,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 39.372,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 5.139,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 38.254,
+              "alasan_pembaca": null
+            }
+          ]
+        },
+        "C": {
+          "sampel": 30,
+          "valid": 30,
+          "minimum_ms": 1.313,
+          "median_ms": 33.77,
+          "p95_ms": 62.07,
+          "maksimum_ms": 64.487,
+          "pengamatan": [
+            {
+              "umur_buffer_ms": 33.576,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 64.487,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 29.218,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 62.07,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 27.495,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 60.416,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 25.982,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 58.88,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 24.369,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 57.271,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 22.862,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 55.831,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 21.452,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 54.318,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 18.473,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 50.057,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 15.581,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 48.474,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 13.921,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 46.795,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 12.334,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 45.739,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 11.295,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 44.165,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 7.263,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 38.162,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 3.053,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 35.901,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 1.313,
+              "alasan_pembaca": null
+            },
+            {
+              "umur_buffer_ms": 33.963,
+              "alasan_pembaca": null
+            }
+          ]
+        }
+      },
+      "keluaran": {
+        "A": {
+          "frame_valid": {
+            "measurement_id": "e6e61f795ead4d8abd65cf85a58b791a",
+            "camera_id": "cctv-A",
+            "phase": "A",
+            "frame_id": "132f12588b4148d5b82ac171421b9811",
+            "valid": true,
+            "reason": null,
+            "vehicle_count": 1,
+            "class_counts": {
+              "car": 0,
+              "motorcycle": 1,
+              "bus": 0,
+              "truck": 0
+            },
+            "density_k": 55.55555555555556,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 18,
+            "lanes": 1,
+            "frame_source_ts": null,
+            "frame_received_ts": "2026-12-10T06:00:34.080506+00:00",
+            "frame_selected_ts": "2026-12-10T06:00:34.108263+00:00",
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 23.225467999964167,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend_frame_valid": "diterima",
+          "frame_kedaluwarsa": {
+            "measurement_id": "c25c7bc0c7d249d7ac1963335906dee7",
+            "camera_id": "cctv-A",
+            "phase": "A",
+            "frame_id": null,
+            "valid": false,
+            "reason": "frame_stale",
+            "vehicle_count": null,
+            "class_counts": null,
+            "density_k": null,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 18,
+            "lanes": 1,
+            "frame_source_ts": null,
+            "frame_received_ts": null,
+            "frame_selected_ts": null,
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 1108.1375770000932,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend_frame_kedaluwarsa": "frame_stale"
+        },
+        "B": {
+          "frame_valid": {
+            "measurement_id": "e4370345a7c04f029f274bc41f0bdec3",
+            "camera_id": "cctv-B",
+            "phase": "B",
+            "frame_id": "1c2aed569bfe4379939da794f18b45cd",
+            "valid": true,
+            "reason": null,
+            "vehicle_count": 11,
+            "class_counts": {
+              "car": 7,
+              "motorcycle": 3,
+              "bus": 0,
+              "truck": 1
+            },
+            "density_k": 152.77777777777777,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 36,
+            "lanes": 2,
+            "frame_source_ts": null,
+            "frame_received_ts": "2026-12-10T06:00:35.566170+00:00",
+            "frame_selected_ts": "2026-12-10T06:00:35.588684+00:00",
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 22.34367900007328,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend_frame_valid": "diterima",
+          "frame_kedaluwarsa": {
+            "measurement_id": "accfb30813fd4109b5935ba989f7b71f",
+            "camera_id": "cctv-B",
+            "phase": "B",
+            "frame_id": null,
+            "valid": false,
+            "reason": "frame_stale",
+            "vehicle_count": null,
+            "class_counts": null,
+            "density_k": null,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 36,
+            "lanes": 2,
+            "frame_source_ts": null,
+            "frame_received_ts": null,
+            "frame_selected_ts": null,
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 1100.7474729999558,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend_frame_kedaluwarsa": "frame_stale"
+        },
+        "C": {
+          "frame_valid": {
+            "measurement_id": "6ed26a3c886541bd9ef86ec09595b036",
+            "camera_id": "cctv-C",
+            "phase": "C",
+            "frame_id": "81484f2d3f274f2992e80928ef76fa58",
+            "valid": true,
+            "reason": null,
+            "vehicle_count": 18,
+            "class_counts": {
+              "car": 2,
+              "motorcycle": 15,
+              "bus": 0,
+              "truck": 1
+            },
+            "density_k": 300.0,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 30,
+            "lanes": 2,
+            "frame_source_ts": null,
+            "frame_received_ts": "2026-12-10T06:00:36.033945+00:00",
+            "frame_selected_ts": "2026-12-10T06:00:36.082485+00:00",
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 48.158052999951906,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend_frame_valid": "diterima",
+          "frame_kedaluwarsa": {
+            "measurement_id": "219ff77bb88e4410b1e0689dc119f1b3",
+            "camera_id": "cctv-C",
+            "phase": "C",
+            "frame_id": null,
+            "valid": false,
+            "reason": "frame_stale",
+            "vehicle_count": null,
+            "class_counts": null,
+            "density_k": null,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 30,
+            "lanes": 2,
+            "frame_source_ts": null,
+            "frame_received_ts": null,
+            "frame_selected_ts": null,
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 1103.9133589999892,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend_frame_kedaluwarsa": "frame_stale"
+        }
+      }
+    },
+    "contoh_frame_hls_yang_dibaca_ulang": {
+      "mode": "frame_hls_tersimpan",
+      "waktu_mulai_wib": "2026-12-10T13:03:05+07:00",
+      "frame_dan_roi": {
+        "B": {
+          "asal": "Satu frame didekode dari HLS Pemkot dengan FFmpeg, lalu dibaca ulang secara lokal.",
+          "sha256": "64bde031a70aa0367956c58f53431be0db4f179e839e230fa41c2c115fdbf8c9",
+          "ukuran_px": [
+            1280,
+            720
+          ],
+          "diarsipkan_wib": "2026-12-10T12:59:39+07:00"
+        },
+        "C": {
+          "asal": "Satu frame didekode dari HLS Pemkot dengan FFmpeg, lalu dibaca ulang secara lokal.",
+          "sha256": "eb352a620dc0f7f285ba87c1deb38e73e9ce0808c483c4b885355c0bfc954933",
+          "ukuran_px": [
+            1920,
+            1080
+          ],
+          "diarsipkan_wib": "2026-12-10T12:59:40+07:00"
+        }
+      },
+      "keluaran": {
+        "B": {
+          "measurement": {
+            "measurement_id": "84edcfb1ef85412bbbab2d9252e91bfa",
+            "camera_id": "cctv-B",
+            "phase": "B",
+            "frame_id": "8c883f430f3a4bbb878d790e4d45badc",
+            "valid": true,
+            "reason": null,
+            "vehicle_count": 8,
+            "class_counts": {
+              "car": 6,
+              "motorcycle": 2,
+              "bus": 0,
+              "truck": 0
+            },
+            "density_k": 111.11111111111111,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 36,
+            "lanes": 2,
+            "frame_source_ts": null,
+            "frame_received_ts": "2026-12-10T06:03:08.682445+00:00",
+            "frame_selected_ts": "2026-12-10T06:03:08.717122+00:00",
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 26.20168900000408,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend": "diterima"
+        },
+        "C": {
+          "measurement": {
+            "measurement_id": "b436a47f09a74739b95fb56fa6b86df1",
+            "camera_id": "cctv-C",
+            "phase": "C",
+            "frame_id": "db5974debdd944bb9abfde8cfc0e29ef",
+            "valid": true,
+            "reason": null,
+            "vehicle_count": 3,
+            "class_counts": {
+              "car": 1,
+              "motorcycle": 2,
+              "bus": 0,
+              "truck": 0
+            },
+            "density_k": 50.0,
+            "density_unit": "kendaraan/km/lajur",
+            "length_m": 30,
+            "lanes": 2,
+            "frame_source_ts": null,
+            "frame_received_ts": "2026-12-10T06:03:10.216936+00:00",
+            "frame_selected_ts": "2026-12-10T06:03:10.279449+00:00",
+            "frame_age_basis": "server_buffer_residence",
+            "frame_age_ms": 62.126583000008395,
+            "source_age_known": false,
+            "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+            "model_version": "yolo-sha256-85a76fe86dd8",
+            "inference_version": "infer-s05-v1"
+          },
+          "validasi_backend": "diterima"
+        }
+      }
+    }
   }
 }
