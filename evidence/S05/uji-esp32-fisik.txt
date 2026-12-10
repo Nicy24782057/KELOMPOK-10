@@ -1,0 +1,96 @@
+# Bukti uji ESP32 fisik: ESP32 <-> MQTT TLS <-> backend <-> Node-RED/InfluxDB (S05-W10/W11)
+# Tanggal: 2026-12-10 | Board: ESP32-WROOM-32D (ESP32-D0WD-V3 rev 3.1), core esp32 4.0.0
+# Firmware: firmware/esp32/traffic_light_esp32 (WiFi/MQTT; rahasia.h lokal tidak di-commit)
+# Jaringan: hotspot 2.4 GHz; host broker 10.213.78.50:8883 (Docker Mosquitto), ESP32 10.213.78.254
+# Sesi ESP32: boot-b518d1d15f54 | Backend: replay configs/mqtt/pengukuran-replay.example.json,
+#   parameter draft s04-w09-t02-draft-v2 (bukan CCTV/YOLO langsung, bukan parameter beku)
+# Batas: nama sertifikat diperiksa terhadap "localhost" (MQTT_TLS_COMMON_NAME) karena
+#   server.crt belum memuat IP hotspot; rantai CA tetap diverifikasi. response_ms memakai
+#   jam monotonic ESP32 (kontrak §3).
+#
+# Temuan sebelum sambungan berhasil:
+# - Upload serial ke board terputus di tengah berulang kali (USB/daya); berhasil lewat Arduino IDE.
+# - Saat WiFi belum tersambung, MQTT "Host is unreachable": lampu tetap berjalan statis lokal,
+#   setiap giliran dikunci "STATIS (tanpa kandidat sah)" (fallback W10-T04 terbukti).
+
+== 1. Log serial ESP32 (potongan, disalin dari Serial Monitor 115200)
+[WiFi] terhubung, IP 10.213.78.254, gateway 10.213.78.118
+[MQTT] -> traffic/esp32-01/status (624 B, id=6835) evt-status-boot-b518d1d15f54-1-reconnected-1
+[MQTT] -> traffic/esp32-01/trigger (371 B, id=65123) evt-trigger-boot-b518d1d15f54-2
+[MQTT] -> traffic/esp32-01/ack (444 B, id=4214) evt-ack-plan-boot-b518d1d15f54-2
+[PLAN] plan-boot-b518d1d15f54-2 turn=2 -> DITERIMA (accepted_candidate) response=424 ms
+[28036 ms] Giliran 1 Fase A | KUNING | target=3 dtk | mode=STATIS | plan=-
+[MQTT] -> traffic/esp32-01/status (629 B, id=6846) evt-status-boot-b518d1d15f54-1-yellow_started
+[MQTT] -> traffic/esp32-01/status (740 B, id=61255) evt-status-boot-b518d1d15f54-1-turn_locked
+[LOCK] giliran 2 fase B: plan-boot-b518d1d15f54-2
+[31050 ms] Giliran 1 Fase B | SEMUA_MERAH | target=1 dtk | mode=STATIS | plan=-
+[MQTT] -> traffic/esp32-01/status (632 B, id=33639) evt-status-boot-b518d1d15f54-1-all_red_started
+[32051 ms] Giliran 2 Fase B | HIJAU | target=18 dtk | mode=ADAPTIF | plan=plan-boot-b518d1d15f54-2
+
+== 2. Penelusuran backend: py -m backend.kendali.telusuri --sesi boot-b518d1d15f54
+Sesi boot-b518d1d15f54
+turn_id  phase  vehicle_count  category  green_s  ack_accepted  response_ms  green_started_mode  green_started_remaining_s  kesimpulan           alasan
+-------  -----  -------------  --------  -------  ------------  -----------  ------------------  -------------------------  -------------------  ------
+2        B      11             rendah    18       True          424          adaptive            18                         adaptif_sesuai_plan        
+3        C      30             tinggi    12       True          657          adaptive            12                         adaptif_sesuai_plan        
+4        A      25             sedang    27       True          850          adaptive            27                         adaptif_sesuai_plan        
+5        B      11             rendah    18       True          957          adaptive            18                         adaptif_sesuai_plan        
+6        C      30             tinggi    12       True          793          adaptive            12                         adaptif_sesuai_plan        
+7        A      25             sedang    27       True          289          adaptive            27                         adaptif_sesuai_plan        
+8        B      11             rendah    18       True          1134         adaptive            18                         adaptif_sesuai_plan        
+9        C      30             tinggi    12       True          764          adaptive            12                         adaptif_sesuai_plan        
+10       A      25             sedang    27       True          785          adaptive            27                         adaptif_sesuai_plan        
+11       B      11             rendah    18       True          490          adaptive            18                         adaptif_sesuai_plan        
+12       C      30             tinggi    12       True          823          adaptive            12                         adaptif_sesuai_plan        
+13       A      25             sedang    27       True          552          adaptive            27                         adaptif_sesuai_plan        
+14       B      11             rendah    18       True          958          adaptive            18                         adaptif_sesuai_plan        
+15       C      30             tinggi    12       True          411          adaptive            12                         adaptif_sesuai_plan        
+16       A      25             sedang    27       True          169          adaptive            27                         adaptif_sesuai_plan        
+17       B      11             rendah    18       True          162          adaptive            18                         adaptif_sesuai_plan        
+18       C      30             tinggi    12       True          482          adaptive            12                         adaptif_sesuai_plan        
+19       A      25             sedang    27       True          908          adaptive            27                         adaptif_sesuai_plan        
+20       B      11             rendah    18       True          904          adaptive            18                         adaptif_sesuai_plan        
+21       C      30             tinggi    12       True          651          adaptive            12                         adaptif_sesuai_plan        
+22       A      25             sedang    27       True          326          adaptive            27                         adaptif_sesuai_plan        
+23       B      11             rendah    18       True          1081         adaptive            18                         adaptif_sesuai_plan        
+24       C      30             tinggi    12       True          596          adaptive            12                         adaptif_sesuai_plan        
+25       A      25             sedang    27       True          850          adaptive            27                         adaptif_sesuai_plan        
+26       B      11             rendah    18       True          300          adaptive            18                         adaptif_sesuai_plan        
+27       C      30             tinggi    12       True          863          adaptive            12                         adaptif_sesuai_plan        
+28       A      25             sedang    27       True          207          adaptive            27                         adaptif_sesuai_plan        
+29       B      11             rendah    18       True          934          adaptive            18                         adaptif_sesuai_plan        
+30       C      30             tinggi    12       True          503          adaptive            12                         adaptif_sesuai_plan        
+31       A      25             sedang    27       True          589          adaptive            27                         adaptif_sesuai_plan        
+32       B      11             rendah    18       True          498          adaptive            18                         adaptif_sesuai_plan        
+33       C      30             tinggi    12       True          87           adaptive            12                         adaptif_sesuai_plan        
+34       A      25             sedang    27       True          417          adaptive            27                         adaptif_sesuai_plan        
+35       B      11             rendah    18       True          412          adaptive            18                         adaptif_sesuai_plan        
+36       C      30             tinggi    12       True          369          adaptive            12                         adaptif_sesuai_plan        
+37       A      25             sedang    27       True          328          adaptive            27                         adaptif_sesuai_plan        
+38       B      11             rendah    18       True          55           adaptive            18                         adaptif_sesuai_plan        
+39       C      30             tinggi    12       True          499          adaptive            12                         adaptif_sesuai_plan        
+40       A      25             sedang    27       True          665          adaptive            27                         adaptif_sesuai_plan        
+41       B      11             rendah    18       True          620          adaptive            18                         adaptif_sesuai_plan        
+42       C      30             tinggi    12       True          960          adaptive            12                         adaptif_sesuai_plan        
+43       A      25             sedang    27       True          160          adaptive            27                         adaptif_sesuai_plan        
+44       B      11             rendah    18       True          1014         adaptive            18                         adaptif_sesuai_plan        
+45       C      30             tinggi    12       True          692          adaptive            12                         adaptif_sesuai_plan        
+Ringkasan: adaptif_sesuai_plan=44
+
+== 3. InfluxDB traffic_events sesi boot-b518d1d15f54: jumlah per message_type
+Result: _result
+Table: keys: []
+                _value:int     message_type:string
+--------------------------  ----------------------
+                        44                     ack
+                        44             measurement
+                        44                    plan
+                       177                  status
+                        44                 trigger
+
+== 4. API Node-RED GET /api/internal/measurement-plan/ba08e87ff69a4af8b16ba78ecb4d9e83
+{"ok":true,"measurement_id":"ba08e87ff69a4af8b16ba78ecb4d9e83","session_id":"boot-b518d1d15f54","turn_id":10,"controller_id":"esp32-01","camera_id":"cctv-A","frame_id":"replay-A-0001","phase":"A","measured_at":"2026-12-10T12:37:11.044Z","measurement_valid":true,"measurement_status":"valid_with_vehicles","failure_reason":null,"vehicle_count":25,"density_k":1388.888888888889,"plan_available":true,"plan_status":"plan_ready","plan":{"plan_id":"plan-boot-b518d1d15f54-10","planned_at":"2026-12-10T12:37:11.044Z","category":"sedang","green_proposed_s":27,"green_s":27,"parameter_version":"s04-w09-t02-draft-v2-A"}}
+
+== 5. Log broker: koneksi ESP32
+1796906025: New client connected from 172.18.0.1:59518 as esp32-01 (p4, c1, k15, u'esp32_lokal').
+1796906032: New client connected from 172.18.0.1:51186 as esp32-01 (p4, c1, k15, u'esp32_lokal').
