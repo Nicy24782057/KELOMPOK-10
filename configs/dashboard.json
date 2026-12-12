@@ -1,0 +1,14 @@
+{
+  "keterangan": "Konfigurasi API dashboard S05-W11-T07. snapshot_publik=true hanya setelah izin tayang kamera dikonfirmasi NICY. Rahasia (secret key, token) ada di .env, bukan di sini.",
+  "versi": "s05-w11-t07-v1",
+  "media_root": "data/media",
+  "snapshot_segar_detik": 120,
+  "rentang_data_influxdb": "-24h",
+  "batas_waktu_sumber_detik": 3,
+  "grup_petugas": "petugas_instansi",
+  "kamera": [
+    {"camera_id": "cctv-A", "phase": "A", "nama": "Kamera A", "snapshot_publik": true},
+    {"camera_id": "cctv-B", "phase": "B", "nama": "Kamera B", "snapshot_publik": true},
+    {"camera_id": "cctv-C", "phase": "C", "nama": "Kamera C", "snapshot_publik": true}
+  ]
+}

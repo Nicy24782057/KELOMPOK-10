@@ -1,0 +1,3 @@
+# API dashboard (S05-W11-T07). Pasang dari root repositori:
+#   py -m pip install -r backend/dashboard/requirements.txt
+Django==6.1.4

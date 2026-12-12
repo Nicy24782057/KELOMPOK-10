@@ -71,6 +71,8 @@ temp/
 data/raw/
 data/processed/
 data/outputs/
+# Media dashboard (snapshot, frame resmi, rekaman CCTV); izin tayang terbatas, jangan di-commit
+data/media/
 reports/generated/
 
 # Model AI berukuran besar; simpan melalui penyimpanan artefak yang disepakati

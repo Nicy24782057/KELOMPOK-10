@@ -1,0 +1,21 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    # Publik (tanpa akun, hanya-baca)
+    path('publik/kamera/', views.publik_kamera, name='publik-kamera'),
+    path('publik/kamera/<str:camera_id>/snapshot.jpg', views.publik_snapshot, name='publik-snapshot'),
+    # Autentikasi petugas (sesi + CSRF)
+    path('auth/csrf/', views.auth_csrf, name='auth-csrf'),
+    path('auth/login/', views.auth_login, name='auth-login'),
+    path('auth/logout/', views.auth_logout, name='auth-logout'),
+    path('auth/saya/', views.auth_saya, name='auth-saya'),
+    # Instansi (login petugas)
+    path('instansi/kamera/', views.instansi_kamera, name='instansi-kamera'),
+    path('instansi/kamera/<str:camera_id>/snapshot.jpg', views.instansi_snapshot, name='instansi-snapshot'),
+    path('instansi/pengukuran/<str:measurement_id>/', views.instansi_pengukuran, name='instansi-pengukuran'),
+    path('instansi/frame/<str:camera_id>/<str:frame_id>.jpg', views.instansi_frame, name='instansi-frame'),
+    path('instansi/rekaman/', views.instansi_rekaman, name='instansi-rekaman'),
+    path('instansi/rekaman/<str:camera_id>/<str:nama>', views.instansi_rekaman_berkas, name='instansi-rekaman-berkas'),
+]
