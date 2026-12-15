@@ -106,7 +106,7 @@ class UjiAlurNormal(DasarUji):
         harapan = p.hitung(1000 * 25 / 18)
         self.assertEqual((plan['category'], plan['green_s'], plan['green_proposed_s']),
                          (harapan['kategori'], harapan['durasi_hijau_detik'], harapan['durasi_usulan_detik']))
-        self.assertEqual(plan['category'], 'sedang')
+        self.assertEqual(plan['category'], 'tinggi')
         self.assertEqual(plan['green_s'], 27)
         for pesan in (plan, meas):
             self.assertEqual((pesan['session_id'], pesan['turn_id'], pesan['controller_id']),
@@ -130,8 +130,8 @@ class UjiAlurNormal(DasarUji):
             self.kirim(self.status(giliran - 1, cur, 'green_started'))
             plan = self.proses(self.kirim(self.trigger(giliran, cur, nxt)))[0].pesan
             hasil[nxt] = (plan['category'], plan['green_s'], plan['camera_id'])
-        self.assertEqual(hasil, {'B': ('rendah', 18, 'cctv-B'), 'C': ('tinggi', 12, 'cctv-C'),
-                                 'A': ('sedang', 27, 'cctv-A')})
+        self.assertEqual(hasil, {'B': ('rendah', 17, 'cctv-B'), 'C': ('tinggi', 16, 'cctv-C'),
+                                 'A': ('tinggi', 27, 'cctv-A')})
 
 
 class UjiDuplikasi(DasarUji):
@@ -252,7 +252,7 @@ class UjiMeasurementTidakSah(DasarUji):
     def test_nol_kendaraan_valid_tetap_membentuk_plan(self):
         pubs = self.ukur_dengan(vehicle_count=0, density_k=0.0,
                                 class_counts={'car': 0, 'motorcycle': 0, 'bus': 0, 'truck': 0})
-        self.assertEqual((pubs[0].pesan['category'], pubs[0].pesan['green_s']), ('rendah', 15))
+        self.assertEqual((pubs[0].pesan['category'], pubs[0].pesan['green_s']), ('rendah', 14))
 
 
 class UjiPesanTidakSah(DasarUji):

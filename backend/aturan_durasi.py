@@ -111,8 +111,18 @@ def muat_parameter(path, *, offline=False):
 
 def uji(config, dataset, output):
     params = muat_parameter(config, offline=True)
-    digest = 'observasi-sha256-' + hashlib.sha256(Path(dataset).read_bytes()).hexdigest()
-    if any(p.dataset_version != digest for p in params.values()):
+    cfg = json.loads(Path(config).read_text(encoding='utf-8'))
+    calibration = {fase: c['calibration'] for fase, c in cfg['phases'].items()}
+    if dataset is None:
+        paths = {cal.get('dataset_path', 'data/kalibrasi/observasi.csv') for cal in calibration.values()}
+        if len(paths) != 1:
+            raise ValueError('Seluruh fase harus merujuk dataset kalibrasi yang sama.')
+        dataset = Path(config).parent.parent / paths.pop()
+    content = Path(dataset).read_bytes()
+    # Terima versi yang sama pada checkout dengan LF atau CRLF.
+    digests = {'observasi-sha256-' + hashlib.sha256(data).hexdigest()
+               for data in (content, content.replace(b'\r\n', b'\n'))}
+    if any(p.dataset_version not in digests for p in params.values()):
         raise ValueError('Dataset berbeda dari versi kalibrasi. Jangan mencampur versi.')
     rows = []
     def catat(fase, jenis, kasus, expected, actual, ok, *, p=None, k='', n='', sukses='', cakupan='', catatan=''):
@@ -138,8 +148,6 @@ def uji(config, dataset, output):
             n = int(row['jumlah_kendaraan_frame'])
             if n < 0 or (float(row['panjang_roi_m']), int(row['jumlah_lajur'])) != (p.panjang_roi,p.lajur):
                 raise ValueError('ROI atau hitungan tidak cocok.')
-            k = 1000*n/(p.panjang_roi*p.lajur)
-            result = p.hitung(k)
             status = row['status_penyelesaian']
             service = None
             if status == 'empty_verified':
@@ -152,6 +160,11 @@ def uji(config, dataset, output):
                 service = angka(float(row['waktu_layanan_detik']))
                 if service < 0 or (status=='complete_green' and service > float(row['lama_hijau_detik'])):
                     raise ValueError('Waktu layanan tidak sah.')
+            cutoff = calibration[fase].get('min_vehicle_count_exclusive')
+            if cutoff is not None and n <= cutoff:
+                continue
+            k = 1000*n/(p.panjang_roi*p.lajur)
+            result = p.hitung(k)
             grouped[fase,result['kategori']].append((service,result['durasi_hijau_detik']))
     for fase,p in params.items():
         points = [('nol',0,'rendah'),('sebelum K1',math.nextafter(p.k1,-math.inf),'rendah'),
@@ -207,7 +220,7 @@ def main():
     args=parser.parse_args()
     config=args.root/'configs/control.json'
     if args.uji:
-        rows=uji(config,args.root/'data/kalibrasi/observasi.csv',args.root/'evidence/S04/pemeriksaan-aturan.csv')
+        rows=uji(config,None,args.root/'evidence/S04/pemeriksaan-aturan.csv')
         passed=sum(r['status']=='PASS' for r in rows)
         print(f'Pengujian offline: {passed}/{len(rows)} PASS. Cakupan bersifat sementara berdasarkan rekap.')
         return 0 if passed==len(rows) else 1

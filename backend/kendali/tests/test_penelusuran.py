@@ -70,11 +70,12 @@ class UjiPenelusuran(DasarPenelusuran):
         self.kunci(1, 'A', 'B', plan)
         self.hijau(2, 'B', plan)
         self.assertIsNone(self.baris()[2]['durasi_aktual_s'])
+        akhir_hijau_ms = 2000 + 1000 * plan['green_s'] + 3
         self.st('yellow_started', 2, 'B', mode='adaptive', plan_id=plan['plan_id'],
-                measurement_id=plan['measurement_id'], esp_monotonic_ms=20003)
+                measurement_id=plan['measurement_id'], esp_monotonic_ms=akhir_hijau_ms)
         self.st('yellow_started', 1, 'A', mode='static', esp_monotonic_ms=28000)
         r = self.baris()
-        self.assertEqual(r[2]['durasi_aktual_s'], 18.003)
+        self.assertAlmostEqual(r[2]['durasi_aktual_s'], plan['green_s'] + 0.003)
         self.assertEqual(r[2]['selisih_dari_rencana_ms'], 3)
         self.assertEqual(r[2]['waktu_penguncian_ms'], 1000)
         self.assertEqual(r[1]['durasi_aktual_s'], 27)
@@ -89,7 +90,8 @@ class UjiPenelusuran(DasarPenelusuran):
         b = r[2]
         self.assertEqual(b['kesimpulan'], ADAPTIF_SESUAI)
         self.assertEqual((b['phase'], b['camera_id'], b['length_m'], b['lanes']), ('B', 'cctv-B', 36, 2))
-        self.assertEqual((b['plan_id'], b['green_s'], b['green_started_remaining_s']), (plan['plan_id'], 18, 18))
+        self.assertEqual((b['plan_id'], b['green_s'], b['green_started_remaining_s']),
+                         (plan['plan_id'], plan['green_s'], plan['green_s']))
         self.assertEqual((b['ack_accepted'], b['response_ms'], b['response_target_met']), (True, 640, True))
         self.assertEqual((b['lock_mode'], b['lock_plan_id']), ('adaptive', plan['plan_id']))
         self.assertEqual(b['measurement_id'], plan['measurement_id'])
@@ -128,22 +130,26 @@ class UjiPenelusuran(DasarPenelusuran):
 
     def test_adaptif_tetapi_durasi_berbeda(self):
         plan = self.giliran(2, 'A', 'B')
-        self.hijau(2, 'B', plan, remaining_s=17)
+        durasi_aktual = plan['green_s'] - 1
+        self.hijau(2, 'B', plan, remaining_s=durasi_aktual)
         b = self.baris()[2]
-        self.assertEqual((b['kesimpulan'], b['alasan']), (ADAPTIF_DURASI_BEDA, 'plan 18 s, awal hijau 17 s'))
+        self.assertEqual((b['kesimpulan'], b['alasan']),
+                         (ADAPTIF_DURASI_BEDA, f"plan {plan['green_s']} s, awal hijau {durasi_aktual} s"))
 
     def test_belum_terlaksana(self):
         self.giliran(2, 'A', 'B')
         self.assertEqual(self.baris()[2]['kesimpulan'], BELUM)
 
     def test_satu_putaran_penuh_dan_csv(self):
+        rencana = []
         for turn, (cur, nxt) in enumerate([('A', 'B'), ('B', 'C'), ('C', 'A')], start=2):
             plan = self.giliran(turn, cur, nxt)
+            rencana.append(plan['green_s'])
             self.kunci(turn - 1, cur, nxt, plan)
             self.hijau(turn, nxt, plan)
         hasil = telusuri(self.simpan.catatan)
         self.assertEqual([r['kesimpulan'] for r in hasil], [STATIS, ADAPTIF_SESUAI, ADAPTIF_SESUAI, ADAPTIF_SESUAI])
-        self.assertEqual([r['green_s'] for r in hasil[1:]], [18, 12, 27])
+        self.assertEqual([r['green_s'] for r in hasil[1:]], rencana)
         rows = list(csv.DictReader(io.StringIO(ke_csv(hasil))))
         self.assertEqual(list(rows[0]), list(KOLOM))
         self.assertEqual(len(rows), 4)
