@@ -5,7 +5,7 @@
 | Tim / sprint / minggu | KELOMPOK-10 / S05 / 11 |
 | Tugas / PIC | S05-W11-T07 / Putu Radit Ardika |
 | Versi / tanggal | 0.1 / 12 Desember 2026 |
-| Status | API dan izin akses selesai diuji otomatis (23/23) dan diuji langsung terhadap Node-RED/InfluxDB lokal; MP4 CCTV A asli dan struktur media resmi Bintang belum disambungkan |
+| Status | API dan izin akses sudah diuji secara lokal. Struktur media W11-T10 diselaraskan dengan penulis snapshot dan frame dari backend AI. |
 | Lokasi | `KELOMPOK-10/docs/operasional/dashboard-lokal.md` |
 
 ## 1. Ringkasan
@@ -63,18 +63,33 @@ Halaman umum hanya menerima `camera_id`, fase, nama kamera, status/waktu snapsho
 | `terlambat` | Berkas ada tetapi lebih tua dari batas tersebut |
 | `tidak_tersedia` | Berkas belum ada |
 
-## 4. Struktur media (sementara)
+## 4. Struktur media bersama Django dan AI
 
-Struktur ini dipakai sampai Bintang menetapkan struktur media resmi (#33). Penyesuaian cukup dilakukan pada fungsi `path_*` di `backend/dashboard/api/media.py`.
+Backend pengukuran dan Django membaca root yang sama dari `DASHBOARD_MEDIA_ROOT`. Nilai bawaan mengikuti `media_root` di `configs/dashboard.json`, yaitu `data/media`. Jika kedua proses memakai akun berbeda di Linux, siapkan direktori media yang dapat dibaca oleh grup bersama. Direktori media diabaikan oleh Git.
 
 ```
-data/media/                         (DASHBOARD_MEDIA_ROOT; di-ignore Git)
-  snapshot/<camera_id>/terbaru.jpg  snapshot terbaru
-  frame/<camera_id>/<frame_id>.jpg  frame resmi pengukuran beserta kotak YOLO
-  rekaman/<camera_id>/<nama>.mp4    rekaman CCTV untuk instansi
+data/media/
+  snapshot/<camera_id>/terbaru.jpg   snapshot terbaru
+  snapshot/<camera_id>/status.json   identitas frame, timestamp, dan ketersediaan
+  frame/<camera_id>/<frame_id>.jpg   frame resmi untuk Django, dengan ROI dan kotak YOLO
+  frame-asli/<camera_id>/<frame_id>.png  arsip lokal frame masukan YOLO
+  rekaman/<camera_id>/<nama>.mp4     rekaman CCTV untuk instansi
 ```
 
-`camera_id` harus terdaftar di `configs/dashboard.json`. `frame_id` dan nama berkas hanya boleh berisi huruf, angka, `.`, `_`, `-` (maksimal 128 karakter). Path yang keluar dari folder media ditolak.
+Pembaca CCTV memperbarui snapshot sekitar sekali per detik tanpa memicu inferensi. Status menyimpan `camera_id`, `frame_id`, waktu sumber jika tersedia, waktu penerimaan, serta `available` dan `reason`. Saat sumber gagal, gambar terakhir masih dapat tampil dengan status **terlambat**. Saat metadata belum ada, Django memakai umur file JPEG.
+
+Pengukuran yang valid mengarsipkan piksel masukan YOLO dalam PNG dan menulis JPEG beranotasi dari frame yang sama. Keduanya memakai pasangan `camera_id` dan `frame_id` dari pesan pengukuran. Snapshot boleh berubah, sementara berkas resmi tetap tersedia untuk ID sebelumnya. Django melayani JPEG resmi melalui akses petugas. Berkas PNG berfungsi sebagai arsip lokal. Pengukuran gagal atau frame kedaluwarsa tidak membuat arsip pengukuran yang valid.
+
+`camera_id` harus terdaftar di `configs/dashboard.json`. `frame_id` dan nama file MP4 memakai karakter yang diizinkan oleh validator Django; path yang keluar dari folder media ditolak. Penyimpanan arsip berlangsung setelah timer `total_ai_ms` berhenti. Angka pemrosesan AI W12 mengukur tahap AI hingga hasil pengukuran siap.
+
+Bukti uji terpisah tersedia di [uji media Rizky W11-T10](../../evidence/S05/uji-media-rizky-w11-t10.json). Uji ini memakai YOLO dan rekaman A–C pada mesin pengujian. Rute Django diuji dengan identitas pengukuran dari hasil lokal yang sama.
+
+Pemeriksaan otomatis dapat diulang dari root repo.
+
+```bash
+python -m unittest ai.tests.test_media_cctv
+python backend/dashboard/manage.py test api --settings=situs.settings_uji
+```
 
 ## 5. Menjalankan di jaringan lokal
 
@@ -148,7 +163,7 @@ Bila Node-RED memiliki datanya, `sumber_detail` bernilai `"nodered"`, `pengukura
 | Butir | PIC |
 |---|---|
 | Sambungkan satu MP4 CCTV A asli ke `data/media/rekaman/cctv-A/` (berkas uji saat ini sintetis) | Putu, berkas dari Ikrom |
-| Tetapkan struktur media resmi dan penulisan `terbaru.jpg`/frame resmi oleh AI | Bintang |
+| Ulangi uji pencocokan frame resmi pada sesi live tim dengan Node-RED dan InfluxDB yang aktif | Bintang, Putu, dan Ikrom |
 | Indeks Node-RED hilang saat restart; pertimbangkan `contextStorage` persisten agar `frame_id` tetap tersedia | Ikrom |
 | Port Node-RED 1880 (termasuk API internal) terbuka di semua antarmuka laptop; batasi sebelum akses publik | Putu/Ikrom |
 | Akses HTTPS publik dan `DASHBOARD_HTTPS=1` | Putu (S06-W14-T07) |

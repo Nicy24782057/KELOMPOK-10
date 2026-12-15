@@ -11,10 +11,13 @@ import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic
 
 from .kontrak import FASE, waktu_iso
 
 log = logging.getLogger('kendali.penyedia')
+INTERVAL_SNAPSHOT_S = 1.0
+ROOT_REPO = Path(__file__).resolve().parents[2]
 
 
 def _env_wajib(nama):
@@ -50,16 +53,50 @@ class PenyediaReplay:
         return hasil
 
 
-def _putar_pembaca(pembaca, berhenti):
-    """Isi buffer satu frame terbaru per kamera secara terus-menerus."""
-    while not berhenti.is_set():
-        try:
-            status = pembaca.perbarui()
-        except Exception:
-            log.exception('Pembaca %s gagal.', pembaca.camera_id)
-            status = 'error'
-        if status != 'ok':
-            berhenti.wait(0.5)
+def _status_tidak_tersedia(media, camera_id, alasan):
+    if media is None:
+        return
+    try:
+        media.tandai_snapshot_tidak_tersedia(camera_id, alasan)
+    except (OSError, ValueError):
+        log.exception('Gagal menulis status snapshot %s.', camera_id)
+
+
+def _terbitkan_snapshot(media, pembaca, kamera, status):
+    try:
+        if status == 'ok':
+            frame, status = pembaca.snapshot(kamera.get('max_frame_age_ms'),
+                                             age_basis=kamera.get('age_basis'))
+            if frame is not None:
+                media.simpan_snapshot(frame)
+                return
+        media.tandai_snapshot_tidak_tersedia(pembaca.camera_id, status)
+    except (OSError, ValueError):
+        log.exception('Gagal memperbarui media snapshot %s.', pembaca.camera_id)
+        _status_tidak_tersedia(media, pembaca.camera_id, 'snapshot_unavailable')
+
+
+def _putar_pembaca(pembaca, berhenti, *, media=None, kamera=None):
+    """Isi buffer dan terbitkan snapshot tampilan pada interval terpisah."""
+    snapshot_berikutnya = 0.0
+    status_sebelumnya = None
+    try:
+        while not berhenti.is_set():
+            try:
+                status = pembaca.perbarui()
+            except Exception:
+                log.exception('Pembaca %s gagal.', pembaca.camera_id)
+                status = 'error'
+            sekarang = monotonic()
+            if media is not None and (status != status_sebelumnya or sekarang >= snapshot_berikutnya):
+                _terbitkan_snapshot(media, pembaca, kamera, status)
+                snapshot_berikutnya = sekarang + INTERVAL_SNAPSHOT_S
+                status_sebelumnya = status
+            if status != 'ok':
+                berhenti.wait(0.5)
+    finally:
+        pembaca.tutup()
+        _status_tidak_tersedia(media, pembaca.camera_id, 'source_stopped')
 
 
 class PenyediaAI:
@@ -85,8 +122,10 @@ class PenyediaAI:
 
     def tutup(self):
         self._berhenti.set()
-        for p in self._pembaca.values():
-            p.tutup()
+        for pekerja in self._pekerja:
+            pekerja.join(timeout=5)
+            if pekerja.is_alive():
+                log.warning('Pekerja %s belum berhenti.', pekerja.name)
 
 
 def baca_konfigurasi_kamera(path):
@@ -94,10 +133,22 @@ def baca_konfigurasi_kamera(path):
     return baca_konfigurasi(path)
 
 
+def _root_media():
+    root = os.environ.get("DASHBOARD_MEDIA_ROOT")
+    if not root:
+        config = ROOT_REPO / (os.environ.get("DASHBOARD_CONFIG") or "configs/dashboard.json")
+        try:
+            root = json.loads(config.read_text(encoding="utf-8")).get("media_root")
+        except FileNotFoundError:
+            root = None
+    return ROOT_REPO / (root or "data/media")
+
+
 def buat_penyedia_ai(cfg_ai, kamera):
     """Muat detektor sekali dan buka seluruh sumber CCTV dari variabel lingkungan."""
     from ai.cctv_reader import PembacaCCTV
     from ai.deteksi_kendaraan import DetektorKendaraan, KonfigurasiInferensi
+    from ai.media_cctv import PenyimpananMediaCCTV
     from ai.pengukuran import PengukuranAI
     from ai.waktu_pengukuran import PencatatWaktuAI
 
@@ -113,21 +164,28 @@ def buat_penyedia_ai(cfg_ai, kamera):
     detektor = DetektorKendaraan(_env_wajib(cfg_ai['weights_env']), pengaturan,
                                  expected_sha256=_env_wajib(cfg_ai['weights_sha256_env']))
     model_version = cfg_ai.get('model_version') or f'yolo-sha256-{detektor.weights_sha256[:12]}'
+    media = PenyimpananMediaCCTV(_root_media())
+    kamera_lokal = {kam['camera_id']: kam for kam in kamera['cameras'].values()}
     berhenti = threading.Event()
     pembaca, pekerja = {}, []
+    pengukuran = PengukuranAI(kamera, pembaca, detektor, model_version=model_version,
+                              inference_version=cfg_ai['inference_version'], media=media)
+    for camera_id in kamera_lokal:
+        _status_tidak_tersedia(media, camera_id, 'source_starting')
     try:
-        for kam in kamera['cameras'].values():
-            pembaca[kam['camera_id']] = PembacaCCTV.buka(
-                kam['camera_id'], _env_wajib(kam['source_env']), kam['expected_size'])
+        for camera_id, kam in kamera_lokal.items():
+            pembaca[camera_id] = PembacaCCTV.buka(
+                camera_id, _env_wajib(kam['source_env']), kam['expected_size'])
     except Exception:
         for p in pembaca.values():
             p.tutup()
+        for camera_id in kamera_lokal:
+            _status_tidak_tersedia(media, camera_id, 'source_startup_failed')
         raise
-    for p in pembaca.values():
-        t = threading.Thread(target=_putar_pembaca, args=(p, berhenti), daemon=True,
-                             name=f'cctv-{p.camera_id}')
+    for camera_id, p in pembaca.items():
+        t = threading.Thread(target=_putar_pembaca, args=(p, berhenti),
+                             kwargs={'media': media, 'kamera': kamera_lokal[camera_id]},
+                             daemon=True, name=f'cctv-{p.camera_id}')
         t.start()
         pekerja.append(t)
-    pengukuran = PengukuranAI(kamera, pembaca, detektor, model_version=model_version,
-                              inference_version=cfg_ai['inference_version'])
     return PenyediaAI(pengukuran, pembaca, berhenti, pekerja, pencatat_waktu=pencatat)

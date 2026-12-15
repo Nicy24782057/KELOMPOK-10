@@ -1,11 +1,12 @@
 """Akses berkas media lokal dengan validasi path dan dukungan HTTP Range.
 
-Struktur sementara di bawah DASHBOARD_MEDIA_ROOT (disesuaikan setelah Bintang menetapkan
-struktur media resmi; cukup ubah fungsi path_* di bawah):
+Struktur berkas dashboard di bawah DASHBOARD_MEDIA_ROOT:
   snapshot/<camera_id>/terbaru.jpg   snapshot terbaru (halaman umum dan instansi)
+  snapshot/<camera_id>/status.json  metadata sumber yang ditulis pembaca CCTV
   frame/<camera_id>/<frame_id>.jpg   frame resmi pengukuran beserta kotak YOLO (instansi)
   rekaman/<camera_id>/<nama>.mp4     rekaman CCTV (instansi)
 """
+import json
 import mimetypes
 import os
 import re
@@ -37,6 +38,24 @@ def _dalam_root(*bagian):
 
 def path_snapshot(camera_id):
     return _dalam_root('snapshot', camera_id, 'terbaru.jpg') if id_sah(camera_id) else None
+
+
+def status_snapshot(camera_id):
+    """Ketersediaan sumber terakhir, atau None bila metadata tidak tersedia."""
+    if not id_sah(camera_id):
+        return None
+    path = _dalam_root('snapshot', camera_id, 'status.json')
+    if path is None:
+        return None
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, dict) and data.get('camera_id') == camera_id:
+        tersedia = data.get('available')
+        if type(tersedia) is bool:
+            return tersedia
+    return None
 
 
 def path_frame(camera_id, frame_id):

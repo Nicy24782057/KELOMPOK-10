@@ -72,7 +72,8 @@ def _info_snapshot(camera_id, url_name):
     if info is None:
         return {'tersedia': False, 'status_sumber': 'tidak_tersedia', 'waktu': None, 'url': None}
     umur = time.time() - info['diubah_epoch']
-    segar = umur <= float(_cfg().get('snapshot_segar_detik', 120))
+    sumber_tersedia = media.status_snapshot(camera_id)
+    segar = sumber_tersedia is not False and umur <= float(_cfg().get('snapshot_segar_detik', 120))
     return {
         'tersedia': True,
         'status_sumber': 'aktif' if segar else 'terlambat',

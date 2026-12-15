@@ -15,6 +15,7 @@ from uuid import uuid4
 from .cctv_reader import PembacaCCTV
 from .deteksi_kendaraan import DetektorKendaraan, KonfigurasiInferensi
 from .estimasi_kepadatan import hitung_kepadatan
+from .media_cctv import gambar_deteksi
 from .penghitungan_roi import alasan_geometri_tidak_sah, hitung_roi, validasi_roi
 
 
@@ -41,31 +42,6 @@ def baca_konfigurasi(path):
 def _tulis_gambar(cv2, path, image):
     if not cv2.imwrite(str(path), image):
         raise OSError(f"Gambar tidak dapat disimpan: {path.name}")
-
-
-def _gambar_deteksi(cv2, np, image, camera, counts, density, detections):
-    annotated = image.copy()
-    polygon = np.asarray(camera["roi"], dtype=np.int32)
-    cv2.polylines(annotated, [polygon], True, (0, 213, 255), 3, cv2.LINE_AA)
-    for item in detections:
-        if not item["counted"]:
-            continue
-        x1, y1, x2, y2 = (round(v) for v in item["bbox_xyxy"])
-        cv2.rectangle(annotated, (x1, y1), (x2, y2), (125, 227, 58), 2)
-        cv2.circle(annotated, tuple(round(v) for v in item["bottom_center"]), 4, (0, 255, 255), -1)
-        cv2.putText(
-            annotated, item["class_name"], (x1, max(24, y1 - 6)),
-            cv2.FONT_HERSHEY_SIMPLEX, 0.55, (125, 227, 58), 2, cv2.LINE_AA,
-        )
-    caption = f"{camera['camera_id']} | {sum(counts.values())} kendaraan"
-    if density is not None:
-        caption += f" | {density:.2f} kendaraan/km/lajur"
-    cv2.rectangle(annotated, (0, 0), (annotated.shape[1], 43), (24, 24, 24), -1)
-    cv2.putText(
-        annotated, caption, (14, 29), cv2.FONT_HERSHEY_SIMPLEX,
-        0.72, (255, 255, 255), 2, cv2.LINE_AA,
-    )
-    return annotated
 
 
 def _baca_frame(cv2, np, camera, image_path, run_dir):
@@ -245,8 +221,8 @@ def main(argv=None):
             if density_reason:
                 summary["reason"] = density_reason
             else:
-                _tulis_gambar(cv2, phase_dir / "deteksi.jpg", _gambar_deteksi(
-                    cv2, np, image, camera, counts, density, inspected
+                _tulis_gambar(cv2, phase_dir / "deteksi.jpg", gambar_deteksi(
+                    image, camera, counts, density, inspected
                 ))
                 summary.update(
                     valid=True, counts=counts, total=total, density=density, detections=inspected,

@@ -1,5 +1,6 @@
 """Antarmuka internal pengukuran AI untuk backend."""
 
+import logging
 from datetime import datetime, timezone
 from threading import Lock
 from time import perf_counter_ns
@@ -8,6 +9,9 @@ from uuid import uuid4
 from .estimasi_kepadatan import hitung_kepadatan
 from .penghitungan_roi import alasan_geometri_tidak_sah, hitung_roi, validasi_roi
 from .waktu_pengukuran import ms_sejak, ukur_ms
+
+
+log = logging.getLogger(__name__)
 
 
 _ALASAN_FRAME = {
@@ -25,7 +29,7 @@ class PengukuranAI:
     dan dapat menambahkan metadata sesi saat memublikasikan hasil.
     """
 
-    def __init__(self, konfigurasi, pembaca, detektor, *, model_version, inference_version):
+    def __init__(self, konfigurasi, pembaca, detektor, *, model_version, inference_version, media=None):
         if not all(isinstance(v, str) and v.strip() for v in (model_version, inference_version)):
             raise ValueError("Versi model dan inferensi perlu diisi.")
         self._konfigurasi = konfigurasi
@@ -40,13 +44,22 @@ class PengukuranAI:
         self._model_version = model_version
         self._inference_version = inference_version
         self._kunci_inferensi = Lock()
+        self._media = media
 
     def ukur(self, *, phase=None, camera_id=None, waktu=None):
         """Ambil satu frame. Jika disediakan, waktu menampung durasi tiap tahap."""
+        arsip = {} if self._media is not None else None
         with ukur_ms(waktu, "total_ai_ms"):
-            return self._ukur(phase=phase, camera_id=camera_id, waktu=waktu)
+            hasil = self._ukur(phase=phase, camera_id=camera_id, waktu=waktu, arsip=arsip)
+        if arsip:
+            try:
+                self._media.simpan_frame_pengukuran(**arsip)
+            except (OSError, ValueError):
+                log.exception("Gagal menyimpan frame pengukuran %s/%s.",
+                              hasil["camera_id"], hasil["frame_id"])
+        return hasil
 
-    def _ukur(self, *, phase, camera_id, waktu):
+    def _ukur(self, *, phase, camera_id, waktu, arsip):
         if (phase is None) == (camera_id is None):
             raise ValueError("Tentukan tepat satu dari phase atau camera_id.")
         if phase is None and isinstance(camera_id, str):
@@ -141,13 +154,16 @@ class PengukuranAI:
             return dict(hasil, reason="inference_failed")
         with ukur_ms(waktu, "hitung_kepadatan_ms"):
             try:
-                hitungan, _ = hitung_roi(deteksi, kamera["roi"])
+                hitungan, diperiksa = hitung_roi(deteksi, kamera["roi"])
             except (KeyError, TypeError, ValueError):
                 return dict(hasil, reason="inference_failed")
             jumlah = sum(hitungan.values())
             kepadatan, alasan = hitung_kepadatan(jumlah, panjang, lajur)
         if alasan:
             return dict(hasil, reason="non_finite_result")
+        if arsip is not None:
+            arsip.update(frame=frame, kamera=kamera, hitungan=hitungan,
+                         kepadatan=kepadatan, deteksi=diperiksa)
         return dict(
             hasil, valid=True, reason=None, vehicle_count=jumlah,
             class_counts=hitungan, density_k=kepadatan,

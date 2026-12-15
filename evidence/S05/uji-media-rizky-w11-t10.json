@@ -1,0 +1,51 @@
+{
+  "waktu_utc": "2026-12-15T03:11:23.573672+00:00",
+  "mode": "uji_lokal_rekaman_A_B_C",
+  "sumber_detail_dashboard": "fixture API dari measurement yang sama; tanpa Node-RED atau InfluxDB hidup",
+  "yolo": "YOLO11s CPU",
+  "sha256_bobot": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+  "hasil": [
+    {
+      "cctv": "cctv-A",
+      "measurement_id": "ceb1fbb2b78e4cc388e25912e2e4a095",
+      "frame_id_resmi": "9c164f6bea984a94b3ed0a77defd7a57",
+      "frame_id_snapshot_awal": "957e05e95b7c44d4b8b166c48161e6f4",
+      "frame_id_snapshot_sesudah": "96755502339d488aac8c74fa30ac5ba2",
+      "jumlah_kendaraan": 6,
+      "arsip_png_sama_piksel_input": true,
+      "sha256_jpeg_resmi": "21f26bfde5f489118839953c6cb20febd298bb5822887cbce32616c9df3a52d0",
+      "http_frame_petugas": 200,
+      "http_frame_anonim": 401,
+      "frame_resmi_tetap_sama": true
+    },
+    {
+      "cctv": "cctv-B",
+      "measurement_id": "95f150322bf04b89a2e99dcd6f84289d",
+      "frame_id_resmi": "6f4287a1004c4811ad8d01abea244520",
+      "frame_id_snapshot_awal": "6f4287a1004c4811ad8d01abea244520",
+      "frame_id_snapshot_sesudah": "f5a425f7d6154ac6b46051787536db39",
+      "jumlah_kendaraan": 8,
+      "arsip_png_sama_piksel_input": true,
+      "sha256_jpeg_resmi": "05a80e5a8671222f0f5e75f73bee3ddcf49091278647467a6dede7173c3054ea",
+      "http_frame_petugas": 200,
+      "http_frame_anonim": 401,
+      "frame_resmi_tetap_sama": true
+    },
+    {
+      "cctv": "cctv-C",
+      "measurement_id": "8530db16b9194ce3afa17c8b76ff7295",
+      "frame_id_resmi": "77f87e48af15499fa3f1f1b80cbff987",
+      "frame_id_snapshot_awal": "77f87e48af15499fa3f1f1b80cbff987",
+      "frame_id_snapshot_sesudah": "8d6a716f24d7459e98205bc8c6c7f36d",
+      "jumlah_kendaraan": 12,
+      "arsip_png_sama_piksel_input": true,
+      "sha256_jpeg_resmi": "09d77032156aeda54d036cd561f35869c9da42aed3a5cce56450856618bf9d83",
+      "http_frame_petugas": 200,
+      "http_frame_anonim": 401,
+      "frame_resmi_tetap_sama": true
+    }
+  ],
+  "status_snapshot_saat_pembaca_berhenti": "terlambat",
+  "catatan_waktu_ai_terkorelasi": 3
+}
