@@ -2,6 +2,8 @@
 
 Repositori ini adalah root proyek **KELOMPOK-10**. Struktur ini menempatkan hasil kerja M01–M16 pada lokasi yang konsisten agar mudah dikembangkan, diperiksa, dan diserahkan.
 
+[Indeks bukti Sprint 05 — Ikrom Safei](evidence/S05/README.md)
+
 ## Struktur proyek
 
 ```text
