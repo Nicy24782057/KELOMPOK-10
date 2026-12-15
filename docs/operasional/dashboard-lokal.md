@@ -157,6 +157,7 @@ Bila Node-RED memiliki datanya, `sumber_detail` bernilai `"nodered"`, `pengukura
 | Uji otomatis (`api.tests.test_api`): publik tanpa data internal, kamera tanpa izin tayang, status snapshot, hanya-baca, 401/403/200 per peran pada 6 endpoint instansi, login/logout dengan CSRF, path traversal frame/MP4, Range MP4 (206/416), cadangan InfluxDB, Node-RED 404/500/respons rusak, akun uji | **23/23 OK** |
 | Uji langsung InfluxDB lokal: indeks `measurement_id` terbaru cctv-A/B/C dan cadangan detail | Berhasil (rentang `-7d`) |
 | Uji langsung HTTP: anonim 401, login tanpa CSRF 403, login salah 401, login benar, daftar dan Range MP4 (206, `bytes 0-99/4096`), traversal 404, logout lalu 401 | Berhasil |
+| Pemutaran klip asli APPI 2 pada halaman petugas | Berhasil diputar, dijeda, dan digeser. Data pengukuran yang tampil masih memakai data contoh. [Bukti uji Ikrom](../../evidence/S05/pemeriksaan-dashboard-lokal.md#uji-lokal-15-desember-2026). |
 
 ## 8. Belum selesai dan tindak lanjut
 
