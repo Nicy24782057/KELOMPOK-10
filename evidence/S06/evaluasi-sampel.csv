@@ -1,0 +1,1 @@
+sample_id,camera_id,recording_id,recording_date,period,frame_path,frame_offset_s,config_version,roi_version,model_version,inference_version,parameter_version,frame_valid,invalid_reason,manual_total,ai_valid,ai_reason,ai_total,manual_density_k,ai_density_k,manual_category,ai_category,completion_status,service_time_s,evaluated_green_s,service_evidence_path,galat_absolut,terlayani
