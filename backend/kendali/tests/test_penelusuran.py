@@ -60,6 +60,26 @@ class UjiPenelusuran(DasarPenelusuran):
         self.assertEqual(self.st('startup', 0, None).alasan, 'status_dicatat')
         self.hijau(1, 'A')
 
+    def test_kuning_fase_atau_waktu_tidak_sesuai(self):
+        self.st('yellow_started', 1, 'B', mode='static', esp_monotonic_ms=28000)
+        self.st('yellow_started', 1, 'A', mode='static', esp_monotonic_ms=900)
+        self.assertIsNone(self.baris()[1]['durasi_aktual_s'])
+
+    def test_durasi_pingit_dan_statis(self):
+        plan = self.giliran(2, 'A', 'B')
+        self.kunci(1, 'A', 'B', plan)
+        self.hijau(2, 'B', plan)
+        self.assertIsNone(self.baris()[2]['durasi_aktual_s'])
+        self.st('yellow_started', 2, 'B', mode='adaptive', plan_id=plan['plan_id'],
+                measurement_id=plan['measurement_id'], esp_monotonic_ms=20003)
+        self.st('yellow_started', 1, 'A', mode='static', esp_monotonic_ms=28000)
+        r = self.baris()
+        self.assertEqual(r[2]['durasi_aktual_s'], 18.003)
+        self.assertEqual(r[2]['selisih_dari_rencana_ms'], 3)
+        self.assertEqual(r[2]['waktu_penguncian_ms'], 1000)
+        self.assertEqual(r[1]['durasi_aktual_s'], 27)
+        self.assertIsNone(r[1]['selisih_dari_rencana_ms'])
+
     def test_giliran_adaptif_sesuai_plan(self):
         plan = self.giliran(2, 'A', 'B')
         self.kunci(1, 'A', 'B', plan)

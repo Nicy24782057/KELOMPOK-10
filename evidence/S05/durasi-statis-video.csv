@@ -1,0 +1,4 @@
+fase,mode,frame_hijau,frame_kuning,frame_semua_merah,frame_hijau_berikutnya,mulai_hijau_s,mulai_kuning_s,mulai_semua_merah_s,hijau_berikutnya_s,hijau_s,kuning_s,semua_merah_s
+A,statis,276,1086,1177,1207,9.934,36.933,39.966,40.966,27.0,3.03,1.0
+B,statis,1207,1747,1838,1867,40.966,58.965,61.999,62.965,18.0,3.03,0.97
+C,statis,1867,2227,2318,2348,62.965,74.965,77.998,78.998,12.0,3.03,1.0

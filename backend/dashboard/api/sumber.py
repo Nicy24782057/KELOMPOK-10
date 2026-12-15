@@ -5,7 +5,7 @@ Alur per kamera:
 2. Node-RED GET /api/internal/measurement-plan/:measurement_id memberi detail resmi
    (frame_id, status pengukuran, rencana) -> sumber_detail = "nodered".
 3. Bila Node-RED tidak punya data itu (indeksnya di memori, hilang saat restart), ringkasan
-   diambil dari InfluxDB -> sumber_detail = "influxdb_cadangan"; frame_id tidak tersedia.
+   diambil dari InfluxDB -> sumber_detail = "influxdb_cadangan"; frame_id tersedia untuk pengukuran baru yang menyertakannya.
 """
 import csv
 import io
@@ -142,7 +142,7 @@ def _angka(nilai, jenis=float):
 
 
 def detail_dari_influx(per_jenis, measurement_id, camera_id):
-    """Bentuk detail mirip kontrak Node-RED dari baris InfluxDB (tanpa frame_id)."""
+    """Bentuk detail mirip kontrak Node-RED dari baris InfluxDB."""
     m, p = per_jenis.get('measurement'), per_jenis.get('plan')
     valid = None if m is None else (m.get('valid') in ('1', '1.0', 'true'))
     status = ('measurement_not_recorded_yet' if m is None else
@@ -165,7 +165,7 @@ def detail_dari_influx(per_jenis, measurement_id, camera_id):
         'turn_id': _angka(dasar.get('turn_id'), int),
         'controller_id': dasar.get('controller_id'),
         'camera_id': camera_id,
-        'frame_id': None,
+        'frame_id': m['frame_id'] if valid and id_sah(m.get('frame_id')) else None,
         'phase': dasar.get('phase'),
         'measured_at': m.get('_time') if m else None,
         'measurement_valid': valid,

@@ -1,5 +1,19 @@
 # S05-W10-T05 — Log integrasi ESP32
 # Status uji — Menunggu pesan MQTT dan durasi aktual dari satu sesi CCTV–YOLO–ESP32.
+# Pemeriksaan sumber untuk review PM, 15 Desember 2026
+# - Arsip 5c0df11, ses-s05-w10-001: B giliran 101 dari 201000 sampai
+#   231000 ms (30 s), C giliran 102 statis 15 s. Profil lama memakai
+#   ROI Pingit 100 m. Commit 2ce0c2c menyelaraskan Pingit ke 36 m.
+#   Angka arsip tidak dipindahkan ke giliran baru.
+# - Profil 36 m, dua lajur: 15 giliran B dari 44 giliran replay memiliki
+#   waktu mulai hijau. rekap-integrasi.csv menyertakan jam monoton ESP32,
+#   ID rencana saat lock dan awal hijau, serta waktu respons ACK.
+#   Giliran B nomor 2 mulai pada 32052 ms menurut status MQTT. Log serial
+#   menampilkan 32051 ms. Keduanya merekam awal, bukan batas akhir.
+# - Video B statis: 40,966 sampai 58,965 detik pada garis waktu video.
+#   Durasi sekitar 18 detik hanya berlaku untuk rekaman ini. Rincian ada
+#   di durasi-statis-video.csv dan fase-B-statis.png.
+#
 # integrasi-durasi.mp4 (01:36) memperlihatkan prototipe. Pada 00:35 OLED
 # menunjukkan fase A hijau, sisa 2 detik, mode STATIS. Identitas sesi belum
 # dapat dicocokkan dengan log sehingga durasi adaptif belum dapat dinilai.
@@ -36,3 +50,37 @@
 #
 # Rekaman historis sebelum penyelarasan tersedia pada commit berikut.
 # https://github.com/Nicy24782057/KELOMPOK-10/commit/5c0df11e8ca6972e8b8674617e90ec0f24512af7
+
+# W10-T05 | Pengambilan bukti sesi gabungan
+# Jalankan dari root setelah sesi, ganti ID_SESI dengan session_id ESP32.
+# py -m backend.kendali.telusuri --sesi ID_SESI --format csv --output data/outputs/backend/ID_SESI.csv
+# Cocokkan controller_id, session_id, turn_id, phase, measurement_id dan plan_id
+# dengan pesan MQTT. Simpan waktu video yang menunjukkan awal hijau dan kuning.
+# B/Pingit: pastikan 36 m, 2 lajur, model YOLO dan ACK diterima. Bandingkan
+# lock_plan_id dan green_started_plan_id dengan plan_id sebelum menilai durasi.
+# waktu_penguncian_ms berasal dari turn_locked untuk locked_next_turn_id.
+# durasi_aktual_s = (yellow_started_esp_ms - green_started_esp_ms) / 1000.
+# Ini interval status ESP32. Cocokkan dengan video untuk mengonfirmasi nyala LED.
+# selisih_dari_rencana_ms = interval aktual - green_s * 1000. Jangan tetapkan
+# lulus tanpa toleransi yang disepakati. Kolom kosong berarti bukti tidak cukup.
+# Sertakan satu giliran static tanpa kandidat sah, alasan, dan kedua batas waktu.
+# Tambahkan baris terverifikasi ke rekap-integrasi.csv dan potongan MQTT di sini.
+# Pertahankan 44 baris replay lama. Uji otomatis tidak menjadi bukti fisik.
+
+# Pemeriksaan video statis | 15 Desember 2026
+# Sumber integrasi-durasi.mp4, SHA-256
+# a74848778f9d199a430bd4729027456a47e661f0fb08565a9321b2a96bfc622e
+# durasi-statis-video.csv memakai nomor frame dari nol dan waktu presentasi
+# video (PTS / 90000), bukan jam ESP32. Batas hijau dan kuning memakai
+# kemunculan warna berikutnya. Semua merah dihitung ketika kuning sudah padam.
+# Resolusi sekitar 0,033 detik per frame di batas transisi. Perpindahan warna
+# dapat terlihat dalam satu frame. Nilai ini tidak mengukur galat milidetik.
+# Satu putaran A-B-C-A terlihat dari 9,934 s sampai 78,998 s.
+# Hijau A sekitar 27 s, B sekitar 18 s, C sekitar 12 s.
+# fase-B-statis.png dibaca kiri ke kanan, lalu atas ke bawah.
+# 40,933 s sebelum B | 40,966 s mulai hijau B
+# 42,399 s OLED STATIS | 58,932 s akhir tampilan hijau
+# 58,965 s mulai kuning | 61,999 s semua merah
+# OLED mencantumkan data tidak tersedia. Sebab pemakaian mode statis belum
+# dapat dipastikan tanpa trigger, ACK dan lock pada giliran yang sama.
+# Tidak ada session_id yang menghubungkan video ini ke 44 giliran replay.

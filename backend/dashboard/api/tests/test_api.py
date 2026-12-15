@@ -325,6 +325,14 @@ class UjiSumber(TestCase):
             with self.subTest(rentang=buruk), self.assertRaises(ValueError):
                 InfluxKlien('http://x', 't', 'o', 'b', buruk, 1)
 
+    def test_frame_influx_hanya_dari_pengukuran_valid(self):
+        for valid, fid, expected in [('1', 'frame-A', 'frame-A'), ('0', 'frame-A', None),
+                                     ('1', None, None), ('1', '../foto', None)]:
+            with self.subTest(valid=valid, frame=fid):
+                data = {'measurement': {'valid': valid, 'frame_id': fid},
+                        'plan': {'plan_id': 'p1', 'frame_id': 'lain'}}
+                self.assertEqual(detail_dari_influx(data, 'm1', 'cctv-A')['frame_id'], expected)
+
     def test_detail_dari_influx(self):
         gagal = detail_dari_influx({'measurement': {'valid': '0', 'vehicle_count': '0', 'density_k': '0',
                                                      '_time': 't', 'turn_id': '7', 'session_id': 's'}},

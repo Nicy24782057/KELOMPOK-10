@@ -20,10 +20,12 @@ KOLOM = ('session_id', 'turn_id', 'phase', 'camera_id', 'trigger_event_id', 'tri
          'density_k', 'length_m', 'lanes', 'config_version', 'model_version', 'plan_id', 'category',
          'green_proposed_s', 'green_s', 'parameter_version', 'ack_accepted', 'ack_reason', 'response_ms',
          'response_target_met', 'lock_mode', 'lock_plan_id', 'green_started_mode', 'green_started_plan_id',
-         'green_started_remaining_s', 'green_started_esp_ms', 'kesimpulan', 'alasan')
+         'green_started_remaining_s', 'green_started_esp_ms', 'kesimpulan', 'alasan',
+         'controller_id', 'frame_id', 'waktu_penguncian_ms', 'yellow_started_esp_ms',
+         'durasi_aktual_s', 'selisih_dari_rencana_ms')
 
 # Kesimpulan pelaksanaan satu giliran.
-ADAPTIF_SESUAI = 'adaptif_sesuai_plan'          # ESP32 menjalankan plan backend dengan durasi yang sama
+ADAPTIF_SESUAI = 'adaptif_sesuai_plan'          # ID dan sisa awal cocok, durasi aktual dinilai terpisah
 ADAPTIF_DURASI_BEDA = 'adaptif_durasi_berbeda'  # plan_id cocok tetapi remaining_s awal hijau berbeda
 ADAPTIF_PLAN_ASING = 'adaptif_plan_tidak_dikenal'
 STATIS = 'statis_cadangan'
@@ -66,6 +68,21 @@ def _alasan_statis(turn_id, g, tolak, a):
     return 'kandidat_diterima_tetapi_statis'
 
 
+def akhir_hijau(awal, daftar):
+    # Kedua batas berasal dari jam perangkat yang sama. Abaikan duplikat MQTT.
+    if not awal or awal.get('lamp_state') != 'green':
+        return None
+    mulai = awal.get('esp_monotonic_ms')
+    if type(mulai) is not int or mulai < 0:
+        return None
+    kunci = ('controller_id', 'session_id', 'turn_id', 'phase', 'mode', 'plan_id', 'measurement_id')
+    akhir = {s['esp_monotonic_ms'] for s in daftar
+             if s.get('event') == 'yellow_started' and s.get('lamp_state') == 'yellow'
+             and all(s.get(k) == awal.get(k) for k in kunci)
+             and type(s.get('esp_monotonic_ms')) is int and s['esp_monotonic_ms'] > mulai}
+    return akhir.pop() if len(akhir) == 1 else None
+
+
 def telusuri(catatan, *, controller_id=None, session_id=None):
     giliran, ack, status, kunci_lock, tolak = _indeks(catatan, controller_id, session_id)
     mulai = {}
@@ -98,7 +115,17 @@ def telusuri(catatan, *, controller_id=None, session_id=None):
             kesimpulan, alasan = STATIS, _alasan_statis(turn, g, tl, a)
         else:
             kesimpulan, alasan = 'mode_tidak_dikenal', str(gs.get('mode'))
+        akhir = akhir_hijau(gs, status.get(k, []))
+        durasi_ms = akhir - gs['esp_monotonic_ms'] if akhir is not None else None
+        cocok = (gs and p and gs.get('mode') == 'adaptive' and gs.get('plan_id') == p['plan_id']
+                 and gs.get('measurement_id') == p.get('measurement_id') and gs.get('phase') == p.get('phase'))
         baris.append({
+            'controller_id': (gs or trig or {}).get('controller_id'),
+            'frame_id': m.get('frame_id'),
+            'waktu_penguncian_ms': (lk or {}).get('esp_monotonic_ms'),
+            'yellow_started_esp_ms': akhir,
+            'durasi_aktual_s': durasi_ms / 1000 if durasi_ms is not None else None,
+            'selisih_dari_rencana_ms': durasi_ms - 1000 * p['green_s'] if cocok and durasi_ms is not None else None,
             'session_id': sesi, 'turn_id': turn,
             'phase': (trig or {}).get('next_phase') or (gs or {}).get('phase'),
             'camera_id': m.get('camera_id'),
@@ -136,7 +163,8 @@ def ke_tabel(baris):
     if not baris:
         return 'Tidak ada giliran tercatat.'
     kol = ('turn_id', 'phase', 'vehicle_count', 'category', 'green_s', 'ack_accepted', 'response_ms',
-           'green_started_mode', 'green_started_remaining_s', 'kesimpulan', 'alasan')
+           'green_started_mode', 'green_started_remaining_s', 'durasi_aktual_s',
+           'selisih_dari_rencana_ms', 'kesimpulan', 'alasan')
     isi = [[('' if r[c] is None else str(r[c])) for c in kol] for r in baris]
     lebar = [max(len(c), *(len(x[i]) for x in isi)) for i, c in enumerate(kol)]
     garis = lambda xs: '  '.join(x.ljust(lebar[i]) for i, x in enumerate(xs))

@@ -6,7 +6,7 @@ Alur menerima peristiwa MQTT (`trigger`, `measurement`, `plan`, `ack`, `status`)
 ## 2. Struktur Data yang Disimpan ke InfluxDB
 - **Measurement:** `traffic_events` (presisi `ms` sesuai `event_ts` ISO-8601).
 - **Tags:** `message_type`, `controller_id`, `session_id`, `phase`, `camera_id`.
-- **Fields utama:** `turn_id`, `event_id`, `measurement_id`, `plan_id`, `control_config_version`, serta field spesifik pesan (`vehicle_count`, `density_k`, `category`, `green_proposed_s`, `green_s`, `accepted`, `reason`, `response_ms`, `lamp_state`, `remaining_s`, `mode`, `event`, `esp_monotonic_ms`).
+- **Fields utama:** `turn_id`, `event_id`, `measurement_id`, `frame_id` (pengukuran valid setelah penerapan flow baru), `plan_id`, `control_config_version`, serta field spesifik pesan (`vehicle_count`, `density_k`, `category`, `green_proposed_s`, `green_s`, `accepted`, `reason`, `response_ms`, `lamp_state`, `remaining_s`, `mode`, `event`, `esp_monotonic_ms`).
 
 ## 3. Hubungan Identitas Pengukuran, Rencana, ACK, dan Status Aktual
 1. **`trigger` & `measurement`:** menandai awal giliran (`session_id`, `turn_id`, `controller_id`) dan menghasilkan `measurement_id` (`valid`, `vehicle_count`, `density_k`).

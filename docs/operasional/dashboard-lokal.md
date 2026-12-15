@@ -23,10 +23,10 @@ Izin diperiksa di server pada setiap API dan setiap berkas media. Menebak URL fr
 |---|---|---|
 | `measurement_id` terbaru per kamera | InfluxDB `traffic_events` (`message_type=measurement`) | Rentang `rentang_data_influxdb` di `configs/dashboard.json`, bawaan `-24h` |
 | Detail resmi (frame_id, status, rencana) | Node-RED `GET /api/internal/measurement-plan/:measurement_id` (S05-W11-T09, Ikrom) | `sumber_detail: "nodered"` |
-| Cadangan bila Node-RED tidak memiliki data | InfluxDB (field measurement + plan dengan `measurement_id` sama) | `sumber_detail: "influxdb_cadangan"`; `frame_id` dan `failure_reason` tidak tercatat di InfluxDB |
+| Cadangan bila Node-RED tidak memiliki data | InfluxDB (field measurement + plan dengan `measurement_id` sama) | `sumber_detail: "influxdb_cadangan"`; `frame_id` tersedia untuk pengukuran valid setelah flow baru diterapkan. Alasan kegagalan belum tersimpan |
 | Snapshot, frame resmi, rekaman | Folder media lokal (`data/media/`) | Lihat Bagian 4 |
 
-Indeks Node-RED disimpan di memori flow, sehingga hilang setiap container Node-RED dijalankan ulang. Selama itu API memakai cadangan InfluxDB dan frame resmi ditandai tidak tersedia.
+Indeks Node-RED disimpan di memori flow, sehingga hilang setiap container Node-RED dijalankan ulang. API dapat mengambil ID frame dari cadangan InfluxDB untuk pengukuran baru. Gambar hanya tersedia jika JPEG resmi untuk kamera dan ID tersebut ada. Data lama tanpa ID tidak memakai snapshot pengganti.
 
 ## 3. Endpoint
 
