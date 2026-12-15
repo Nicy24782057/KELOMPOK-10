@@ -47,4 +47,23 @@
 
 **Temuan konfigurasi.** Detail Simpang APPI 2 menampilkan nilai cadangan ROI 30 m saat API uji tidak mengirim panjang ROI. Acuan proyek untuk kamera A adalah 18 m dan 1 lajur. [Konfigurasi kamera](../../docs/operasional/konfigurasi-kamera.md)
 
-Uji jaringan tim bersama Ikrom dengan Node-RED, InfluxDB, frame resmi, dan rekaman asli CCTV A masih perlu dicatat. [Cara menjalankan frontend](../../frontend/README.md) dan [panduan API Django](../../docs/operasional/dashboard-lokal.md) menjadi acuan untuk uji tersebut.
+### W11-T09 — Bukti API dan tindak lanjut Ikrom Safei
+
+[Log ESP32 bagian 4](uji-esp32-fisik.txt) mencatat respons Node-RED untuk pengukuran `ba08e87ff69a4af8b16ba78ecb4d9e83` pada sesi `boot-b518d1d15f54`, giliran 10. Kamera `cctv-A` menggunakan frame `replay-A-0001` dengan 25 kendaraan. Rencana `plan-boot-b518d1d15f54-10` menetapkan hijau 27 detik. Sumbernya adalah replay sintetis. [Hasil pencatatan](pemeriksaan-pencatatan.csv) juga mencakup startup dan mode statis tanpa rencana.
+
+#### Uji lokal 15 Desember 2026
+
+Frontend Vue mode API dijalankan di Microsoft Edge dengan Django dan basis data uji terisolasi. Klip asli berasal dari rekaman pagi Simpang APPI 2 mulai sekitar menit ke-10. Berkas lokal `data/media/rekaman/cctv-A/appi-pagi.mp4` berdurasi 60,1 detik dan hanya tersedia di komputer uji. Data pengukuran memakai contoh dari `api.tests.test_api.sumber_standar`. Angka kendaraan pada layar tidak mewakili hasil deteksi klip ini.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Build frontend dan tes API | Build berhasil. Django meluluskan 23 dari 23 tes dengan pengaturan `situs.settings_uji`. |
+| Halaman publik dan instansi | Halaman publik menampilkan dua kamera yang diizinkan pada konfigurasi uji. Akun petugas dapat membuka Ruang Pemantauan dan detail pengukuran pada kartu A. |
+| Akses MP4 | Tanpa sesi HTTP 401, akun nonpetugas 403. Akun petugas mendapat 206 untuk byte 200–499 dan 300 byte yang diterima sama dengan isi klip. |
+| Pemutar kamera A | Putar berhasil, jeda pada 0,86 detik, kemudian geser ke detik 30. Pemutar melaporkan `readyState=4`. |
+| Konsistensi frame | Pengukuran contoh `meas-w11-203` memakai `frame-w11-A-0203` dari detik 5. Setelah snapshot diganti dengan gambar detik 35 dan panel disegarkan, URL frame tetap `/api/instansi/frame/cctv-A/frame-w11-A-0203.jpg`. Gambar frame dan snapshot dari API cocok dengan masing-masing berkas yang berbeda. |
+| ROI kamera A | Nilai cadangan di [format.js](../../frontend/src/utils/format.js) diperbaiki menjadi 18 m, satu lajur. |
+
+**Verifikasi tim yang tersisa.** Gunakan klip lokal bersama Bintang dan Putu. Bersama Nicy, ulangi pencocokan dengan pengukuran YOLO resmi melalui Node-RED dan InfluxDB. Catat ID, waktu dan frame aktual. Uji lokal di atas hanya memverifikasi perilaku dashboard dengan sumber data pengganti.
+
+**Pencocokan dengan bukti Rizky (7f5bf8c).** [Uji HLS dan ROI](revisi-roi-dan-umur-frame-rizky.md) mencatat frame asli APPI 2 berukuran 1280 × 720. Klip dashboard berukuran 1092 × 614 digunakan untuk menguji pemutaran dan akses. Tidak ada ID pengukuran yang sama antara [15 pengukuran AI lokal](../S06/waktu-ai-lokal.csv) dan [44 giliran ESP32](rekap-integrasi.csv). Keduanya berasal dari sesi berbeda sehingga belum dapat dipasangkan untuk menilai durasi aktual.

@@ -60,7 +60,7 @@ Folder rencana bukti per kasus dapat memakai `KELOMPOK-10/evidence/S06/UJI-XX/`,
 
 **Prasyarat/masukan:** Papan/modul aktual, skema GPIO, 9 resistor/LED, OLED, satu suplai USB; alat ukur tersedia.
 
-**Langkah:** Saat daya mati cocokkan sembilan cabang/polaritas/GND dan empat kabel OLED dengan proposal revisi serta configs/pins.example.json: A 25/26/27, B 14/18/19, C 23/32/33, OLED SDA21/SCL22. Nyalakan satu suplai, ukur rail, jalankan satu keluaran per pin dan tampilan OLED; catat konsumsi/kondisi reset.
+**Langkah:** Saat daya mati, cocokkan sembilan cabang LED, polaritas, GND dan empat kabel OLED dengan [panduan perakitan](../perangkat/perakitan.md) dan [konfigurasi pin](../../configs/pins.example.json). Urutan GPIO merah/kuning/hijau adalah A 17/18/19, B 21/22/23 dan C 25/26/27. OLED memakai SDA 32 dan SCL 33. Catat perbedaan pada rakitan sebelum menyalakan daya. Nyalakan satu suplai, ukur rail, jalankan satu keluaran per pin dan tampilan OLED; catat konsumsi/kondisi reset.
 
 **Hasil harapan/kriteria:** Sambungan sesuai tabel pin, resistor tiap LED, keluaran sesuai pin, OLED terbaca, catu bekerja sesuai rancangan; ketidakcocokan dicatat dan diperbaiki.
 

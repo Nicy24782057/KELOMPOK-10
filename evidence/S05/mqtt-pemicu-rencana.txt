@@ -1,5 +1,29 @@
 # S05-W10-T05 — Log integrasi ESP32
-# Status uji — Menunggu rekaman sesi fisik yang tervalidasi.
+# Status uji — Menunggu pesan MQTT dan durasi aktual dari satu sesi CCTV–YOLO–ESP32.
+# integrasi-durasi.mp4 (01:36) memperlihatkan prototipe. Pada 00:35 OLED
+# menunjukkan fase A hijau, sisa 2 detik, mode STATIS. Identitas sesi belum
+# dapat dicocokkan dengan log sehingga durasi adaptif belum dapat dinilai.
+# uji-esp32-fisik.txt dan penelusuran-esp32-fisik.csv memuat sesi terpisah
+# boot-b518d1d15f54 dengan 44 giliran adaptif dari replay sintetis.
+# Rekap 15 Desember 2026 — sesi ESP32 fisik 10 Desember, giliran 2–45.
+# Sumber: uji-esp32-fisik.txt bagian 1–4 dan penelusuran-esp32-fisik.csv.
+# Perangkat esp32-01, profil s04-roi-maps-v2-w06-uji-buffer, replay-sintetis.
+# rekap-integrasi.csv menandai baris replay dengan W10-T05-REPLAY.
+# Pada 44 giliran (A 14, B 15, C 15), ACK diterima. ID rencana saat
+# penguncian dan awal hijau sama dengan plan_id. Sisa awal sama dengan
+# target. Respons 55–1134 ms. Tanpa kandidat sah saat WiFi belum tersambung,
+# log serial mencatat penggunaan mode statis lokal sebelum sesi adaptif.
+# Kolom waktu_penguncian_ms, durasi_aktual_s dan sesuai_rencana kosong
+# karena waktu lock dan akhir hijau per giliran tidak tersedia. Waktu respons
+# ACK dan sisa awal hijau tidak mengukur kedua besaran tersebut.
+#
+# Contoh urutan dari log dan CSV (ringkasan, bukan payload MQTT mentah)
+# Giliran 2 B | trigger evt-trigger-boot-b518d1d15f54-2
+# measurement f2314bdb69494579b5307d75f3c1fd71 | 11 kendaraan | 36 m | 2 lajur
+# plan-boot-b518d1d15f54-2 | rendah | 18 s | ACK accepted_candidate 424 ms
+# LOCK plan-boot-b518d1d15f54-2 | green_started adaptive | sisa 18 s
+#
+# Bukti yang masih diperlukan untuk sesi CCTV–YOLO sesuai kartu GitHub #34
 # Acuan — configs/cameras.s05-integrasi.json
 # CCTV A (APPI 2) — 18 m, 1 lajur
 # CCTV B (Pingit) — 36 m, 2 lajur

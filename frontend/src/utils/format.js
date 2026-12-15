@@ -1,7 +1,7 @@
 // Label tampilan berbahasa Indonesia dan metadata lokasi kamera (proposal Tabel 5.8).
 
 export const LOKASI = {
-  'cctv-A': { kode: 'A', lokasi: 'Simpang APPI 2', detail: 'Jl. Menteri Supeno', arah: 'Barat daya', roi_m: 30, lajur: 1 },
+  'cctv-A': { kode: 'A', lokasi: 'Simpang APPI 2', detail: 'Jl. Menteri Supeno', arah: 'Barat daya', roi_m: 18, lajur: 1 },
   'cctv-B': { kode: 'B', lokasi: 'Prapatan Pingit', detail: 'Yogyakarta', arah: 'Utara', roi_m: 36, lajur: 2 },
   'cctv-C': { kode: 'C', lokasi: 'Simpang Sugeng Jeroni', detail: 'Bugisan 1', arah: 'Timur', roi_m: 30, lajur: 2 },
 }
