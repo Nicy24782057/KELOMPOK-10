@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from hashlib import file_digest
+from math import isfinite
 from pathlib import Path
 
 from .penghitungan_roi import KELAS_KENDARAAN
@@ -39,7 +40,7 @@ class DetektorKendaraan:
         if set(self.labels.values()) != set(KELAS_KENDARAAN):
             raise ValueError("Bobot YOLO tidak mencakup empat kelas yang diperlukan.")
 
-    def deteksi(self, frame):
+    def deteksi(self, frame, *, waktu=None):
         s = self.settings
         result = self.model.predict(
             source=frame,
@@ -52,6 +53,16 @@ class DetektorKendaraan:
             max_det=s.max_det,
             verbose=False,
         )[0]
+        if waktu is not None:
+            speed = result.speed or {}
+            for sumber, tahap in (
+                ("preprocess", "prapemrosesan_ms"),
+                ("inference", "inferensi_ms"),
+                ("postprocess", "pascapemrosesan_ms"),
+            ):
+                ms = speed.get(sumber)
+                if isinstance(ms, (int, float)) and isfinite(ms) and ms >= 0:
+                    waktu[tahap] = ms
         boxes = result.boxes
         xyxy = boxes.xyxy.cpu().tolist()
         classes = boxes.cls.cpu().tolist()

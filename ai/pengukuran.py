@@ -2,10 +2,12 @@
 
 from datetime import datetime, timezone
 from threading import Lock
+from time import perf_counter_ns
 from uuid import uuid4
 
 from .estimasi_kepadatan import hitung_kepadatan
 from .penghitungan_roi import alasan_geometri_tidak_sah, hitung_roi, validasi_roi
+from .waktu_pengukuran import ms_sejak, ukur_ms
 
 
 _ALASAN_FRAME = {
@@ -39,8 +41,12 @@ class PengukuranAI:
         self._inference_version = inference_version
         self._kunci_inferensi = Lock()
 
-    def ukur(self, *, phase=None, camera_id=None):
-        """Ambil satu frame dari satu kamera dan kembalikan hasil siap JSON."""
+    def ukur(self, *, phase=None, camera_id=None, waktu=None):
+        """Ambil satu frame. Jika disediakan, waktu menampung durasi tiap tahap."""
+        with ukur_ms(waktu, "total_ai_ms"):
+            return self._ukur(phase=phase, camera_id=camera_id, waktu=waktu)
+
+    def _ukur(self, *, phase, camera_id, waktu):
         if (phase is None) == (camera_id is None):
             raise ValueError("Tentukan tepat satu dari phase atau camera_id.")
         if phase is None and isinstance(camera_id, str):
@@ -102,7 +108,8 @@ class PengukuranAI:
         if pembaca.camera_id != camera_id:
             return hasil
 
-        frame, alasan, age_ms = pembaca.snapshot_dengan_umur(max_age_ms, age_basis=age_basis)
+        with ukur_ms(waktu, "pengambilan_frame_ms"):
+            frame, alasan, age_ms = pembaca.snapshot_dengan_umur(max_age_ms, age_basis=age_basis)
         hasil.update(
             frame_age_ms=age_ms,
             source_age_known=age_basis == "source_timestamp" and age_ms is not None,
@@ -121,17 +128,24 @@ class PengukuranAI:
             return dict(hasil, reason="frame_dimension_mismatch")
 
         try:
+            mulai_tunggu = perf_counter_ns() if waktu is not None else None
             with self._kunci_inferensi:
-                deteksi = self._detektor.deteksi(frame.image)
+                if waktu is not None:
+                    waktu["antrian_inferensi_ms"] = ms_sejak(mulai_tunggu)
+                with ukur_ms(waktu, "deteksi_total_ms"):
+                    if waktu is None:
+                        deteksi = self._detektor.deteksi(frame.image)
+                    else:
+                        deteksi = self._detektor.deteksi(frame.image, waktu=waktu)
         except Exception:
             return dict(hasil, reason="inference_failed")
-        try:
-            hitungan, _ = hitung_roi(deteksi, kamera["roi"])
-        except (KeyError, TypeError, ValueError):
-            return dict(hasil, reason="inference_failed")
-
-        jumlah = sum(hitungan.values())
-        kepadatan, alasan = hitung_kepadatan(jumlah, panjang, lajur)
+        with ukur_ms(waktu, "hitung_kepadatan_ms"):
+            try:
+                hitungan, _ = hitung_roi(deteksi, kamera["roi"])
+            except (KeyError, TypeError, ValueError):
+                return dict(hasil, reason="inference_failed")
+            jumlah = sum(hitungan.values())
+            kepadatan, alasan = hitung_kepadatan(jumlah, panjang, lajur)
         if alasan:
             return dict(hasil, reason="non_finite_result")
         return dict(

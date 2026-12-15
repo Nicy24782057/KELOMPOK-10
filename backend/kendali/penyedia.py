@@ -65,14 +65,23 @@ def _putar_pembaca(pembaca, berhenti):
 class PenyediaAI:
     """Membungkus ai.pengukuran.PengukuranAI beserta pekerja CCTV per kamera."""
 
-    def __init__(self, pengukuran, pembaca, berhenti, pekerja):
+    def __init__(self, pengukuran, pembaca, berhenti, pekerja, *, pencatat_waktu=None):
         self._pengukuran = pengukuran
         self._pembaca = pembaca
         self._berhenti = berhenti
         self._pekerja = pekerja
+        self._pencatat_waktu = pencatat_waktu
 
     def ukur(self, *, phase):
-        return self._pengukuran.ukur(phase=phase)
+        if self._pencatat_waktu is None:
+            return self._pengukuran.ukur(phase=phase)
+        waktu = {}
+        hasil = self._pengukuran.ukur(phase=phase, waktu=waktu)
+        try:
+            self._pencatat_waktu.catat(hasil, waktu)
+        except OSError:
+            log.exception("Gagal menulis waktu AI untuk pengukuran %s.", hasil["measurement_id"])
+        return hasil
 
     def tutup(self):
         self._berhenti.set()
@@ -90,7 +99,14 @@ def buat_penyedia_ai(cfg_ai, kamera):
     from ai.cctv_reader import PembacaCCTV
     from ai.deteksi_kendaraan import DetektorKendaraan, KonfigurasiInferensi
     from ai.pengukuran import PengukuranAI
+    from ai.waktu_pengukuran import PencatatWaktuAI
 
+    pencatat = None
+    if os.environ.get("WAKTU_AI_CSV"):
+        pencatat = PencatatWaktuAI(
+            os.environ["WAKTU_AI_CSV"], run_id=_env_wajib("WAKTU_AI_RUN_ID"),
+            mode_uji=_env_wajib("WAKTU_AI_MODE"),
+        )
     pengaturan = KonfigurasiInferensi(device=cfg_ai.get('device', 'cpu'),
                                       imgsz=cfg_ai.get('imgsz', 1280),
                                       agnostic_nms=cfg_ai.get('agnostic_nms', True))
@@ -114,4 +130,4 @@ def buat_penyedia_ai(cfg_ai, kamera):
         pekerja.append(t)
     pengukuran = PengukuranAI(kamera, pembaca, detektor, model_version=model_version,
                               inference_version=cfg_ai['inference_version'])
-    return PenyediaAI(pengukuran, pembaca, berhenti, pekerja)
+    return PenyediaAI(pengukuran, pembaca, berhenti, pekerja, pencatat_waktu=pencatat)
