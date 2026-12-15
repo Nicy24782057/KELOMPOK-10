@@ -5,7 +5,7 @@
 | Tim / sprint / minggu | KELOMPOK-10 / S05 / 10 |
 | Tugas / PIC | S05-W10-T02, S05-W11-T02 (penelusuran backend) / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
 | Versi / tanggal | 0.4 / 10 Desember 2026 (pencatatan status ESP32 dan penelusuran per giliran, `--log-file`) |
-| Status | Backend dan uji lokal selesai. Uji dengan firmware ESP32 aktual dan broker server target **belum** dilakukan |
+| Status | Backend dan uji lokal selesai. Uji ESP32 fisik dengan replay dilakukan 10 Desember 2026. Integrasi dengan broker server target baru belum diverifikasi |
 | Acuan | `docs/operasional/konfigurasi-backend-dan-mqtt.md` (kontrak schema 1.0), `configs/control.json`, `ai/pengukuran.py` |
 | Bukti | `evidence/S05/uji-backend-mqtt.txt` |
 
@@ -110,7 +110,7 @@ Rincian lengkap ada di `evidence/S05/uji-backend-mqtt.txt`.
 
 | No | Temuan | Dampak | Tindak lanjut / PIC |
 |---|---|---|---|
-| T1 | Firmware `traffic_light_esp32.ino` belum memiliki kode WiFi/MQTT | Uji ujung-ke-ujung dengan perangkat belum bisa dilakukan | **Selesai 10 Des 2026** (Putu; perlu ditinjau Ramdhani): WiFi + esp-mqtt TLS, trigger sisa hijau 1 s, validasi plan §5 + ACK, lock sebelum merah bersama, fallback statis, status transisi, OLED mode/data/jaringan. Uji fisik sesi `boot-b518d1d15f54`: 44 giliran `adaptif_sesuai_plan`, respons ACK 289–1134 ms. Bukti: `evidence/S05/uji-esp32-fisik.txt`, `evidence/S05/penelusuran-esp32-fisik.csv`. Rahasia WiFi/MQTT/CA di `rahasia.h` lokal (contoh: `rahasia.example.h`) |
+| T1 | Firmware `traffic_light_esp32.ino` belum memiliki kode WiFi/MQTT | Uji ujung-ke-ujung dengan perangkat belum bisa dilakukan | **Selesai 10 Des 2026** (Putu; perlu ditinjau Ramdhani): WiFi + esp-mqtt TLS, trigger sisa hijau 1 s, validasi plan §5 + ACK, lock sebelum merah bersama, fallback statis, status transisi, OLED mode/data/jaringan. Uji fisik sesi `boot-b518d1d15f54`: 44 giliran `adaptif_sesuai_plan`, respons ACK 55–1134 ms. Bukti: `evidence/S05/uji-esp32-fisik.txt`, `evidence/S05/penelusuran-esp32-fisik.csv`. Rahasia WiFi/MQTT/CA di `rahasia.h` lokal (contoh: `rahasia.example.h`) |
 | T2 | Struktur topik berbeda: kontrak memakai `traffic/{controller_id}/{jenis}` (3 level), sedangkan flow Node-RED berlangganan `traffic/+/+/+` dan bukti W10-T05 memakai `traffic/esp32-01/{session_id}/{jenis}` (4 level) | Node-RED tidak menerima pesan backend dengan topik 3 level | **Disepakati** (arahan PM): tetap memakai pola kontrak `traffic/{controller_id}/{jenis}`. Ikrom mengubah langganan Node-RED menjadi `traffic/+/+`. Rincian ada di Bagian 6 |
 | T3 | `configs/control.json` masih `draft_unverified` dan `runtime_enabled: false` | Plan hanya boleh dipakai untuk uji integrasi | Validasi/persetujuan parameter, lalu bekukan (`validated_frozen`) |
 | T4 | `infra/mosquitto/config/mosquitto.conf`: listener 1883 tanpa TLS masih terbuka; tidak ada `acl_file`; satu akun bersama (`kelompok10`) | Belum sesuai kontrak §8 (akun terpisah ESP32/backend/Node-RED dengan ACL) | **Sebagian selesai 10 Des 2026** (Putu): akun per peran + `aclfile` pada kedua listener, uji 40/40 lulus (`evidence/S05/pemeriksaan-acl-mqtt.txt`, `infra/periksa-acl.py`). Sisa: listener 1883 tanpa TLS masih dipetakan ke host; dipakai Node-RED di jaringan Docker. Batasi pemetaan port host pada server target |
@@ -358,3 +358,112 @@ Contoh berikut memakai sesi `boot-7f3a9c21`, giliran 1 (A, statis) → giliran 2
 ```
 
 Untuk menguji tanpa perangkat, jalankan `py -m backend.kendali.simulasi_esp32`. Simulator ini mengirim urutan pesan yang sama.
+
+
+## 7. Review firmware ESP32 — Dhani
+
+Tanggal review: 15 Desember 2026.
+
+Tugas:
+- S05-W10-T03
+- S05-W10-T04
+- S05-W11-T01
+
+### 7.1 Implementasi firmware
+
+Firmware telah memiliki koneksi WiFi dan MQTT TLS,
+pengiriman trigger saat hijau tersisa satu detik,
+validasi kandidat plan, penguncian sebelum merah
+bersama, ACK, status pelaksanaan, durasi statis
+cadangan, serta tampilan OLED.
+
+### 7.2 Review bukti pengujian fisik
+
+Mengacu pada pengujian tanggal 10 Desember 2026,
+sesi boot-b518d1d15f54.
+
+| Parameter | Hasil |
+|---|---|
+| Jumlah giliran adaptif | 44 |
+| Adaptif sesuai plan | 44/44 |
+| Respons minimum | 55 ms |
+| Respons maksimum | 1134 ms |
+| Respons rata-rata | 595.18 ms |
+| Target respons | 3000 ms |
+| Sampel memenuhi target | 44/44 |
+| Sumber pengukuran | Replay sintetis |
+| Parameter kendali | Draft |
+
+Log serial menunjukkan penguncian kandidat plan
+pada giliran 2 dan pelaksanaan fase B dalam mode
+adaptif dengan target hijau 18 detik.
+
+Log juga mencatat penggunaan durasi statis lokal
+ketika koneksi MQTT belum tersedia.
+
+### 7.3 Referensi bukti
+
+- [Log ESP32 fisik](../../evidence/S05/uji-esp32-fisik.txt)
+- [Penelusuran giliran](../../evidence/S05/penelusuran-esp32-fisik.csv)
+- [Rekap integrasi](../../evidence/S05/rekap-integrasi.csv)
+- [Video prototipe](../../evidence/S05/integrasi-durasi.mp4)
+- [Cuplikan OLED statis](../../evidence/S05/fase-B-statis.png)
+
+### 7.4 Batas verifikasi
+
+Review menggunakan bukti pengujian yang telah
+tersedia. Tidak dilakukan pengujian fisik ulang
+maupun perubahan konfigurasi MQTT perangkat.
+
+Durasi aktual adaptif dari awal hijau sampai awal
+kuning, penanganan duplikat dan plan terlambat,
+serta bukti pemulihan dari gangguan pada satu sesi
+fisik masih memerlukan verifikasi bukti tambahan.
+
+Foto khusus oled-status.jpg belum tersedia.
+Video statis tidak diklaim sebagai bukti durasi
+adaptif dari sesi replay.
+
+Integrasi dengan CCTV/YOLO langsung dan broker
+server target yang baru belum diverifikasi.
+
+Keputusan penerimaan akhir berada pada PM.
+
+
+### 7.5 Hasil review teknis firmware
+
+| Komponen | Hasil pemeriksaan kode |
+|---|---|
+| Validasi controller dan sesi | Tersedia |
+| Validasi versi konfigurasi | Tersedia |
+| Validasi giliran dan fase | Tersedia |
+| Validasi batas durasi hijau | Tersedia |
+| Penanganan duplikat plan | Mengirim ulang ACK awal tanpa mengubah timer |
+| Plan baru setelah penguncian | Ditolak |
+| Fallback statis | Tersedia |
+| Pemulihan adaptif | Tersedia secara logika |
+| Urutan fase A-B-C-A | Tersedia |
+| Sinkronisasi countdown OLED | Mengikuti timer ESP32 |
+
+### 7.6 Catatan review
+
+1. Fungsi samePlan belum membandingkan seluruh field
+   kandidat, termasuk density_k dan parameter_version.
+2. Pada transisi semua merah, OLED berpotensi
+   menampilkan fase berikutnya dengan data fase sebelumnya.
+3. Kedua temuan dicatat berdasarkan review kode,
+   bukan hasil reproduksi pada perangkat fisik.
+
+Firmware dan konfigurasi MQTT perangkat dipertahankan.
+Tidak dilakukan pengujian ulang atau upload firmware.
+
+### 7.7 Status penyelesaian tugas
+
+- S05-W10-T03: implementasi tersedia dan telah direview.
+- S05-W10-T04: implementasi tersedia dengan bukti
+  pengujian adaptif dan fallback sebelumnya.
+- S05-W11-T01: implementasi OLED tersedia.
+  Foto khusus oled-status.jpg masih perlu dilengkapi.
+
+Review dokumentasi selesai. Penerimaan akhir tugas
+dan kelengkapan bukti fisik menunggu pemeriksaan PM.
