@@ -1,5 +1,5 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { REFRESH_SECONDS } from './config'
+import { CCTV_LIVE_URLS, REFRESH_SECONDS } from './config'
 import { api } from './api'
 import { lokasi, kategori, statusUkur, sumberSnapshot } from './utils/format'
 
@@ -40,8 +40,8 @@ export function useKameraPemantauan(props) {
   const gagal = computed(() => p.value?.measurement_valid === false)
   const frameAda = computed(() => !!p.value?.frame?.tersedia && !!p.value?.frame?.url)
 
-  // Tampilan media: video CCTV (bawaan), frame YOLO, atau snapshot
-  const tampil = ref('video')
+  const srcLive = computed(() => CCTV_LIVE_URLS[props.kamera.camera_id] || null)
+  const tampil = ref(srcLive.value ? 'live' : 'video')
   const pilihRekaman = ref(null)
   watch(() => props.rekaman, (r) => {
     if (!r.find((x) => x.url === pilihRekaman.value)) pilihRekaman.value = r[0]?.url || null
@@ -67,6 +67,6 @@ export function useKameraPemantauan(props) {
 
   return {
     lok, p, plan, kat, su, snap, ss, gagal, frameAda,
-    tampil, pilihRekaman, rekamanAktif, srcVideo, srcSnapshot, srcFrame, komposisi,
+    tampil, pilihRekaman, rekamanAktif, srcLive, srcVideo, srcSnapshot, srcFrame, komposisi,
   }
 }

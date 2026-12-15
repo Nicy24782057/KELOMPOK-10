@@ -44,7 +44,7 @@ export const statusRencana = (s) => STATUS_RENCANA[s] || { label: s || '-', warn
 
 export const SUMBER_DETAIL = {
   nodered: 'Node-RED (lengkap)',
-  influxdb_cadangan: 'InfluxDB (cadangan, tanpa frame)',
+  influxdb_cadangan: 'InfluxDB (cadangan)',
   tidak_terjangkau: 'Sumber tidak terjangkau',
   belum_ada_pengukuran: 'Belum ada pengukuran',
   influxdb_belum_dikonfigurasi: 'InfluxDB belum dikonfigurasi di server',

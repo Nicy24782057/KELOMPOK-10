@@ -16,7 +16,7 @@ const galat = ref(null)
 const capsLock = ref(false)
 
 const FITUR = [
-  { i: 'mdi-play-box-multiple-outline', t: 'Video CCTV langsung', d: 'Video tiap kamera langsung berputar, bisa dijeda dan digeser.' },
+  { i: 'mdi-play-box-multiple-outline', t: 'Pemutar rekaman CCTV', d: 'Jika tersedia, rekaman tiap kamera langsung berputar, bisa dijeda dan digeser.' },
   { i: 'mdi-image-filter-center-focus', t: 'Frame deteksi YOLO', d: 'Frame yang dipakai untuk menghitung kendaraan di ROI.' },
   { i: 'mdi-timer-cog-outline', t: 'Rencana durasi hijau', d: 'Kategori, kerapatan, dan durasi yang dikirim ke pengendali.' },
 ]

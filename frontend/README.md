@@ -9,7 +9,7 @@ Ada dua tampilan:
 |---|---|---|---|
 | Halaman utama | `/` | Tanpa login, hanya-baca | Snapshot CCTV A (Simpang APPI 2), B (Prapatan Pingit), C (Simpang Sugeng Jeroni), status sumber, kategori kepadatan, rekomendasi durasi hijau, status rencana |
 | Masuk | `/masuk` | Umum | Form nama pengguna dan kata sandi (akun Django) |
-| Ruang Pemantauan | `/pemantauan` | Setelah masuk | Tata letak mirip halaman utama: tiap kamera punya kartu dengan video CCTV (MP4) yang langsung berputar, tombol Video / YOLO / Snapshot, jumlah kendaraan di ROI, kerapatan, komposisi kendaraan, kategori, durasi hijau, dan status. Tombol Detail membuka jendela detail CCTV: pemutar besar (putar/jeda, maju/mundur 10 detik, kecepatan, suara, layar penuh, pilihan rekaman bila ada lebih dari satu), ringkasan pengukuran, komposisi kendaraan, identitas pengukuran (bisa disalin), serta waktu & sumber data |
+| Ruang Pemantauan | `/pemantauan` | Setelah masuk | Siaran CCTV Pemkot Yogya melalui HLS, rekaman MP4, frame YOLO, dan snapshot. Kartu memperlihatkan jumlah kendaraan di ROI, kerapatan, kategori, dan durasi hijau. Tombol Detail membuka pemutar lebih besar, pilihan rekaman bila ada lebih dari satu, serta identitas, waktu, dan sumber pengukuran. |
 
 ## 1. Yang perlu disiapkan
 
@@ -18,7 +18,7 @@ Ada dua tampilan:
 
 ## 2. Menjalankan (mode data contoh, tanpa backend)
 
-1. Ekstrak zip, lalu buka terminal di folder `dashboard-pantauan`.
+1. Buka terminal di folder `frontend/`.
 2. Pasang dependensi (sekali saja):
    ```
    npm install
@@ -47,15 +47,16 @@ lalu buka alamat `Network:` yang tampil di terminal (mis. `http://192.168.137.1:
 
 API sudah ada di repo: `backend/dashboard/` (lihat `docs/operasional/dashboard-lokal.md`).
 
-1. Jalankan Django di laptop yang sama:
+1. Siapkan dependensi, basis data akun, dan akun petugas sesuai [panduan API lokal](../docs/operasional/dashboard-lokal.md#5-menjalankan-di-jaringan-lokal), lalu jalankan Django dari root proyek:
    ```
-   py backend/dashboard/manage.py runserver 0.0.0.0:8000
+   py backend/dashboard/manage.py runserver 127.0.0.1:8000
    ```
-2. Di folder `dashboard-pantauan`, salin `.env.example` menjadi **`.env`** (Windows: `copy .env.example .env`), lalu ubah isinya:
+2. Di folder `frontend/`, salin `.env.example` menjadi **`.env.local`** (Windows: `Copy-Item .env.example .env.local`), lalu sesuaikan pengaturannya:
    ```
    VITE_DATA_MODE=api
    VITE_API_TARGET=http://127.0.0.1:8000
    ```
+   Isi `VITE_API_ARCHIVE=1` bila backend lokal menyajikan arsip pengukuran dan MP4 untuk pengujian. Dashboard akan menandai tampilan itu sebagai **Arsip uji**.
 3. Hentikan `npm run dev` (Ctrl+C), lalu jalankan lagi `npm run dev`.
 4. Buka http://localhost:5173. Masuk memakai akun Django, mis. `petugas_uji`
    (password dicetak oleh `py backend/dashboard/manage.py siapkan_akun_uji`).
@@ -63,8 +64,11 @@ API sudah ada di repo: `backend/dashboard/` (lihat `docs/operasional/dashboard-l
 Cara kerjanya: Vite meneruskan semua permintaan `/api/...` ke Django (proxy satu asal),
 sehingga cookie sesi dan CSRF Django berjalan tanpa pengaturan CORS.
 
+- **Live** memakai playlist HLS publik Pemkot Yogya yang diatur lewat `VITE_CCTV_A_HLS_URL`, `VITE_CCTV_B_HLS_URL`, dan `VITE_CCTV_C_HLS_URL`. Berkas `.env.example` memuat sumber untuk APPI 2, Pingit 1, dan Sugeng Jeroni 1. Kosongkan variabel suatu kamera untuk menyembunyikan tab **Live** pada kartu itu.
+- **Rekaman** memakai MP4 yang dilayani API Django. Unduh rekaman Drive tim yang sudah diizinkan, lalu simpan berkas MP4 di `data/media/rekaman/<camera_id>/`, atau di bawah `DASHBOARD_MEDIA_ROOT`. Gunakan ID `cctv-A`, `cctv-B`, atau `cctv-C`. Untuk uji pemutar tanpa berkas Drive, gunakan MP4 berlabel `contoh` dari `frontend/public/mock/rekaman/`.
+- Di **Ruang Pemantauan**, pilih **Live** untuk membuka siaran atau **Rekaman** untuk mencoba putar, jeda, dan geser posisi MP4. Pilihan **YOLO** menampilkan frame yang sesuai dengan ID pengukuran dari API. Jumlah kendaraan, kepadatan, dan durasi hijau mengikuti pengukuran serta rencana yang disimpan backend. Waktu dan sumber pengukuran tersedia di **Detail**.
 - Bila membuka lewat IP laptop (`npm run dev:lan`), tambahkan IP tersebut ke
-  `DASHBOARD_ALLOWED_HOSTS` di `.env` repo, mis. `localhost,127.0.0.1,192.168.137.1`.
+  `DASHBOARD_ALLOWED_HOSTS` di `.env` repo, mis. `localhost,127.0.0.1,192.168.137.1`, lalu jalankan Django di `0.0.0.0:8000`.
 - Bila Django ada di komputer lain, cukup ganti `VITE_API_TARGET`, mis. `http://192.168.137.1:8000`.
 - `VITE_API_BASE` hanya diisi bila frontend tidak memakai proxy dan memanggil Django dari asal berbeda
   (perlu `DASHBOARD_CSRF_TRUSTED_ORIGINS` dan pengaturan CORS di Django).
@@ -82,8 +86,8 @@ Endpoint yang dipakai frontend:
 Status yang ditangani: snapshot `aktif` / `terlambat` / `tidak_tersedia`; pengukuran
 `valid_with_vehicles`, `zero_vehicle_valid` (0 kendaraan = ROI kosong yang sah),
 `measurement_failed` (ditampilkan "Data tidak tersedia"), `measurement_not_recorded_yet`;
-rencana `plan_ready` / `plan_not_available`; detail dari `nodered` atau `influxdb_cadangan`
-(frame resmi ditandai tidak tersedia). 401/403 dari API mengarahkan kembali ke halaman Masuk.
+rencana `plan_ready` / `plan_not_available`; detail dari `nodered` atau `influxdb_cadangan`.
+Frame resmi ditampilkan saat API menyediakan URL frame untuk ID pengukuran tersebut. 401/403 dari API mengarahkan kembali ke halaman Masuk.
 
 Izin tetap diperiksa oleh Django di setiap API dan berkas media; penjaga rute di frontend hanya untuk kenyamanan tampilan.
 

@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import AppBar from '../components/AppBar.vue'
 import CameraCard from '../components/CameraCard.vue'
 import { api } from '../api'
+import { ARSIP_UJI, DATA_MODE } from '../config'
 import { usePenyegaran } from '../composables'
 import { KATEGORI, jam, pesanGalat } from '../utils/format'
 
@@ -25,6 +26,7 @@ async function muat() {
   }
 }
 const { sisa, sekarang, kunci, segarkan, total } = usePenyegaran(muat)
+const labelPantauan = ARSIP_UJI ? 'Arsip CCTV' : DATA_MODE === 'mock' ? 'Simulasi' : 'Pantauan CCTV'
 onMounted(async () => {
   try { const s = await api.saya(); sudahMasuk.value = s.login && s.petugas } catch { /* abaikan */ }
 })
@@ -66,7 +68,7 @@ const LANGKAH = [
       <section class="hero mb-12">
         <div>
           <v-chip color="success" variant="tonal" size="small" class="mb-5">
-            <span class="titik-hidup mr-2" style="background:#22c55e" /> Pantauan langsung · {{ ringkas.total || 3 }} kamera
+            {{ labelPantauan }} · {{ ringkas.total }} kamera
           </v-chip>
           <h1 class="judul-besar mb-4">
             Kondisi lalu lintas simpang, <span class="gradien-teks">dibaca dari CCTV secara otomatis.</span>

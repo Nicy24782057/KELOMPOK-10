@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useDisplay } from 'vuetify'
+import LiveCameraPlayer from './LiveCameraPlayer.vue'
 import VideoPlayer from './VideoPlayer.vue'
 import MediaImage from './MediaImage.vue'
 import DensityMeter from './DensityMeter.vue'
@@ -18,7 +19,7 @@ const props = defineProps({
 
 const { smAndDown, xs } = useDisplay()
 const {
-  lok, p, plan, kat, su, snap, ss, gagal, tampil, pilihRekaman, rekamanAktif, srcVideo, srcSnapshot, srcFrame, komposisi,
+  lok, p, plan, kat, su, snap, ss, gagal, tampil, pilihRekaman, rekamanAktif, srcLive, srcVideo, srcSnapshot, srcFrame, komposisi,
 } = useKameraPemantauan(props)
 
 const ringkasan = computed(() => [
@@ -90,12 +91,14 @@ async function salin(teks) {
           <!-- Kiri: media -->
           <section class="area-media">
             <v-btn-toggle v-model="tampil" mandatory density="compact" rounded="lg" variant="outlined" divided class="mb-3 w-100 toggle-penuh">
-              <v-btn value="video" size="small" prepend-icon="mdi-play-circle-outline">Video</v-btn>
-              <v-btn value="frame" size="small" prepend-icon="mdi-image-filter-center-focus">Frame YOLO</v-btn>
-              <v-btn value="snapshot" size="small" prepend-icon="mdi-camera-outline">Snapshot</v-btn>
+              <v-btn v-if="srcLive" value="live" size="small">Live</v-btn>
+              <v-btn value="video" size="small">Rekaman</v-btn>
+              <v-btn value="frame" size="small">YOLO</v-btn>
+              <v-btn value="snapshot" size="small">Snapshot</v-btn>
             </v-btn-toggle>
 
-            <VideoPlayer v-if="tampil === 'video'" :src="srcVideo" otomatis :ringkas="xs" />
+            <LiveCameraPlayer v-if="tampil === 'live' && srcLive" :src="srcLive" :label="`Siaran CCTV ${lok.lokasi}`" />
+            <VideoPlayer v-else-if="tampil === 'video'" :src="srcVideo" otomatis :ringkas="xs" />
             <MediaImage v-else-if="tampil === 'frame'" :src="srcFrame" pas :alt="`Frame YOLO ${lok.lokasi}`" kosong="Frame YOLO tidak tersedia untuk pengukuran ini" />
             <MediaImage v-else :src="srcSnapshot" :alt="`Snapshot ${lok.lokasi}`" kosong="Snapshot belum tersedia" />
 

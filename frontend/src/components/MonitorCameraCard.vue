@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import LiveCameraPlayer from './LiveCameraPlayer.vue'
 import VideoPlayer from './VideoPlayer.vue'
 import MediaImage from './MediaImage.vue'
 import DensityMeter from './DensityMeter.vue'
@@ -16,14 +17,16 @@ const props = defineProps({
 })
 
 const {
-  lok, p, plan, kat, su, snap, ss, gagal, tampil, rekamanAktif, srcVideo, srcSnapshot, srcFrame, komposisi,
+  lok, p, plan, kat, su, snap, ss, gagal, tampil, rekamanAktif, srcLive, srcVideo, srcSnapshot, srcFrame, komposisi,
 } = useKameraPemantauan(props)
 
 const PILIHAN = [
-  { value: 'video', label: 'Video', ikon: 'mdi-play-circle-outline' },
+  { value: 'live', label: 'Live', ikon: 'mdi-broadcast' },
+  { value: 'video', label: 'Rekaman', ikon: 'mdi-play-circle-outline' },
   { value: 'frame', label: 'YOLO', ikon: 'mdi-image-filter-center-focus' },
   { value: 'snapshot', label: 'Snapshot', ikon: 'mdi-camera-outline' },
 ]
+const pilihan = computed(() => PILIHAN.filter((o) => o.value !== 'live' || srcLive.value))
 const detail = ref(false)
 </script>
 
@@ -43,7 +46,8 @@ const detail = ref(false)
 
     <!-- Media -->
     <div class="posisi">
-      <VideoPlayer v-if="tampil === 'video'" :src="srcVideo" otomatis ringkas>
+      <LiveCameraPlayer v-if="tampil === 'live' && srcLive" :src="srcLive" :label="`Siaran CCTV ${lok.lokasi}`" />
+      <VideoPlayer v-else-if="tampil === 'video'" :src="srcVideo" otomatis ringkas>
         <template #kosong>
           <img v-if="srcSnapshot" :src="srcSnapshot" alt="" class="latar-snap" />
           <div class="pesan-kosong"><v-icon icon="mdi-movie-off-outline" size="20" /> Rekaman tidak tersedia</div>
@@ -54,14 +58,14 @@ const detail = ref(false)
 
       <div class="media-overlay-atas overlay">
         <span class="lencana-kaca">
-          <span v-if="tampil === 'video' && srcVideo" class="titik-hidup" style="background:#ef4444" />
-          <v-icon v-else icon="mdi-cctv" size="14" />
-          <template v-if="tampil === 'frame'">{{ p?.frame_id || 'Frame YOLO' }}</template>
+          <v-icon icon="mdi-cctv" size="14" />
+          <template v-if="tampil === 'live'">Live · Pemkot Yogya</template>
+          <template v-else-if="tampil === 'frame'">{{ p?.frame_id || 'Frame YOLO' }}</template>
           <template v-else-if="tampil === 'snapshot'">{{ ss.label }} · {{ jam(snap.waktu) }}</template>
-          <template v-else>CCTV {{ lok.kode }}<template v-if="rekamanAktif"> · {{ jam(rekamanAktif.diubah) }}</template></template>
+          <template v-else>Rekaman {{ lok.kode }}<template v-if="rekamanAktif"> · {{ jam(rekamanAktif.diubah) }}</template></template>
         </span>
         <div class="pilih-media" role="radiogroup" aria-label="Tampilan media">
-          <button v-for="o in PILIHAN" :key="o.value" type="button" role="radio" :aria-checked="tampil === o.value" :aria-label="o.label"
+          <button v-for="o in pilihan" :key="o.value" type="button" role="radio" :aria-checked="tampil === o.value" :aria-label="o.label"
                   :class="{ aktif: tampil === o.value }" :title="o.label" @click="tampil = o.value">
             <v-icon :icon="o.ikon" size="16" />
           </button>

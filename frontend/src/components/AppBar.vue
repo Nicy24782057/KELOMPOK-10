@@ -1,7 +1,7 @@
 <script setup>
 import { useTheme } from 'vuetify'
 import { ref } from 'vue'
-import { DATA_MODE } from '../config'
+import { ARSIP_UJI, DATA_MODE } from '../config'
 import { skenario, setSkenario } from '../api/mock'
 
 defineProps({ subjudul: { type: String, default: 'Lampu lalu lintas adaptif berbasis CCTV' } })
@@ -45,6 +45,9 @@ function gantiTema() {
                        subtitle="Snapshot terlambat, pengukuran gagal, durasi tertunda" @click="pilihSkenario('gangguan')" />
         </v-list>
       </v-menu>
+      <v-chip v-else-if="ARSIP_UJI" size="small" color="secondary" variant="tonal" class="ml-2">
+        <v-icon start icon="mdi-archive-outline" /> Arsip uji
+      </v-chip>
       <v-spacer />
       <slot />
       <v-btn icon variant="text" size="small" :aria-label="'Ganti tema'" @click="gantiTema">

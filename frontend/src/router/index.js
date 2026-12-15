@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { api } from '../api'
 import PublicView from '../views/PublicView.vue'
 import LoginView from '../views/LoginView.vue'
-import MonitorView from '../views/MonitorView.vue'
 
 const routes = [
   { path: '/', name: 'publik', component: PublicView },
@@ -10,7 +9,7 @@ const routes = [
   {
     path: '/pemantauan',
     name: 'pemantauan',
-    component: MonitorView,
+    component: () => import('../views/MonitorView.vue'),
     meta: { butuhAkses: true },
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
