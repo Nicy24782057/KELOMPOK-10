@@ -67,3 +67,19 @@ Frontend Vue mode API dijalankan di Microsoft Edge dengan Django dan basis data 
 **Verifikasi tim yang tersisa.** Gunakan klip lokal bersama Bintang dan Putu. Bersama Nicy, ulangi pencocokan dengan pengukuran YOLO resmi melalui Node-RED dan InfluxDB. Catat ID, waktu dan frame aktual. Uji lokal di atas hanya memverifikasi perilaku dashboard dengan sumber data pengganti.
 
 **Pencocokan dengan bukti Rizky (7f5bf8c).** [Uji HLS dan ROI](revisi-roi-dan-umur-frame-rizky.md) mencatat frame asli APPI 2 berukuran 1280 × 720. Klip dashboard berukuran 1092 × 614 digunakan untuk menguji pemutaran dan akses. Tidak ada ID pengukuran yang sama antara [15 pengukuran AI lokal](../S06/waktu-ai-lokal.csv) dan [44 giliran ESP32](rekap-integrasi.csv). Keduanya berasal dari sesi berbeda sehingga belum dapat dipasangkan untuk menilai durasi aktual.
+
+## Uji ulang setelah integrasi media a1a5bc1 — 15 Desember 2026
+
+[Bukti Bintang](uji-media-rizky-w11-t10.json) memakai YOLO11s CPU pada tiga rekaman. Untuk A, B dan C, arsip PNG cocok dengan masukan, frame resmi tetap sama setelah snapshot berganti, akses petugas mendapat HTTP 200 dan anonim 401. Detail API memakai data uji dari pengukuran yang sama. Node-RED dan InfluxDB tidak aktif dalam sesi tersebut.
+
+| Kamera | Kendaraan | ID pengukuran | ID frame resmi |
+|---|---:|---|---|
+| cctv-A | 6 | ceb1fbb2b78e4cc388e25912e2e4a095 | 9c164f6bea984a94b3ed0a77defd7a57 |
+| cctv-B | 8 | 95f150322bf04b89a2e99dcd6f84289d | 6f4287a1004c4811ad8d01abea244520 |
+| cctv-C | 12 | 8530db16b9194ce3afa17c8b76ff7295 | 77f87e48af15499fa3f1f1b80cbff987 |
+
+### Pemeriksaan lokal Ikrom untuk persiapan S06
+
+- Django lulus 25/25 tes dengan `py backend/dashboard/manage.py test api --settings=situs.settings_uji`. Dua [tes media](../../backend/dashboard/api/tests/test_media_rizky.py) memeriksa status aktif → terlambat → aktif dan kestabilan frame setelah snapshot diganti.
+- Uji ulang Edge dengan prosedur lokal di atas memakai API Django dan sumber pengukuran contoh. Halaman publik serta Ruang Pemantauan dapat dibuka. Frame `frame-w11-A-0203` tetap tampil setelah penyegaran. Klip APPI asli 60,1 detik berhasil dijeda pada 0,84 detik dan digeser ke detik 30. MP4 memberi 401 tanpa login, 403 untuk nonpetugas dan 206 untuk permintaan rentang byte petugas.
+- Hasil ini belum membuktikan akses jaringan tim, izin publik atau kecocokan pengukuran melalui layanan aktif. Gunakan sesi gabungan untuk pengesahan.

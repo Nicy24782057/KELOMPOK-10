@@ -162,7 +162,7 @@ Bila Node-RED memiliki datanya, `sumber_detail` bernilai `"nodered"`, `pengukura
 
 | Butir | PIC |
 |---|---|
-| Sambungkan satu MP4 CCTV A asli ke `data/media/rekaman/cctv-A/` (berkas uji saat ini sintetis) | Putu, berkas dari Ikrom |
+| Klip asli `data/media/rekaman/cctv-A/appi-pagi.mp4` sudah diuji di laptop Ikrom. Sediakan salinan lokal di mesin uji tim sesuai izin akses. [Hasil uji](../../evidence/S05/pemeriksaan-dashboard-lokal.md) | Putu, berkas dari Ikrom |
 | Ulangi uji pencocokan frame resmi pada sesi live tim dengan Node-RED dan InfluxDB yang aktif | Bintang, Putu, dan Ikrom |
 | Indeks Node-RED hilang saat restart; pertimbangkan `contextStorage` persisten agar `frame_id` tetap tersedia | Ikrom |
 | Port Node-RED 1880 (termasuk API internal) terbuka di semua antarmuka laptop; batasi sebelum akses publik | Putu/Ikrom |

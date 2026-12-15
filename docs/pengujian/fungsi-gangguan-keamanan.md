@@ -2,7 +2,7 @@
 
 Ikrom Safei • 15 Desember 2026 • 0 dari 39 kasus selesai diuji pada S06
 
-[Rekap 39 kasus](../../evidence/S06/rekap-kasus-uji.csv) mengikuti [rencana uji](rencana-uji.md). Setiap baris memuat hasil harapan dan bukti yang harus dikumpulkan. Kolom hasil aktual, dampak dan PIC diisi saat pelaksanaan. Simpan bukti awal dan uji ulang secara terpisah.
+[Rekap 39 kasus](../../evidence/S06/rekap-kasus-uji.csv) mengikuti [rencana uji](rencana-uji.md). Setiap baris memuat hasil harapan dan bukti yang harus dikumpulkan. UJI-22 sudah disimulasikan dan UJI-35 sampai UJI-39 memiliki hasil lokal sebagian pada versi a1a5bc1. Sebanyak 33 kasus lain belum diuji di S06. Isi dampak dan PIC ketika ada temuan. Simpan bukti awal dan uji ulang secara terpisah.
 
 | Kasus | Fokus pemeriksaan |
 |---|---|

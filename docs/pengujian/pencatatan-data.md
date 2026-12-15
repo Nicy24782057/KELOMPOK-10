@@ -32,3 +32,11 @@ Contoh payload `configs/mqtt/*.example.json` memakai sesi `demo-pingit-s05-001`,
 ## 3. Kelangsungan Kendali Prototipe Selama Gangguan Pencatatan
 - **Mekanisme:** Jalur pencatatan (Node-RED $\rightarrow$ InfluxDB) bersifat pasif (*subscriber* MQTT) dan terpisah dari jalur kendali utama (`trigger` $\rightarrow$ `measurement` $\rightarrow$ `plan` $\rightarrow$ `ack` $\rightarrow$ `status` pada broker MQTT dan ESP32).
 - **Hasil Pengamatan:** Saat Node-RED maupun InfluxDB dihentikan sementara, `esp32-01` tetap menerima `plan` adaptif maupun menjalankan `static_fallback` secara berurutan tanpa henti, tanpa hijau ganda, dan tetap mengirimkan pesan `status` selama broker MQTT dan jalur kendali tersedia.
+
+## Pemeriksaan indeks dashboard — 15 Desember 2026
+
+Pada versi a1a5bc1, [flow](../../backend/node-red/flow.json) menyimpan `by_measurement_id` dan `sesi_giliran` melalui konteks flow bawaan. [Compose](../../infra/compose.yaml) memasang volume di /data. Konfigurasi penyimpanan konteks yang aktif pada mesin tim belum diverifikasi.
+
+Simulasi lokal menjalankan fungsi validasi dengan contoh trigger, measurement dan plan dari configs/mqtt secara berurutan. Dengan konteks Map yang sama, pencarian `meas-demo-s05-42` menghasilkan HTTP 200, frame `frame-demo-s05-B-0042` dan rencana tersedia. Setelah Map diganti dengan konteks kosong, fungsi pencarian menghasilkan 404 `measurement_not_found`. Ini menguji kehilangan konteks saja. Tidak ada container proyek yang dapat diuji restart di mesin ini.
+
+Untuk UJI-22, simpan respons sebelum dan sesudah restart Node-RED untuk ID yang sama. Bandingkan frame_id dan plan_id serta periksa peristiwa InfluxDB secara terpisah. Jika indeks hilang, evaluasi penyimpanan konteks persisten dengan batas retensi untuk indeks pengukuran. Pastikan giliran lama tidak digunakan kembali. Konfigurasi layanan belum diubah.
