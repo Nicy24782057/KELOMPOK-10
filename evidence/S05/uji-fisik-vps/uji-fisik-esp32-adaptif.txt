@@ -1,0 +1,24 @@
+22:20:20.930 -> [MQTT] -> traffic/esp32-01/trigger (375 B, id=26470) evt-trigger-boot-ee13583fbe84-35
+22:20:21.953 -> [906017 ms] Giliran 34 Fase A | KUNING | target=3 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-34
+22:20:21.953 -> [MQTT] -> traffic/esp32-01/status (696 B, id=23948) evt-status-boot-ee13583fbe84-34-yellow_started
+22:20:22.368 -> [MQTT] -> traffic/esp32-01/ack (449 B, id=12383) evt-ack-plan-boot-ee13583fbe84-35
+22:20:22.368 -> [PLAN] plan-boot-ee13583fbe84-35 turn=35 -> DITERIMA (accepted_candidate) response=1410 ms
+22:20:24.912 -> [MQTT] -> traffic/esp32-01/status (809 B, id=23870) evt-status-boot-ee13583fbe84-34-turn_locked
+22:20:24.958 -> [LOCK] Giliran 35 fase B: plan-boot-ee13583fbe84-35
+22:20:24.958 -> [909030 ms] Giliran 34 Fase B | SEMUA_MERAH | target=1 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-34
+22:20:24.958 -> [MQTT] -> traffic/esp32-01/status (699 B, id=61558) evt-status-boot-ee13583fbe84-34-all_red_started
+22:20:25.959 -> [910031 ms] Giliran 34 Fase B | KUNING SIAP | target=3 dtk | mode=TRANSISI | plan=-
+22:20:28.966 -> [913032 ms] Giliran 35 Fase B | HIJAU | target=17 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-35
+22:20:28.966 -> [MQTT] -> traffic/esp32-01/status (694 B, id=12911) evt-status-boot-ee13583fbe84-35-green_started
+22:20:44.926 -> [MQTT] -> traffic/esp32-01/trigger (375 B, id=43069) evt-trigger-boot-ee13583fbe84-36
+22:20:45.970 -> [930033 ms] Giliran 35 Fase B | KUNING | target=3 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-35
+22:20:45.970 -> [MQTT] -> traffic/esp32-01/status (696 B, id=65201) evt-status-boot-ee13583fbe84-35-yellow_started
+22:20:46.428 -> [MQTT] -> traffic/esp32-01/ack (449 B, id=58699) evt-ack-plan-boot-ee13583fbe84-36
+22:20:46.474 -> [PLAN] plan-boot-ee13583fbe84-36 turn=36 -> DITERIMA (accepted_candidate) response=1499 ms
+22:20:48.927 -> [MQTT] -> traffic/esp32-01/status (809 B, id=12543) evt-status-boot-ee13583fbe84-35-turn_locked
+22:20:48.964 -> [LOCK] Giliran 36 fase C: plan-boot-ee13583fbe84-36
+22:20:48.964 -> [933046 ms] Giliran 35 Fase C | SEMUA_MERAH | target=1 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-35
+22:20:48.964 -> [MQTT] -> traffic/esp32-01/status (699 B, id=14431) evt-status-boot-ee13583fbe84-35-all_red_started
+22:20:49.982 -> [934047 ms] Giliran 35 Fase C | KUNING SIAP | target=3 dtk | mode=TRANSISI | plan=-
+22:20:52.953 -> [937048 ms] Giliran 36 Fase C | HIJAU | target=16 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-36
+22:20:52.953 -> [MQTT] -> traffic/esp32-01/status (689 B, id=56436) evt-status-boot-ee13583fbe84-36-green_started

@@ -1,0 +1,23 @@
+turn_id,phase,response_ms,green_s,ack_accepted,green_started_mode,sesi_uji
+441,C,988,15,True,adaptive,sebelum gangguan
+443,B,1725,17,True,adaptive,sebelum gangguan
+448,A,1417,14,True,adaptive,sebelum gangguan
+450,C,1261,15,True,adaptive,sebelum gangguan
+451,A,1365,14,True,adaptive,sebelum gangguan
+453,C,1334,15,True,adaptive,sebelum gangguan
+457,A,1748,14,True,adaptive,sebelum gangguan
+459,C,1248,15,True,adaptive,sebelum gangguan
+460,A,1458,14,True,adaptive,sebelum gangguan
+462,C,582,15,True,adaptive,sebelum gangguan
+463,A,1197,14,True,adaptive,sebelum gangguan
+466,A,1905,14,True,adaptive,sebelum gangguan
+470,B,1085,17,True,adaptive,sebelum gangguan
+471,C,672,15,True,adaptive,sebelum gangguan
+472,A,1596,14,True,adaptive,sebelum gangguan
+473,B,1785,17,True,adaptive,sebelum gangguan
+474,C,1887,15,True,adaptive,sebelum gangguan
+475,A,803,14,True,adaptive,sebelum gangguan
+476,B,988,17,True,adaptive,sebelum gangguan
+478,A,1881,14,True,adaptive,sebelum gangguan
+664,A,985,14,True,adaptive,setelah pemulihan
+667,A,1075,14,True,adaptive,setelah pemulihan

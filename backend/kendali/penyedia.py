@@ -163,6 +163,19 @@ def buat_penyedia_ai(cfg_ai, kamera):
                                       agnostic_nms=cfg_ai.get('agnostic_nms', True))
     detektor = DetektorKendaraan(_env_wajib(cfg_ai['weights_env']), pengaturan,
                                  expected_sha256=_env_wajib(cfg_ai['weights_sha256_env']))
+    # WARMUP_YOLO_GPU_LOKAL
+    if pengaturan.device != 'cpu':
+        import numpy as np
+        import time
+        log.info('Warm-up YOLO GPU dimulai...')
+        for h, w in [(720, 1280), (1080, 1920)]:
+            frame_uji = np.zeros((h, w, 3), dtype=np.uint8)
+            start = time.perf_counter()
+            detektor.deteksi(frame_uji)
+            elapsed = (time.perf_counter() - start) * 1000
+            log.info('Warm-up %sx%s: %.2f ms', w, h, elapsed)
+        log.info('Warm-up YOLO GPU selesai.')
+
     model_version = cfg_ai.get('model_version') or f'yolo-sha256-{detektor.weights_sha256[:12]}'
     media = PenyimpananMediaCCTV(_root_media())
     kamera_lokal = {kam['camera_id']: kam for kam in kamera['cameras'].values()}
@@ -175,7 +188,7 @@ def buat_penyedia_ai(cfg_ai, kamera):
     try:
         for camera_id, kam in kamera_lokal.items():
             pembaca[camera_id] = PembacaCCTV.buka(
-                camera_id, _env_wajib(kam['source_env']), kam['expected_size'])
+                camera_id, _env_wajib(kam['source_env']), kam['expected_size'], open_timeout_ms=15000, read_timeout_ms=15000)
     except Exception:
         for p in pembaca.values():
             p.tutup()
