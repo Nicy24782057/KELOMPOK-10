@@ -33,7 +33,7 @@ onMounted(async () => {
 
 const ringkas = computed(() => {
   const ada = kamera.value.filter((k) => k.ringkasan?.kondisi === 'data_tersedia')
-  const hitung = { rendah: 0, sedang: 0, tinggi: 0 }
+  const hitung = { singkat: 0, rendah: 0, sedang: 0, tinggi: 0 }
   ada.forEach((k) => { if (hitung[k.ringkasan.kategori] !== undefined) hitung[k.ringkasan.kategori]++ })
   const hijau = ada.map((k) => k.ringkasan.rekomendasi_hijau_s).filter((x) => x != null)
   const aktif = kamera.value.filter((k) => k.snapshot?.status_sumber === 'aktif').length

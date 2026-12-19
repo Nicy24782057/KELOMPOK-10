@@ -252,6 +252,16 @@ class UjiMeasurementTidakSah(DasarUji):
     def test_nol_kendaraan_valid_tetap_membentuk_plan(self):
         pubs = self.ukur_dengan(vehicle_count=0, density_k=0.0,
                                 class_counts={'car': 0, 'motorcycle': 0, 'bus': 0, 'truck': 0})
+        self.assertEqual((pubs[0].pesan['category'], pubs[0].pesan['green_s']), ('singkat', 8))
+
+    def test_lima_kendaraan_menghasilkan_plan_singkat(self):
+        pubs = self.ukur_dengan(vehicle_count=5, density_k=5000/18,
+            class_counts={'car': 5, 'motorcycle': 0, 'bus': 0, 'truck': 0})
+        self.assertEqual((pubs[0].pesan['category'], pubs[0].pesan['green_s']), ('singkat', 8))
+
+    def test_enam_kendaraan_kembali_ke_klaster(self):
+        pubs = self.ukur_dengan(vehicle_count=6, density_k=6000/18,
+            class_counts={'car': 6, 'motorcycle': 0, 'bus': 0, 'truck': 0})
         self.assertEqual((pubs[0].pesan['category'], pubs[0].pesan['green_s']), ('rendah', 14))
 
 

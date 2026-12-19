@@ -18,6 +18,7 @@ _ALASAN_FRAME = {
     "gagal_membaca_atau_mendekode": "decode_failed",
     "dimensi_frame_berubah": "frame_dimension_mismatch",
     "umur_frame_di_luar_batas": "frame_stale",
+    "video_selesai": "video_selesai",
 }
 
 

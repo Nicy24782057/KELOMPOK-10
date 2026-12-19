@@ -13,9 +13,7 @@
 #include <freertos/task.h>
 
 // =====================================
-// JARINGAN (S05-W10-T03/T04)
-// rahasia.h berisi WiFi, akun MQTT, URI broker, dan CA (tidak di-commit).
-// Tanpa rahasia.h firmware tetap berjalan sebagai statis lokal murni.
+// JARINGAN
 // =====================================
 
 #if __has_include("rahasia.h")
@@ -25,18 +23,20 @@
 #include <mqtt_client.h>
 #else
 #define JARINGAN_AKTIF 0
-#warning "rahasia.h tidak ada: firmware dibangun tanpa WiFi/MQTT (statis lokal saja)."
+#warning "rahasia.h tidak ada: firmware berjalan statis lokal."
 #endif
 
 // =====================================
-// IDENTITAS & VERSI KONFIGURASI LOKAL
-// Acuan: configs/control.json (S04-W09-T04)
+// IDENTITAS & VERSI KONFIGURASI
 // =====================================
 
 constexpr char CONTROLLER_ID[] = "esp32-01";
-constexpr char LOCAL_STATIC_CONFIG_VERSION[] = "s04-w09-t02-draft-v2";
-// control_config_version pada kontrak MQTT; wajib sama dengan backend.
-constexpr char CONTROL_CONFIG_VERSION[] = "s04-w09-t02-draft-v2";
+
+constexpr char LOCAL_STATIC_CONFIG_VERSION[] =
+    "s05-replay-draft-v3";
+
+constexpr char CONTROL_CONFIG_VERSION[] =
+    "s05-replay-draft-v3";
 
 constexpr char TOPIC_TRIGGER[] = "traffic/esp32-01/trigger";
 constexpr char TOPIC_PLAN[] = "traffic/esp32-01/plan";
@@ -44,8 +44,7 @@ constexpr char TOPIC_ACK[] = "traffic/esp32-01/ack";
 constexpr char TOPIC_STATUS[] = "traffic/esp32-01/status";
 
 // =====================================
-// KONFIGURASI GPIO & DURASI STATIS LOKAL
-// Urutan pin: MERAH, KUNING, HIJAU
+// KONFIGURASI GPIO & DURASI STATIS
 // =====================================
 
 struct Phase {
@@ -62,18 +61,30 @@ constexpr int64_t SECOND = 1000000;
 constexpr int64_t GREEN_MIN_DURATION = 5 * SECOND;
 constexpr int64_t GREEN_MAX_DURATION = 40 * SECOND;
 
+// Urutan GPIO: MERAH, KUNING, HIJAU
 constexpr Phase phases[] = {
-  {'A', 17, 18, 19, 27 * SECOND, "s04-w09-t02-draft-v2-A"},
-  {'B', 21, 22, 23, 18 * SECOND, "s04-w09-t02-draft-v2-B"},
-  {'C', 25, 26, 27, 12 * SECOND, "s04-w09-t02-draft-v2-C"}
+  {'A', 17, 18, 19, 13 * SECOND,
+   "s05-replay-draft-v3-A"},
+
+  {'B', 21, 22, 23, 13 * SECOND,
+   "s05-replay-draft-v3-B"},
+
+  {'C', 25, 26, 27, 13 * SECOND,
+   "s05-replay-draft-v3-C"}
 };
 
 constexpr size_t PHASE_COUNT = 3;
 
+// Kuning setelah hijau
 constexpr int64_t YELLOW_DURATION = 3 * SECOND;
+
+// Semua lampu merah
 constexpr int64_t ALL_RED_DURATION = 1 * SECOND;
 
-// Pemicu pada sisa hijau 1 detik; target respons 3 detik (configs/control.json timing).
+// Kuning sebelum hijau
+constexpr int64_t PRE_GREEN_DURATION = 3 * SECOND;
+
+// Trigger YOLO ketika hijau tersisa 1 detik
 constexpr int64_t TRIGGER_REMAINING = 1 * SECOND;
 constexpr int64_t RESPONSE_TARGET_MS = 3000;
 
@@ -88,10 +99,10 @@ constexpr int OLED_SCL = 33;
 enum Stage {
   ALL_RED,
   GREEN,
-  YELLOW
+  YELLOW,
+  PRE_GREEN
 };
 
-// Kandidat rencana adaptif yang lolos validasi untuk giliran berikutnya.
 struct Candidate {
   bool valid;
   uint32_t turnId;
@@ -105,7 +116,6 @@ struct Candidate {
   int greenProposedS;
   int vehicleCount;
   float densityK;
-  // ACK pertama untuk plan ini dipertahankan pada duplikasi identik.
   int64_t ackResponseMs;
   int64_t ackReceivedMs;
 };
@@ -127,24 +137,27 @@ size_t currentPhase = 0;
 Stage currentStage = ALL_RED;
 int64_t deadline = 0;
 
-// Giliran aktif (0 = startup sebelum hijau pertama) dan data yang sedang dijalankan.
 uint32_t turnId = 0;
-Candidate running = {};      // valid=false berarti giliran aktif statis
-Candidate pending = {};      // kandidat untuk giliran turnId + 1
-bool turnLocked = false;     // keputusan giliran berikutnya sudah dikunci
-bool triggerSent = false;    // trigger giliran turnId + 1 sudah dikirim
+
+Candidate running = {};
+Candidate pending = {};
+
+bool turnLocked = true;
+bool triggerSent = false;
+
 int64_t triggerSentMs = -1;
 
 char sessionId[24];
 
 QueueHandle_t oledQueue = nullptr;
+
 uint32_t lastRemaining = UINT32_MAX;
 
 volatile bool wifiConnected = false;
 volatile bool mqttConnected = false;
 
 // =====================================
-// UTILITAS WAKTU & JSON
+// UTILITAS WAKTU DAN JSON
 // =====================================
 
 int64_t monoMs() {
@@ -155,28 +168,50 @@ char phaseAfter(size_t index) {
   return phases[(index + 1) % PHASE_COUNT].name;
 }
 
-// event_ts RFC3339 UTC bila jam NTP sudah sinkron; selain itu null (kontrak §3).
 void setEventTs(JsonDocument &doc) {
   struct timeval tv;
   gettimeofday(&tv, nullptr);
+
   if (tv.tv_sec < 1700000000) {
     doc["event_ts"] = nullptr;
     return;
   }
+
   struct tm utc;
   gmtime_r(&tv.tv_sec, &utc);
+
   char buf[32];
-  size_t n = strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &utc);
-  snprintf(buf + n, sizeof(buf) - n, ".%03ldZ", static_cast<long>(tv.tv_usec / 1000));
+
+  size_t n = strftime(
+    buf,
+    sizeof(buf),
+    "%Y-%m-%dT%H:%M:%S",
+    &utc
+  );
+
+  snprintf(
+    buf + n,
+    sizeof(buf) - n,
+    ".%03ldZ",
+    static_cast<long>(tv.tv_usec / 1000)
+  );
+
   doc["event_ts"] = buf;
 }
 
-void fillEnvelope(JsonDocument &doc, const char *type, const char *eventId, uint32_t turn) {
+void fillEnvelope(
+  JsonDocument &doc,
+  const char *type,
+  const char *eventId,
+  uint32_t turn
+) {
   doc["schema_version"] = "1.0";
   doc["message_type"] = type;
   doc["example_only"] = false;
   doc["event_id"] = eventId;
+
   setEventTs(doc);
+
   doc["controller_id"] = CONTROLLER_ID;
   doc["session_id"] = sessionId;
   doc["turn_id"] = turn;
@@ -184,8 +219,7 @@ void fillEnvelope(JsonDocument &doc, const char *type, const char *eventId, uint
 }
 
 // =====================================
-// MQTT (esp-mqtt bawaan ESP-IDF)
-// Publish memakai enqueue: tidak memblokir loop lampu; dikirim task MQTT dengan QoS 1.
+// MQTT
 // =====================================
 
 #if JARINGAN_AKTIF
@@ -196,369 +230,1101 @@ struct PlanMessage {
 };
 
 esp_mqtt_client_handle_t mqttClient = nullptr;
+
 QueueHandle_t planQueue = nullptr;
+
 volatile bool needConnectStatus = false;
+
 bool startupSent = false;
+
 uint32_t reconnectCount = 0;
 
-void publishJson(const char *topic, JsonDocument &doc) {
+void publishJson(
+  const char *topic,
+  JsonDocument &doc
+) {
   char buf[1024];
-  size_t len = serializeJson(doc, buf, sizeof(buf));
+
+  size_t len = serializeJson(
+    doc,
+    buf,
+    sizeof(buf)
+  );
+
   if (len == 0 || len >= sizeof(buf)) {
-    Serial.printf("[MQTT] pesan %s terlalu besar, tidak dikirim\n", topic);
+    Serial.printf(
+      "[MQTT] pesan %s terlalu besar, tidak dikirim\n",
+      topic
+    );
     return;
   }
+
   if (!mqttConnected || mqttClient == nullptr) {
-    Serial.printf("[MQTT] offline, dilewati: %s\n", topic);
+    Serial.printf(
+      "[MQTT] offline, dilewati: %s\n",
+      topic
+    );
     return;
   }
-  int id = esp_mqtt_client_enqueue(mqttClient, topic, buf, len, 1, 0, true);
-  Serial.printf("[MQTT] -> %s (%u B, id=%d) %s\n", topic, static_cast<unsigned>(len), id,
-                doc["event_id"].as<const char *>());
+
+  int id = esp_mqtt_client_enqueue(
+    mqttClient,
+    topic,
+    buf,
+    len,
+    1,
+    0,
+    true
+  );
+
+  Serial.printf(
+    "[MQTT] -> %s (%u B, id=%d) %s\n",
+    topic,
+    static_cast<unsigned>(len),
+    id,
+    doc["event_id"].as<const char *>()
+  );
 }
 
-void mqttEvent(void *, esp_event_base_t, int32_t eventId, void *eventData) {
-  auto *e = static_cast<esp_mqtt_event_handle_t>(eventData);
-  switch (static_cast<esp_mqtt_event_id_t>(eventId)) {
+void mqttEvent(
+  void *,
+  esp_event_base_t,
+  int32_t eventId,
+  void *eventData
+) {
+  auto *e =
+    static_cast<esp_mqtt_event_handle_t>(eventData);
+
+  switch (
+    static_cast<esp_mqtt_event_id_t>(eventId)
+  ) {
+
     case MQTT_EVENT_CONNECTED:
+
       mqttConnected = true;
-      esp_mqtt_client_subscribe_single(mqttClient, TOPIC_PLAN, 1);
+
+      esp_mqtt_client_subscribe_single(
+        mqttClient,
+        TOPIC_PLAN,
+        1
+      );
+
       needConnectStatus = true;
+
       break;
+
     case MQTT_EVENT_DISCONNECTED:
+
       mqttConnected = false;
+
       break;
+
     case MQTT_EVENT_DATA:
-      // Plan utuh saja; payload terpotong (lebih besar dari buffer) diabaikan.
-      if (e->current_data_offset == 0 && e->data_len == e->total_data_len &&
-          e->data_len < static_cast<int>(sizeof(PlanMessage::data)) &&
-          e->topic_len == static_cast<int>(strlen(TOPIC_PLAN)) &&
-          strncmp(e->topic, TOPIC_PLAN, e->topic_len) == 0) {
+
+      if (
+        e->current_data_offset == 0 &&
+        e->data_len == e->total_data_len &&
+        e->data_len <
+          static_cast<int>(sizeof(PlanMessage::data)) &&
+        e->topic_len ==
+          static_cast<int>(strlen(TOPIC_PLAN)) &&
+        strncmp(
+          e->topic,
+          TOPIC_PLAN,
+          e->topic_len
+        ) == 0
+      ) {
         PlanMessage msg;
+
         msg.len = e->data_len;
-        memcpy(msg.data, e->data, e->data_len);
+
+        memcpy(
+          msg.data,
+          e->data,
+          e->data_len
+        );
+
         msg.data[msg.len] = '\0';
-        if (xQueueSend(planQueue, &msg, 0) != pdTRUE) {
-          Serial.println("[MQTT] antrean plan penuh, plan dibuang");
+
+        if (
+          xQueueSend(
+            planQueue,
+            &msg,
+            0
+          ) != pdTRUE
+        ) {
+          Serial.println(
+            "[MQTT] antrean plan penuh, plan dibuang"
+          );
         }
       }
+
       break;
+
     case MQTT_EVENT_ERROR:
-      Serial.println("[MQTT] error koneksi/TLS");
+
+      Serial.println(
+        "[MQTT] error koneksi/TLS"
+      );
+
       break;
+
     default:
       break;
   }
 }
 
-void wifiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
-  if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP) {
+void wifiEvent(
+  WiFiEvent_t event,
+  WiFiEventInfo_t info
+) {
+  if (
+    event == ARDUINO_EVENT_WIFI_STA_GOT_IP
+  ) {
+
     wifiConnected = true;
-    Serial.printf("[WiFi] terhubung, IP %s, gateway %s\n", WiFi.localIP().toString().c_str(),
-                  WiFi.gatewayIP().toString().c_str());
-  } else if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
-    // Alasan umum: 201 NO_AP_FOUND (SSID/5 GHz), 15/204 handshake/password salah, 202 AUTH_FAIL.
+
+    Serial.printf(
+      "[WiFi] terhubung, IP %s, gateway %s\n",
+      WiFi.localIP().toString().c_str(),
+      WiFi.gatewayIP().toString().c_str()
+    );
+
+  } else if (
+    event ==
+    ARDUINO_EVENT_WIFI_STA_DISCONNECTED
+  ) {
+
     static uint8_t lastReason = 0;
-    uint8_t reason = info.wifi_sta_disconnected.reason;
-    if (wifiConnected || reason != lastReason) {
-      Serial.printf("[WiFi] terputus/gagal: alasan %u (%s)\n", reason,
-                    WiFi.disconnectReasonName(static_cast<wifi_err_reason_t>(reason)));
+
+    uint8_t reason =
+      info.wifi_sta_disconnected.reason;
+
+    if (
+      wifiConnected ||
+      reason != lastReason
+    ) {
+
+      Serial.printf(
+        "[WiFi] terputus/gagal: alasan %u (%s)\n",
+        reason,
+        WiFi.disconnectReasonName(
+          static_cast<wifi_err_reason_t>(reason)
+        )
+      );
     }
+
     lastReason = reason;
     wifiConnected = false;
   }
 }
 
 void startNetwork() {
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(true);
-  WiFi.onEvent(wifiEvent);
-  Serial.printf("[WiFi] menyambung ke \"%s\" ...\n", WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  configTime(0, 0, "pool.ntp.org", "time.google.com");
 
-  planQueue = xQueueCreate(4, sizeof(PlanMessage));
+  WiFi.mode(WIFI_STA);
+
+  WiFi.setAutoReconnect(true);
+
+  WiFi.onEvent(wifiEvent);
+
+  Serial.printf(
+    "[WiFi] menyambung ke \"%s\" ...\n",
+    WIFI_SSID
+  );
+
+  WiFi.begin(
+    WIFI_SSID,
+    WIFI_PASSWORD
+  );
+
+  configTime(
+    0,
+    0,
+    "pool.ntp.org",
+    "time.google.com"
+  );
+
+  planQueue = xQueueCreate(
+    4,
+    sizeof(PlanMessage)
+  );
 
   esp_mqtt_client_config_t cfg = {};
+
   cfg.broker.address.uri = MQTT_URI;
-  cfg.broker.verification.certificate = MQTT_CA_PEM;
+
+  cfg.broker.verification.certificate =
+    MQTT_CA_PEM;
+
 #ifdef MQTT_TLS_COMMON_NAME
-  cfg.broker.verification.common_name = MQTT_TLS_COMMON_NAME;
+
+  cfg.broker.verification.common_name =
+    MQTT_TLS_COMMON_NAME;
+
 #endif
-  cfg.credentials.username = MQTT_USERNAME;
-  cfg.credentials.client_id = CONTROLLER_ID;
-  cfg.credentials.authentication.password = MQTT_PASSWORD;
+
+  cfg.credentials.username =
+    MQTT_USERNAME;
+
+  cfg.credentials.client_id =
+    CONTROLLER_ID;
+
+  cfg.credentials.authentication.password =
+    MQTT_PASSWORD;
+
   cfg.session.keepalive = 15;
+
   cfg.session.disable_clean_session = false;
+
   cfg.network.reconnect_timeout_ms = 3000;
+
   cfg.network.timeout_ms = 5000;
+
   cfg.buffer.size = 1024;
 
   mqttClient = esp_mqtt_client_init(&cfg);
-  esp_mqtt_client_register_event(mqttClient, MQTT_EVENT_ANY, mqttEvent, nullptr);
+
+  esp_mqtt_client_register_event(
+    mqttClient,
+    MQTT_EVENT_ANY,
+    mqttEvent,
+    nullptr
+  );
+
   esp_mqtt_client_start(mqttClient);
-  Serial.printf("[MQTT] broker %s, sesi %s\n", MQTT_URI, sessionId);
+
+  Serial.printf(
+    "[MQTT] broker %s, sesi %s\n",
+    MQTT_URI,
+    sessionId
+  );
 }
 
 #else
 
-void publishJson(const char *, JsonDocument &) {}
+void publishJson(
+  const char *,
+  JsonDocument &
+) {}
 
 #endif
 
 // =====================================
-// STATUS, TRIGGER, ACK
+// STATUS, TRIGGER DAN ACK
 // =====================================
 
 const char *lampState(Stage stage) {
-  return stage == GREEN ? "green" : stage == YELLOW ? "yellow" : "all_red";
+
+  switch (stage) {
+
+    case GREEN:
+      return "green";
+
+    case YELLOW:
+      return "yellow";
+
+    case ALL_RED:
+      return "all_red";
+
+    case PRE_GREEN:
+      return "pre_green";
+  }
+
+  return "all_red";
 }
 
 uint32_t remainingSeconds() {
-  int64_t remainingUs = deadline - esp_timer_get_time();
-  return remainingUs > 0 ? (remainingUs + SECOND - 1) / SECOND : 0;
+
+  int64_t remainingUs =
+    deadline - esp_timer_get_time();
+
+  return remainingUs > 0
+    ? (remainingUs + SECOND - 1) / SECOND
+    : 0;
 }
 
-// Data plan aktif (adaptif) atau null + versi statis lokal (kontrak §4.5).
+// =====================================
+// DATA MODE ADAPTIF ATAU STATIS
+// =====================================
+
 void fillRunningData(JsonDocument &doc) {
+
   if (running.valid) {
+
     doc["mode"] = "adaptive";
-    doc["plan_id"] = running.planId;
-    doc["measurement_id"] = running.measurementId;
-    doc["vehicle_count"] = running.vehicleCount;
-    doc["density_k"] = running.densityK;
-    doc["density_unit"] = "kendaraan/km/lajur";
-    doc["category"] = running.category;
-    doc["config_version"] = running.configVersion;
-    doc["parameter_version"] = running.parameterVersion;
+
+    doc["plan_id"] =
+      running.planId;
+
+    doc["measurement_id"] =
+      running.measurementId;
+
+    doc["vehicle_count"] =
+      running.vehicleCount;
+
+    doc["density_k"] =
+      running.densityK;
+
+    doc["density_unit"] =
+      "kendaraan/km/lajur";
+
+    doc["category"] =
+      running.category;
+
+    doc["config_version"] =
+      running.configVersion;
+
+    doc["parameter_version"] =
+      running.parameterVersion;
+
   } else {
-    doc["mode"] = turnId == 0 ? nullptr : "static";
+
+    doc["mode"] =
+      turnId == 0 ? nullptr : "static";
+
     doc["plan_id"] = nullptr;
+
     doc["measurement_id"] = nullptr;
+
     doc["vehicle_count"] = nullptr;
+
     doc["density_k"] = nullptr;
-    doc["density_unit"] = "kendaraan/km/lajur";
+
+    doc["density_unit"] =
+      "kendaraan/km/lajur";
+
     doc["category"] = nullptr;
+
     doc["config_version"] = nullptr;
+
     doc["parameter_version"] = nullptr;
+
     if (turnId > 0) {
-      doc["local_static_config_version"] = LOCAL_STATIC_CONFIG_VERSION;
+
+      doc["local_static_config_version"] =
+        LOCAL_STATIC_CONFIG_VERSION;
     }
   }
 }
 
-void publishStatus(const char *event, uint32_t seq = 0) {
+void publishStatus(
+  const char *event,
+  uint32_t seq = 0
+) {
+
+  // PRE_GREEN adalah transisi lokal.
+  if (currentStage == PRE_GREEN) return;
+
   JsonDocument doc;
+
   char eventId[96];
+
   if (seq > 0) {
-    snprintf(eventId, sizeof(eventId), "evt-status-%s-%lu-%s-%lu", sessionId,
-             static_cast<unsigned long>(turnId), event, static_cast<unsigned long>(seq));
+
+    snprintf(
+      eventId,
+      sizeof(eventId),
+      "evt-status-%s-%lu-%s-%lu",
+      sessionId,
+      static_cast<unsigned long>(turnId),
+      event,
+      static_cast<unsigned long>(seq)
+    );
+
   } else {
-    snprintf(eventId, sizeof(eventId), "evt-status-%s-%lu-%s", sessionId,
-             static_cast<unsigned long>(turnId), event);
+
+    snprintf(
+      eventId,
+      sizeof(eventId),
+      "evt-status-%s-%lu-%s",
+      sessionId,
+      static_cast<unsigned long>(turnId),
+      event
+    );
   }
-  fillEnvelope(doc, "status", eventId, turnId);
+
+  fillEnvelope(
+    doc,
+    "status",
+    eventId,
+    turnId
+  );
+
   if (turnId == 0) {
+
     doc["phase"] = nullptr;
+
   } else {
-    // Saat merah bersama currentPhase sudah menunjuk fase berikutnya, tetapi status
-    // masih milik giliran yang baru berakhir (kontrak §4.5).
-    size_t idx = currentStage == ALL_RED ? (currentPhase + PHASE_COUNT - 1) % PHASE_COUNT
-                                         : currentPhase;
-    char ph[2] = {phases[idx].name, '\0'};
+
+    size_t idx = currentStage == ALL_RED
+
+      ? (currentPhase + PHASE_COUNT - 1)
+        % PHASE_COUNT
+
+      : currentPhase;
+
+    char ph[2] = {
+      phases[idx].name,
+      '\0'
+    };
+
     doc["phase"] = ph;
   }
-  doc["lamp_state"] = lampState(currentStage);
-  doc["remaining_s"] = remainingSeconds();
+
+  doc["lamp_state"] =
+    lampState(currentStage);
+
+  doc["remaining_s"] =
+    remainingSeconds();
+
   doc["event"] = event;
-  doc["esp_monotonic_ms"] = monoMs();
+
+  doc["esp_monotonic_ms"] =
+    monoMs();
+
   fillRunningData(doc);
 
   if (strcmp(event, "turn_locked") == 0) {
-    char next[2] = {phaseAfter(currentPhase), '\0'};
-    doc["locked_next_turn_id"] = turnId + 1;
-    doc["locked_next_phase"] = next;
-    doc["locked_mode"] = pending.valid ? "adaptive" : "static";
+
+    char next[2] = {
+      phaseAfter(currentPhase),
+      '\0'
+    };
+
+    doc["locked_next_turn_id"] =
+      turnId + 1;
+
+    doc["locked_next_phase"] =
+      next;
+
+    doc["locked_mode"] =
+      pending.valid
+      ? "adaptive"
+      : "static";
+
     if (pending.valid) {
-      doc["locked_plan_id"] = pending.planId;
+
+      doc["locked_plan_id"] =
+        pending.planId;
+
     } else {
-      doc["locked_plan_id"] = nullptr;
+
+      doc["locked_plan_id"] =
+        nullptr;
     }
   }
-  publishJson(TOPIC_STATUS, doc);
+
+  publishJson(
+    TOPIC_STATUS,
+    doc
+  );
 }
+
+// =====================================
+// TRIGGER YOLO
+// =====================================
 
 void publishTrigger() {
+
   JsonDocument doc;
+
   char eventId[80];
+
   uint32_t next = turnId + 1;
-  snprintf(eventId, sizeof(eventId), "evt-trigger-%s-%lu", sessionId, static_cast<unsigned long>(next));
-  fillEnvelope(doc, "trigger", eventId, next);
-  char cur[2] = {phases[currentPhase].name, '\0'};
-  char nxt[2] = {phaseAfter(currentPhase), '\0'};
+
+  snprintf(
+    eventId,
+    sizeof(eventId),
+    "evt-trigger-%s-%lu",
+    sessionId,
+    static_cast<unsigned long>(next)
+  );
+
+  fillEnvelope(
+    doc,
+    "trigger",
+    eventId,
+    next
+  );
+
+  char cur[2] = {
+    phases[currentPhase].name,
+    '\0'
+  };
+
+  char nxt[2] = {
+    phaseAfter(currentPhase),
+    '\0'
+  };
+
   doc["current_phase"] = cur;
+
   doc["next_phase"] = nxt;
+
   doc["current_turn_id"] = turnId;
-  doc["remaining_s"] = TRIGGER_REMAINING / SECOND;
+
+  doc["remaining_s"] =
+    TRIGGER_REMAINING / SECOND;
+
   triggerSentMs = monoMs();
-  doc["esp_monotonic_ms"] = triggerSentMs;
-  publishJson(TOPIC_TRIGGER, doc);
+
+  doc["esp_monotonic_ms"] =
+    triggerSentMs;
+
+  publishJson(
+    TOPIC_TRIGGER,
+    doc
+  );
 }
 
-void publishAck(uint32_t turn, const char *planId, const char *phase, bool accepted,
-                const char *reason, int64_t responseMs, int64_t receivedMs) {
+// =====================================
+// ACK RENCANA BACKEND
+// =====================================
+
+void publishAck(
+  uint32_t turn,
+  const char *planId,
+  const char *phase,
+  bool accepted,
+  const char *reason,
+  int64_t responseMs,
+  int64_t receivedMs
+) {
+
   JsonDocument doc;
+
   char eventId[96];
-  snprintf(eventId, sizeof(eventId), "evt-ack-%s", planId);
-  fillEnvelope(doc, "ack", eventId, turn);
+
+  snprintf(
+    eventId,
+    sizeof(eventId),
+    "evt-ack-%s",
+    planId
+  );
+
+  fillEnvelope(
+    doc,
+    "ack",
+    eventId,
+    turn
+  );
+
   doc["plan_id"] = planId;
+
   if (phase != nullptr) {
+
     doc["phase"] = phase;
+
   } else {
+
     doc["phase"] = nullptr;
   }
+
   doc["accepted"] = accepted;
+
   doc["reason"] = reason;
+
   if (responseMs >= 0) {
-    doc["response_ms"] = responseMs;
+
+    doc["response_ms"] =
+      responseMs;
+
   } else {
-    doc["response_ms"] = nullptr;
+
+    doc["response_ms"] =
+      nullptr;
   }
+
   if (accepted && responseMs >= 0) {
-    doc["response_target_met"] = responseMs <= RESPONSE_TARGET_MS;
+
+    doc["response_target_met"] =
+      responseMs <= RESPONSE_TARGET_MS;
+
   } else {
-    doc["response_target_met"] = nullptr;
+
+    doc["response_target_met"] =
+      nullptr;
   }
-  doc["esp_received_monotonic_ms"] = receivedMs;
-  publishJson(TOPIC_ACK, doc);
-  Serial.printf("[PLAN] %s turn=%lu -> %s (%s) response=%lld ms\n", planId,
-                static_cast<unsigned long>(turn), accepted ? "DITERIMA" : "DITOLAK", reason,
-                static_cast<long long>(responseMs));
+
+  doc["esp_received_monotonic_ms"] =
+    receivedMs;
+
+  publishJson(
+    TOPIC_ACK,
+    doc
+  );
+
+  Serial.printf(
+    "[PLAN] %s turn=%lu -> %s (%s) response=%lld ms\n",
+    planId,
+    static_cast<unsigned long>(turn),
+    accepted ? "DITERIMA" : "DITOLAK",
+    reason,
+    static_cast<long long>(responseMs)
+  );
 }
 
 // =====================================
-// VALIDASI PLAN (kontrak §4.3 dan §5)
+// VALIDASI PLAN
 // =====================================
 
-bool copyStr(JsonVariantConst v, char *dst, size_t size) {
-  if (!v.is<const char *>()) return false;
-  const char *s = v.as<const char *>();
-  if (s[0] == '\0' || strlen(s) >= size) return false;
+bool copyStr(
+  JsonVariantConst v,
+  char *dst,
+  size_t size
+) {
+
+  if (!v.is<const char *>()) {
+    return false;
+  }
+
+  const char *s =
+    v.as<const char *>();
+
+  if (
+    s[0] == '\0' ||
+    strlen(s) >= size
+  ) {
+
+    return false;
+  }
+
   strcpy(dst, s);
+
   return true;
 }
 
 bool isNumber(JsonVariantConst v) {
-  return !v.is<bool>() && v.is<float>() && isfinite(v.as<float>());
+
+  return
+    !v.is<bool>() &&
+    v.is<float>() &&
+    isfinite(v.as<float>());
 }
 
-bool samePlan(const Candidate &c, const Candidate &p) {
-  return c.turnId == p.turnId && c.phase == p.phase && c.greenS == p.greenS &&
-         c.vehicleCount == p.vehicleCount && strcmp(c.measurementId, p.measurementId) == 0 &&
-         strcmp(c.category, p.category) == 0;
-}
+bool samePlan(
+  const Candidate &c,
+  const Candidate &p
+) {
 
-void handlePlan(const char *payload, size_t len) {
-  int64_t receivedMs = monoMs();
-  JsonDocument in;
-  if (deserializeJson(in, payload, len) != DeserializationError::Ok || !in.is<JsonObject>()) {
-    Serial.println("[PLAN] JSON tidak dapat diparse; ditolak lokal tanpa ACK");
-    return;
-  }
-  // Tanpa plan_id identitas tidak dapat diambil dengan aman: tidak ada ACK (kontrak §4.4).
-  Candidate p = {};
-  if (!copyStr(in["plan_id"], p.planId, sizeof(p.planId))) {
-    Serial.println("[PLAN] plan_id tidak ada/tidak sah; ditolak lokal tanpa ACK");
-    return;
-  }
-  uint32_t planTurn = in["turn_id"].is<uint32_t>() ? in["turn_id"].as<uint32_t>() : turnId + 1;
-  const char *phaseStr = in["phase"].is<const char *>() ? in["phase"].as<const char *>() : nullptr;
-  uint32_t next = turnId + 1;
-  int64_t responseMs = (triggerSent && planTurn == next && triggerSentMs >= 0)
-                       ? receivedMs - triggerSentMs : -1;
+  return
 
-  auto reject = [&](const char *reason) {
-    publishAck(planTurn, p.planId, phaseStr, false, reason, responseMs, receivedMs);
-  };
+    c.turnId == p.turnId &&
 
-  const char *schema = in["schema_version"].is<const char *>() ? in["schema_version"].as<const char *>() : "";
-  if (in["example_only"].is<bool>() == false || in["message_type"] != "plan" ||
-      !in["turn_id"].is<uint32_t>() || !in["session_id"].is<const char *>() ||
-      !in["controller_id"].is<const char *>() || strchr(schema, '.') == nullptr) {
-    return reject("malformed_payload");
-  }
-  if (schema[0] != '1' || schema[1] != '.') return reject("schema_unsupported");
-  if (in["example_only"].as<bool>()) return reject("example_payload");
-  if (in["controller_id"] != CONTROLLER_ID) return reject("controller_mismatch");
-  if (in["session_id"] != sessionId) return reject("session_mismatch");
-  if (in["control_config_version"] != CONTROL_CONFIG_VERSION) return reject("config_mismatch");
+    c.phase == p.phase &&
 
-  // Duplikat plan yang sudah diterima: pakai ACK awal; timer, kandidat, dan lock tetap.
-  if (pending.valid && strcmp(pending.planId, p.planId) == 0) {
-    if (!copyStr(in["measurement_id"], p.measurementId, sizeof(p.measurementId)) ||
-        !copyStr(in["category"], p.category, sizeof(p.category))) {
-      return reject("plan_id_conflict");
-    }
-    p.turnId = planTurn;
-    p.phase = phaseStr ? phaseStr[0] : '?';
-    p.greenS = in["green_s"].is<int>() ? in["green_s"].as<int>() : -1;
-    p.vehicleCount = in["vehicle_count"].is<int>() ? in["vehicle_count"].as<int>() : -1;
-    if (!samePlan(pending, p)) return reject("plan_id_conflict");
-    publishAck(pending.turnId, pending.planId, phaseStr, true, "accepted_candidate",
-               pending.ackResponseMs, pending.ackReceivedMs);
-    return;
-  }
+    c.greenS == p.greenS &&
 
-  if (planTurn != next) return reject("turn_mismatch");
-  if (turnLocked) return reject("turn_locked");
-  char expected[2] = {phaseAfter(currentPhase), '\0'};
-  if (phaseStr == nullptr || strcmp(phaseStr, expected) != 0) return reject("phase_mismatch");
+    c.vehicleCount == p.vehicleCount &&
 
-  if (!copyStr(in["measurement_id"], p.measurementId, sizeof(p.measurementId)) ||
-      !copyStr(in["category"], p.category, sizeof(p.category)) ||
-      !copyStr(in["config_version"], p.configVersion, sizeof(p.configVersion)) ||
-      !copyStr(in["parameter_version"], p.parameterVersion, sizeof(p.parameterVersion)) ||
-      in["green_s"].is<bool>() || !in["green_s"].is<int>() ||
-      in["green_proposed_s"].is<bool>() || !in["green_proposed_s"].is<int>() ||
-      in["vehicle_count"].is<bool>() || !in["vehicle_count"].is<int>() ||
-      in["vehicle_count"].as<int>() < 0 || !isNumber(in["density_k"]) ||
-      in["density_k"].as<float>() < 0 || in["density_unit"] != "kendaraan/km/lajur" ||
-      (strcmp(p.category, "rendah") != 0 && strcmp(p.category, "sedang") != 0 &&
-       strcmp(p.category, "tinggi") != 0)) {
-    return reject("invalid_value");
-  }
-  p.greenS = in["green_s"].as<int>();
-  p.greenProposedS = in["green_proposed_s"].as<int>();
-  if (p.greenS * SECOND < GREEN_MIN_DURATION || p.greenS * SECOND > GREEN_MAX_DURATION) {
-    return reject("duration_out_of_bounds");
-  }
-  if (pending.valid) return reject("candidate_already_set");
+    strcmp(
+      c.measurementId,
+      p.measurementId
+    ) == 0 &&
 
-  p.valid = true;
-  p.turnId = planTurn;
-  p.phase = expected[0];
-  p.vehicleCount = in["vehicle_count"].as<int>();
-  p.densityK = in["density_k"].as<float>();
-  p.ackResponseMs = responseMs;
-  p.ackReceivedMs = receivedMs;
-  pending = p;
-  publishAck(planTurn, p.planId, phaseStr, true, "accepted_candidate", responseMs, receivedMs);
+    strcmp(
+      c.category,
+      p.category
+    ) == 0;
 }
 
 // =====================================
-// VALIDASI PARAMETER STATIS LOKAL
+// TERIMA RENCANA DINAMIS
+// =====================================
+
+void handlePlan(
+  const char *payload,
+  size_t len
+) {
+
+  int64_t receivedMs = monoMs();
+
+  JsonDocument in;
+
+  if (
+    deserializeJson(
+      in,
+      payload,
+      len
+    ) != DeserializationError::Ok ||
+
+    !in.is<JsonObject>()
+  ) {
+
+    Serial.println(
+      "[PLAN] JSON tidak dapat diparse; ditolak lokal tanpa ACK"
+    );
+
+    return;
+  }
+
+  Candidate p = {};
+
+  if (
+    !copyStr(
+      in["plan_id"],
+      p.planId,
+      sizeof(p.planId)
+    )
+  ) {
+
+    Serial.println(
+      "[PLAN] plan_id tidak ada/tidak sah; ditolak lokal tanpa ACK"
+    );
+
+    return;
+  }
+
+  uint32_t planTurn =
+
+    in["turn_id"].is<uint32_t>()
+
+    ? in["turn_id"].as<uint32_t>()
+
+    : turnId + 1;
+
+  const char *phaseStr =
+
+    in["phase"].is<const char *>()
+
+    ? in["phase"].as<const char *>()
+
+    : nullptr;
+
+  uint32_t next = turnId + 1;
+
+  int64_t responseMs =
+
+    (
+      triggerSent &&
+      planTurn == next &&
+      triggerSentMs >= 0
+    )
+
+    ? receivedMs - triggerSentMs
+
+    : -1;
+
+  auto reject = [&](const char *reason) {
+
+    publishAck(
+      planTurn,
+      p.planId,
+      phaseStr,
+      false,
+      reason,
+      responseMs,
+      receivedMs
+    );
+  };
+
+  const char *schema =
+
+    in["schema_version"].is<const char *>()
+
+    ? in["schema_version"].as<const char *>()
+
+    : "";
+
+  if (
+
+    in["example_only"].is<bool>() == false ||
+
+    in["message_type"] != "plan" ||
+
+    !in["turn_id"].is<uint32_t>() ||
+
+    !in["session_id"].is<const char *>() ||
+
+    !in["controller_id"].is<const char *>() ||
+
+    strchr(schema, '.') == nullptr
+
+  ) {
+
+    return reject("malformed_payload");
+  }
+
+  if (
+    schema[0] != '1' ||
+    schema[1] != '.'
+  ) {
+
+    return reject("schema_unsupported");
+  }
+
+  if (
+    in["example_only"].as<bool>()
+  ) {
+
+    return reject("example_payload");
+  }
+
+  if (
+    in["controller_id"] != CONTROLLER_ID
+  ) {
+
+    return reject("controller_mismatch");
+  }
+
+  if (
+    in["session_id"] != sessionId
+  ) {
+
+    return reject("session_mismatch");
+  }
+
+  if (
+    in["control_config_version"] !=
+    CONTROL_CONFIG_VERSION
+  ) {
+
+    return reject("config_mismatch");
+  }
+
+  // ACK ulang untuk plan yang identik.
+  if (
+    pending.valid &&
+
+    strcmp(
+      pending.planId,
+      p.planId
+    ) == 0
+  ) {
+
+    if (
+
+      !copyStr(
+        in["measurement_id"],
+        p.measurementId,
+        sizeof(p.measurementId)
+      ) ||
+
+      !copyStr(
+        in["category"],
+        p.category,
+        sizeof(p.category)
+      )
+
+    ) {
+
+      return reject("plan_id_conflict");
+    }
+
+    p.turnId = planTurn;
+
+    p.phase =
+      phaseStr ? phaseStr[0] : '?';
+
+    p.greenS =
+
+      in["green_s"].is<int>()
+
+      ? in["green_s"].as<int>()
+
+      : -1;
+
+    p.vehicleCount =
+
+      in["vehicle_count"].is<int>()
+
+      ? in["vehicle_count"].as<int>()
+
+      : -1;
+
+    if (!samePlan(pending, p)) {
+
+      return reject("plan_id_conflict");
+    }
+
+    publishAck(
+      pending.turnId,
+      pending.planId,
+      phaseStr,
+      true,
+      "accepted_candidate",
+      pending.ackResponseMs,
+      pending.ackReceivedMs
+    );
+
+    return;
+  }
+
+  if (planTurn != next) {
+
+    return reject("turn_mismatch");
+  }
+
+  if (turnLocked) {
+
+    return reject("turn_locked");
+  }
+
+  char expected[2] = {
+    phaseAfter(currentPhase),
+    '\0'
+  };
+
+  if (
+
+    phaseStr == nullptr ||
+
+    strcmp(
+      phaseStr,
+      expected
+    ) != 0
+
+  ) {
+
+    return reject("phase_mismatch");
+  }
+
+  if (
+
+    !copyStr(
+      in["measurement_id"],
+      p.measurementId,
+      sizeof(p.measurementId)
+    ) ||
+
+    !copyStr(
+      in["category"],
+      p.category,
+      sizeof(p.category)
+    ) ||
+
+    !copyStr(
+      in["config_version"],
+      p.configVersion,
+      sizeof(p.configVersion)
+    ) ||
+
+    !copyStr(
+      in["parameter_version"],
+      p.parameterVersion,
+      sizeof(p.parameterVersion)
+    ) ||
+
+    in["green_s"].is<bool>() ||
+
+    !in["green_s"].is<int>() ||
+
+    in["green_proposed_s"].is<bool>() ||
+
+    !in["green_proposed_s"].is<int>() ||
+
+    in["vehicle_count"].is<bool>() ||
+
+    !in["vehicle_count"].is<int>() ||
+
+    in["vehicle_count"].as<int>() < 0 ||
+
+    !isNumber(in["density_k"]) ||
+
+    in["density_k"].as<float>() < 0 ||
+
+    in["density_unit"] != "kendaraan/km/lajur" ||
+
+    (
+
+      strcmp(p.category, "singkat") != 0 &&
+
+      strcmp(p.category, "rendah") != 0 &&
+
+      strcmp(p.category, "sedang") != 0 &&
+
+      strcmp(p.category, "tinggi") != 0
+    )
+
+  ) {
+
+    return reject("invalid_value");
+  }
+
+  p.greenS =
+    in["green_s"].as<int>();
+
+  p.greenProposedS =
+    in["green_proposed_s"].as<int>();
+
+  if (
+
+    p.greenS * SECOND < GREEN_MIN_DURATION ||
+
+    p.greenS * SECOND > GREEN_MAX_DURATION
+
+  ) {
+
+    return reject("duration_out_of_bounds");
+  }
+
+  if (pending.valid) {
+
+    return reject("candidate_already_set");
+  }
+
+  p.valid = true;
+
+  p.turnId = planTurn;
+
+  p.phase = expected[0];
+
+  p.vehicleCount =
+    in["vehicle_count"].as<int>();
+
+  p.densityK =
+    in["density_k"].as<float>();
+
+  p.ackResponseMs =
+    responseMs;
+
+  p.ackReceivedMs =
+    receivedMs;
+
+  pending = p;
+
+  publishAck(
+    planTurn,
+    p.planId,
+    phaseStr,
+    true,
+    "accepted_candidate",
+    responseMs,
+    receivedMs
+  );
+}
+
+// =====================================
+// VALIDASI PARAMETER STATIS
 // =====================================
 
 bool validateStaticConfig() {
-  if (YELLOW_DURATION <= 0 || ALL_RED_DURATION <= 0) {
+
+  if (
+
+    YELLOW_DURATION <= 0 ||
+
+    ALL_RED_DURATION <= 0 ||
+
+    PRE_GREEN_DURATION <= 0
+
+  ) {
+
     return false;
   }
 
   for (const Phase &p : phases) {
+
     if (
-      p.staticGreenDuration < GREEN_MIN_DURATION ||
-      p.staticGreenDuration > GREEN_MAX_DURATION
+
+      p.staticGreenDuration <
+        GREEN_MIN_DURATION ||
+
+      p.staticGreenDuration >
+        GREEN_MAX_DURATION
+
     ) {
+
       return false;
     }
   }
@@ -567,164 +1333,394 @@ bool validateStaticConfig() {
 }
 
 // =====================================
-// MATIKAN SELURUH LED
+// MATIKAN SEMUA LED
 // =====================================
 
 void allOff() {
+
   for (const Phase &p : phases) {
+
     digitalWrite(p.red, LOW);
+
     digitalWrite(p.yellow, LOW);
+
     digitalWrite(p.green, LOW);
   }
 }
 
 // =====================================
-// ATUR SEMUA MERAH
+// SEMUA LAMPU MERAH
 // =====================================
 
 void allRed() {
+
   allOff();
 
   for (const Phase &p : phases) {
+
     digitalWrite(p.red, HIGH);
   }
 }
 
 // =====================================
-// MASUK KE STATE BARU
+// PERUBAHAN STATE LAMPU
 // =====================================
 
 void enterStage(Stage next) {
-  const Phase &p = phases[currentPhase];
+
+  const Phase &p =
+    phases[currentPhase];
 
   allOff();
 
   int64_t duration;
 
   if (next == GREEN) {
-    for (size_t i = 0; i < PHASE_COUNT; i++) {
+
+    for (
+      size_t i = 0;
+      i < PHASE_COUNT;
+      i++
+    ) {
+
       if (i != currentPhase) {
-        digitalWrite(phases[i].red, HIGH);
+
+        digitalWrite(
+          phases[i].red,
+          HIGH
+        );
       }
     }
 
-    digitalWrite(p.green, HIGH);
-    // Kandidat terkunci (adaptif) atau durasi statis lokal terverifikasi.
-    duration = running.valid ? running.greenS * SECOND : p.staticGreenDuration;
+    digitalWrite(
+      p.green,
+      HIGH
+    );
+
+    duration =
+
+      running.valid
+
+      ? running.greenS * SECOND
+
+      : p.staticGreenDuration;
 
   } else if (next == YELLOW) {
-    for (size_t i = 0; i < PHASE_COUNT; i++) {
+
+    for (
+      size_t i = 0;
+      i < PHASE_COUNT;
+      i++
+    ) {
+
       if (i != currentPhase) {
-        digitalWrite(phases[i].red, HIGH);
+
+        digitalWrite(
+          phases[i].red,
+          HIGH
+        );
       }
     }
 
-    digitalWrite(p.yellow, HIGH);
+    digitalWrite(
+      p.yellow,
+      HIGH
+    );
+
     duration = YELLOW_DURATION;
 
+  } else if (next == PRE_GREEN) {
+
+    // Fase berikutnya menyala kuning.
+    // Dua fase lain tetap merah.
+
+    for (
+      size_t i = 0;
+      i < PHASE_COUNT;
+      i++
+    ) {
+
+      if (i != currentPhase) {
+
+        digitalWrite(
+          phases[i].red,
+          HIGH
+        );
+      }
+    }
+
+    digitalWrite(
+      p.yellow,
+      HIGH
+    );
+
+    duration =
+      PRE_GREEN_DURATION;
+
   } else {
+
     allRed();
-    duration = ALL_RED_DURATION;
+
+    duration =
+      ALL_RED_DURATION;
   }
 
-  int64_t nowUs = esp_timer_get_time();
+  int64_t nowUs =
+    esp_timer_get_time();
+
   currentStage = next;
-  deadline = nowUs + duration;
-  lastRemaining = UINT32_MAX;
+
+  deadline =
+    nowUs + duration;
+
+  lastRemaining =
+    UINT32_MAX;
 
   const char *stateName =
-    next == GREEN ? "HIJAU" :
-    next == YELLOW ? "KUNING" :
+
+    next == GREEN
+      ? "HIJAU" :
+
+    next == YELLOW
+      ? "KUNING" :
+
+    next == PRE_GREEN
+      ? "KUNING SIAP" :
+
     "SEMUA_MERAH";
 
   Serial.printf(
+
     "[%lld ms] Giliran %lu Fase %c | %s | target=%lld dtk | mode=%s | plan=%s\n",
-    static_cast<long long>(nowUs / 1000),
-    static_cast<unsigned long>(turnId),
+
+    static_cast<long long>(
+      nowUs / 1000
+    ),
+
+    static_cast<unsigned long>(
+      turnId
+    ),
+
     p.name,
+
     stateName,
-    static_cast<long long>(duration / SECOND),
-    running.valid ? "ADAPTIF" : "STATIS",
-    running.valid ? running.planId : "-"
+
+    static_cast<long long>(
+      duration / SECOND
+    ),
+
+    next == PRE_GREEN
+
+      ? "TRANSISI"
+
+      : (
+          running.valid
+          ? "ADAPTIF"
+          : "STATIS"
+        ),
+
+    next != PRE_GREEN &&
+    running.valid
+
+      ? running.planId
+
+      : "-"
   );
 }
 
 // =====================================
-// PERPINDAHAN FASE (A -> B -> C -> A)
+// URUTAN FASE A -> B -> C
 // =====================================
 
 void advanceStage() {
+
   switch (currentStage) {
+
     case ALL_RED:
-      // Giliran baru: kandidat terkunci menjadi rencana yang dijalankan.
+
+      enterStage(PRE_GREEN);
+
+      break;
+
+    case PRE_GREEN:
+
       turnId++;
+
       running = pending;
+
       pending = {};
+
       turnLocked = false;
+
       triggerSent = false;
+
       triggerSentMs = -1;
+
       enterStage(GREEN);
-      publishStatus("green_started");
+
+      publishStatus(
+        "green_started"
+      );
+
       break;
 
     case GREEN:
+
       enterStage(YELLOW);
-      publishStatus("yellow_started");
+
+      publishStatus(
+        "yellow_started"
+      );
+
       break;
 
     case YELLOW:
-      // Kunci keputusan sebelum merah bersama: kandidat sah atau statis lokal.
+
+      // Kunci keputusan sebelum semua merah.
       turnLocked = true;
-      publishStatus("turn_locked");
-      Serial.printf("[LOCK] giliran %lu fase %c: %s\n", static_cast<unsigned long>(turnId + 1),
-                    phaseAfter(currentPhase), pending.valid ? pending.planId : "STATIS (tanpa kandidat sah)");
-      currentPhase = (currentPhase + 1) % PHASE_COUNT;
+
+      publishStatus(
+        "turn_locked"
+      );
+
+      Serial.printf(
+
+        "[LOCK] giliran %lu fase %c: %s\n",
+
+        static_cast<unsigned long>(
+          turnId + 1
+        ),
+
+        phaseAfter(currentPhase),
+
+        pending.valid
+
+          ? pending.planId
+
+          : "STATIS (tanpa kandidat sah)"
+      );
+
+      currentPhase =
+
+        (currentPhase + 1)
+        % PHASE_COUNT;
+
       enterStage(ALL_RED);
-      publishStatus("all_red_started");
+
+      publishStatus(
+        "all_red_started"
+      );
+
       break;
   }
 }
 
 // =====================================
-// UPDATE OLED QUEUE
+// UPDATE OLED
 // =====================================
 
 void updateOled() {
-  if (oledQueue == nullptr) return;
 
-  uint32_t remaining = remainingSeconds();
-  static bool lastWifi = false, lastMqtt = false;
+  if (oledQueue == nullptr) {
+    return;
+  }
 
-  if (remaining != lastRemaining || lastWifi != wifiConnected || lastMqtt != mqttConnected) {
+  uint32_t remaining =
+    remainingSeconds();
+
+  static bool lastWifi = false;
+
+  static bool lastMqtt = false;
+
+  if (
+
+    remaining != lastRemaining ||
+
+    lastWifi != wifiConnected ||
+
+    lastMqtt != mqttConnected
+
+  ) {
+
     OledFrame frame = {};
-    frame.stage = currentStage;
-    frame.phase = phases[currentPhase].name;
-    frame.remaining = remaining;
-    frame.adaptive = running.valid;
-    frame.hasData = running.valid;
-    frame.vehicleCount = running.vehicleCount;
-    frame.densityK = running.densityK;
-    strncpy(frame.category, running.category, sizeof(frame.category) - 1);
-    frame.wifiOk = wifiConnected;
-    frame.mqttOk = mqttConnected;
 
-    xQueueOverwrite(oledQueue, &frame);
-    lastRemaining = remaining;
-    lastWifi = wifiConnected;
-    lastMqtt = mqttConnected;
+    frame.stage =
+      currentStage;
+
+    frame.phase =
+      phases[currentPhase].name;
+
+    frame.remaining =
+      remaining;
+
+    frame.adaptive =
+      running.valid;
+
+    frame.hasData =
+
+      running.valid &&
+
+      (
+        currentStage == GREEN ||
+
+        currentStage == YELLOW
+      );
+
+    frame.vehicleCount =
+      running.vehicleCount;
+
+    frame.densityK =
+      running.densityK;
+
+    strncpy(
+      frame.category,
+      running.category,
+      sizeof(frame.category) - 1
+    );
+
+    frame.wifiOk =
+      wifiConnected;
+
+    frame.mqttOk =
+      mqttConnected;
+
+    xQueueOverwrite(
+      oledQueue,
+      &frame
+    );
+
+    lastRemaining =
+      remaining;
+
+    lastWifi =
+      wifiConnected;
+
+    lastMqtt =
+      mqttConnected;
   }
 }
 
 // =====================================
-// DETEKSI OLED
+// DETEKSI ALAMAT OLED
 // =====================================
 
 uint8_t detectOled() {
-  const uint8_t addresses[] = {0x3C, 0x3D};
+
+  const uint8_t addresses[] = {
+    0x3C,
+    0x3D
+  };
 
   for (uint8_t address : addresses) {
-    Wire.beginTransmission(address);
-    if (Wire.endTransmission() == 0) {
+
+    Wire.beginTransmission(
+      address
+    );
+
+    if (
+      Wire.endTransmission() == 0
+    ) {
+
       return address;
     }
   }
@@ -737,58 +1733,154 @@ uint8_t detectOled() {
 // =====================================
 
 void drawOled(
+
   Adafruit_SSD1306 &display,
+
   const OledFrame &frame
+
 ) {
+
   display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
+
+  display.setTextColor(
+    SSD1306_WHITE
+  );
+
   display.setTextSize(1);
+
   display.setCursor(0, 0);
 
   if (frame.stage == ALL_RED) {
-    display.print("Menuju fase ");
+
+    display.print(
+      "Menuju fase "
+    );
+
   } else {
-    display.print("FASE ");
+
+    display.print(
+      "FASE "
+    );
   }
 
-  display.print(frame.phase);
+  display.print(
+    frame.phase
+  );
 
   switch (frame.stage) {
+
     case ALL_RED:
+
       display.println(" MERAH");
+
       break;
 
     case GREEN:
+
       display.println(" HIJAU");
+
       break;
 
     case YELLOW:
+
       display.println(" KUNING");
+
+      break;
+
+    case PRE_GREEN:
+
+      display.println(" KUNING SIAP");
+
       break;
   }
 
+  // Countdown lampu
   display.setTextSize(2);
+
   display.setCursor(0, 12);
-  display.print(frame.remaining);
+
+  display.print(
+    frame.remaining
+  );
+
   display.print(" dtk");
 
+  // Mode
   display.setTextSize(1);
-  display.setCursor(0, 32);
-  display.print("MODE: ");
-  display.print(frame.adaptive ? "ADAPTIF" : "STATIS");
 
-  display.setCursor(0, 42);
-  if (frame.hasData) {
-    display.printf("n=%d k=%.0f %s", frame.vehicleCount, frame.densityK, frame.category);
+  display.setCursor(0, 32);
+
+  display.print("MODE: ");
+
+  if (
+
+    frame.stage == ALL_RED ||
+
+    frame.stage == PRE_GREEN
+
+  ) {
+
+    display.print("TRANSISI");
+
   } else {
-    display.print("data: tidak tersedia");
+
+    display.print(
+
+      frame.adaptive
+
+      ? "ADAPTIF"
+
+      : "STATIS"
+    );
   }
 
+  // Jumlah kendaraan dan kepadatan
+  display.setCursor(0, 42);
+
+  if (frame.hasData) {
+
+    display.printf(
+
+      "n=%d k=%.0f %s",
+
+      frame.vehicleCount,
+
+      frame.densityK,
+
+      frame.category
+    );
+
+  } else {
+
+    display.print(
+      "data: tidak tersedia"
+    );
+  }
+
+  // Status koneksi
   display.setCursor(0, 54);
+
 #if JARINGAN_AKTIF
-  display.printf("WiFi:%s MQTT:%s", frame.wifiOk ? "OK" : "--", frame.mqttOk ? "OK" : "--");
+
+  display.printf(
+
+    "WiFi:%s MQTT:%s",
+
+    frame.wifiOk
+      ? "OK"
+      : "--",
+
+    frame.mqttOk
+      ? "OK"
+      : "--"
+  );
+
 #else
-  display.print("tanpa jaringan");
+
+  display.print(
+    "tanpa jaringan"
+  );
+
 #endif
 
   display.display();
@@ -799,27 +1891,71 @@ void drawOled(
 // =====================================
 
 void oledTask(void *) {
-  Wire.begin(OLED_SDA, OLED_SCL);
+
+  Wire.begin(
+    OLED_SDA,
+    OLED_SCL
+  );
+
   Wire.setTimeOut(25);
 
-  uint8_t address = detectOled();
-  Adafruit_SSD1306 display(128, 64, &Wire, -1);
+  uint8_t address =
+    detectOled();
+
+  Adafruit_SSD1306 display(
+    128,
+    64,
+    &Wire,
+    -1
+  );
 
   if (
+
     address == 0 ||
-    !display.begin(SSD1306_SWITCHCAPVCC, address, false, false)
+
+    !display.begin(
+      SSD1306_SWITCHCAPVCC,
+      address,
+      false,
+      false
+    )
+
   ) {
-    Serial.println("OLED tidak terdeteksi!");
+
+    Serial.println(
+      "OLED tidak terdeteksi!"
+    );
+
     vTaskDelete(nullptr);
+
     return;
   }
 
-  Serial.printf("OLED terdeteksi: 0x%02X\n", address);
+  Serial.printf(
+
+    "OLED terdeteksi: 0x%02X\n",
+
+    address
+  );
 
   for (;;) {
+
     OledFrame frame;
-    if (xQueueReceive(oledQueue, &frame, portMAX_DELAY) == pdTRUE) {
-      drawOled(display, frame);
+
+    if (
+
+      xQueueReceive(
+        oledQueue,
+        &frame,
+        portMAX_DELAY
+      ) == pdTRUE
+
+    ) {
+
+      drawOled(
+        display,
+        frame
+      );
     }
   }
 }
@@ -829,111 +1965,246 @@ void oledTask(void *) {
 // =====================================
 
 void setup() {
+
   Serial.begin(115200);
 
-  // session_id baru setiap boot; reconnect jaringan mempertahankan sesi ini.
-  snprintf(sessionId, sizeof(sessionId), "boot-%08lx%04lx",
-           static_cast<unsigned long>(esp_random()),
-           static_cast<unsigned long>(esp_random() & 0xFFFF));
+  snprintf(
+
+    sessionId,
+
+    sizeof(sessionId),
+
+    "boot-%08lx%04lx",
+
+    static_cast<unsigned long>(
+      esp_random()
+    ),
+
+    static_cast<unsigned long>(
+      esp_random() & 0xFFFF
+    )
+  );
 
   Serial.println();
-  Serial.println("SISTEM LAMPU LALU LINTAS ADAPTIF - S05");
+
+  Serial.println(
+    "SMARTTRAFFIC - ESP32 S05 REPLAY V3"
+  );
+
+  Serial.println(
+    "BUILD: SMARTTRAFFIC-S05-REPLAY-V3-20261219"
+  );
+
+  Serial.println(
+    "MODE TRANSISI KUNING BERGANTIAN"
+  );
+
   Serial.printf(
+
     "Controller: %s | Config: %s | Sesi: %s\n",
+
     CONTROLLER_ID,
+
     LOCAL_STATIC_CONFIG_VERSION,
+
     sessionId
   );
 
+  // Inisialisasi GPIO
   for (const Phase &p : phases) {
+
     pinMode(p.red, OUTPUT);
+
     pinMode(p.yellow, OUTPUT);
+
     pinMode(p.green, OUTPUT);
   }
 
+  // Startup semua lampu merah
   allRed();
 
   if (!validateStaticConfig()) {
-    Serial.println("CONFIG_FAULT: Durasi statis lokal di luar batas aman (5-40 dtk)!");
+
+    Serial.println(
+
+      "CONFIG_FAULT: Durasi statis lokal di luar batas aman (5-40 dtk)!"
+    );
+
     for (;;) {
+
       delay(1000);
     }
   }
 
-  Serial.println("Validasi parameter statis OK. Semua lampu merah aktif.");
+  Serial.println(
+
+    "Validasi parameter statis OK. Semua lampu merah aktif."
+  );
+
+  // Giliran pertama menggunakan statis.
+  turnLocked = true;
 
   enterStage(ALL_RED);
 
-  oledQueue = xQueueCreate(1, sizeof(OledFrame));
+  // OLED berjalan dengan task terpisah
+  oledQueue = xQueueCreate(
+    1,
+    sizeof(OledFrame)
+  );
 
   if (oledQueue != nullptr) {
-    BaseType_t result = xTaskCreate(
-      oledTask,
-      "OLED",
-      4096,
-      nullptr,
-      1,
-      nullptr
-    );
+
+    BaseType_t result =
+      xTaskCreate(
+        oledTask,
+        "OLED",
+        4096,
+        nullptr,
+        1,
+        nullptr
+      );
 
     if (result != pdPASS) {
-      vQueueDelete(oledQueue);
+
+      vQueueDelete(
+        oledQueue
+      );
+
       oledQueue = nullptr;
-      Serial.println("Task OLED gagal dibuat.");
+
+      Serial.println(
+
+        "Task OLED gagal dibuat."
+      );
     }
+
   } else {
-    Serial.println("Queue OLED gagal dibuat.");
+
+    Serial.println(
+
+      "Queue OLED gagal dibuat."
+    );
   }
 
 #if JARINGAN_AKTIF
+
   startNetwork();
+
 #else
-  Serial.println("Jaringan tidak aktif (rahasia.h tidak ada): mode statis lokal.");
+
+  Serial.println(
+
+    "Jaringan tidak aktif (rahasia.h tidak ada): mode statis lokal."
+  );
+
 #endif
 
   updateOled();
 }
 
 // =====================================
-// LOOP
-// Timer lampu tidak pernah menunggu jaringan.
+// LOOP UTAMA
 // =====================================
 
 void loop() {
-  int64_t now = esp_timer_get_time();
 
+  int64_t now =
+    esp_timer_get_time();
+
+  // Timer lampu tidak menunggu jaringan.
   if (now >= deadline) {
+
     advanceStage();
   }
 
 #if JARINGAN_AKTIF
-  // Status saat (re)connect: startup sebelum giliran pertama, selain itu reconnected.
-  if (needConnectStatus && mqttConnected) {
+
+  // Status startup atau reconnect
+  if (
+
+    needConnectStatus &&
+
+    mqttConnected &&
+
+    currentStage != PRE_GREEN
+
+  ) {
+
     needConnectStatus = false;
-    if (!startupSent && turnId == 0) {
-      publishStatus("startup");
+
+    if (
+
+      !startupSent &&
+
+      turnId == 0
+
+    ) {
+
+      publishStatus(
+        "startup"
+      );
+
     } else {
-      publishStatus("reconnected", ++reconnectCount);
+
+      publishStatus(
+        "reconnected",
+        ++reconnectCount
+      );
     }
+
     startupSent = true;
   }
 
-  // Pemicu satu kali pada sisa hijau 1 detik.
-  if (currentStage == GREEN && !triggerSent && deadline - now <= TRIGGER_REMAINING) {
+  // Kirim trigger YOLO pada sisa hijau 1 detik.
+  if (
+
+    currentStage == GREEN &&
+
+    !triggerSent &&
+
+    deadline - now <= TRIGGER_REMAINING
+
+  ) {
+
     triggerSent = true;
+
     if (mqttConnected) {
+
       publishTrigger();
+
     } else {
-      Serial.println("[TRIGGER] MQTT offline: giliran berikutnya statis lokal");
+
+      Serial.println(
+
+        "[TRIGGER] MQTT offline: giliran berikutnya statis lokal"
+      );
     }
   }
 
-  static PlanMessage msg;   // statis: 1 KB tidak dibebankan ke stack loop
-  while (planQueue != nullptr && xQueueReceive(planQueue, &msg, 0) == pdTRUE) {
-    handlePlan(msg.data, msg.len);
+  // Terima plan dinamis dari backend.
+  static PlanMessage msg;
+
+  while (
+
+    planQueue != nullptr &&
+
+    xQueueReceive(
+      planQueue,
+      &msg,
+      0
+    ) == pdTRUE
+
+  ) {
+
+    handlePlan(
+      msg.data,
+      msg.len
+    );
   }
+
 #endif
 
   updateOled();
+
   delay(1);
 }

@@ -9,10 +9,10 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from ai.cctv_reader import PembacaCCTV
+from ai.cctv_reader import FrameCCTV, PembacaCCTV
 from ai.media_cctv import PenyimpananMediaCCTV
 from ai.pengukuran import PengukuranAI
-from backend.kendali.penyedia import _putar_pembaca, _root_media
+from backend.kendali.penyedia import _putar_pembaca, _putar_pembaca_replay, _root_media
 
 
 class UjiMediaCCTV(unittest.TestCase):
@@ -115,6 +115,82 @@ class UjiMediaCCTV(unittest.TestCase):
         self.assertEqual(json.loads(self.metadata.read_text(encoding="utf-8"))["reason"],
                          "source_stopped")
         self.capture.release.assert_called_once()
+
+    def test_worker_replay_menghasilkan_snapshot_anotasi_dan_menutup_video(self):
+        class ReaderReplay:
+            camera_id = "cctv-A"
+            replay_fps = 30.0
+            replay_frame_index = 0
+
+            def __init__(self, frame):
+                self.frame = frame
+                self.calls = 0
+                self.ditutup = False
+
+            def perbarui(self):
+                self.calls += 1
+                return "ok" if self.calls == 1 else "video_selesai"
+
+            def snapshot(self, max_age_ms, *, age_basis):
+                return self.frame, None
+
+            def tutup(self):
+                self.ditutup = True
+
+        class Writer:
+            nama = "cctv-A-replay-uji.mp4"
+            codec = "mp4v"
+
+            def __init__(self):
+                self.frames = []
+                self.ditutup = False
+
+            def tulis(self, image):
+                self.frames.append(image.copy())
+
+            def tutup(self):
+                self.ditutup = True
+                return Path("hasil-uji.mp4")
+
+        class Media:
+            def __init__(self):
+                self.writer = Writer()
+                self.snapshot = None
+                self.status = None
+
+            def buka_penulis_rekaman(self, *args):
+                return self.writer
+
+            def simpan_snapshot(self, frame):
+                self.snapshot = frame
+
+            def tandai_snapshot_tidak_tersedia(self, camera_id, reason):
+                self.status = (camera_id, reason)
+
+        image = np.zeros((80, 96, 3), dtype=np.uint8)
+        frame = FrameCCTV(
+            "cctv-A", "frame-replay-uji", image,
+            datetime.now(timezone.utc), 1.0, None,
+        )
+        reader = ReaderReplay(frame)
+        media = Media()
+        detector = Mock()
+        detector.deteksi.return_value = [
+            {"class_name": "car", "confidence": 0.9, "bbox_xyxy": [24, 49, 65, 73]},
+        ]
+        stop = Event()
+
+        _putar_pembaca_replay(
+            reader, stop, media=media, kamera=self.kamera,
+            detektor=detector, frame_stride=1,
+        )
+
+        self.assertTrue(reader.ditutup)
+        self.assertTrue(media.writer.ditutup)
+        self.assertEqual(len(media.writer.frames), 1)
+        self.assertIsNotNone(media.snapshot)
+        self.assertFalse(np.array_equal(media.snapshot.image, image))
+        self.assertEqual(media.status, ("cctv-A", "video_selesai"))
 
     def test_gagal_menyimpan_media_tidak_membatalkan_pengukuran(self):
         self._masukkan_frame(42)

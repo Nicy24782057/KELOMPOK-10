@@ -11,6 +11,8 @@ urlpatterns = [
     path('auth/login/', views.auth_login, name='auth-login'),
     path('auth/logout/', views.auth_logout, name='auth-logout'),
     path('auth/saya/', views.auth_saya, name='auth-saya'),
+    # Upload media internal (token rahasia; dipakai backend AI laptop melalui SSH tunnel)
+    path('internal/media/<str:jenis>/<str:camera_id>/<str:nama>/', views.media_upload, name='media-upload'),
     # Instansi (login petugas)
     path('instansi/kamera/', views.instansi_kamera, name='instansi-kamera'),
     path('instansi/kamera/<str:camera_id>/snapshot.jpg', views.instansi_snapshot, name='instansi-snapshot'),

@@ -46,7 +46,7 @@ if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured('Isi DASHBOARD_SECRET_KEY di .env (lihat docs/operasional/dashboard-lokal.md).')
     SECRET_KEY = 'django-insecure-hanya-untuk-debug-lokal'
-ALLOWED_HOSTS = _env_daftar('DASHBOARD_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+ALLOWED_HOSTS = list(dict.fromkeys(_env_daftar('DASHBOARD_ALLOWED_HOSTS', 'localhost,127.0.0.1') + ['localhost', '127.0.0.1']))
 CSRF_TRUSTED_ORIGINS = _env_daftar('DASHBOARD_CSRF_TRUSTED_ORIGINS')
 
 INSTALLED_APPS = [
@@ -118,8 +118,14 @@ DASHBOARD = json.loads(_KONFIG_PATH.read_text(encoding='utf-8'))
 
 _media = Path(_env('DASHBOARD_MEDIA_ROOT') or DASHBOARD.get('media_root', 'data/media'))
 DASHBOARD_MEDIA_ROOT = _media if _media.is_absolute() else ROOT_REPO / _media
+# Opt-in: dashboard menyajikan tiga MP4 sumber langsung dari folder input.
+_replay_input = _env('DASHBOARD_REPLAY_INPUT_ROOT')
+DASHBOARD_REPLAY_INPUT_ROOT = (ROOT_REPO / _replay_input).resolve() if _replay_input else None
+DASHBOARD_REPLAY_DATA = DEBUG and bool(DASHBOARD_REPLAY_INPUT_ROOT) and _env_bool("DASHBOARD_REPLAY_DATA")
 DASHBOARD_NODERED_URL = _env('DASHBOARD_NODERED_URL', 'http://localhost:1880').rstrip('/')
 DASHBOARD_INFLUXDB_URL = _env('DASHBOARD_INFLUXDB_URL', 'http://localhost:8086').rstrip('/')
 DASHBOARD_INFLUXDB_TOKEN = _env('DASHBOARD_INFLUXDB_TOKEN')
 DASHBOARD_INFLUXDB_ORG = _env('INFLUXDB_ORG', 'kelompok-10')
 DASHBOARD_INFLUXDB_BUCKET = _env('INFLUXDB_BUCKET', 'traffic')
+DASHBOARD_MEDIA_UPLOAD_TOKEN = _env('DASHBOARD_MEDIA_UPLOAD_TOKEN')
+DASHBOARD_MEDIA_UPLOAD_MAX_BYTES = int(_env('DASHBOARD_MEDIA_UPLOAD_MAX_BYTES', str(2 * 1024**3)))

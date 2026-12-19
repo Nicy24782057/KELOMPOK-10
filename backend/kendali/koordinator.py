@@ -399,7 +399,7 @@ class KoordinatorGiliran:
             measurement.update(valid=False, reason=alasan, vehicle_count=None,
                                class_counts=None, density_k=None)
             return measurement, None, alasan
-        hasil = p.hitung(measurement['density_k'])
+        hasil = p.hitung(measurement['density_k'], vehicle_count=measurement['vehicle_count'])
         sesi, giliran = trigger['session_id'], trigger['turn_id']
         plan = {**self._amplop(trigger, 'plan'),
                 'plan_id': f'plan-{sesi}-{giliran}',

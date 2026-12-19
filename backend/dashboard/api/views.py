@@ -5,6 +5,7 @@ Instansi (login petugas): pengukuran resmi, frame resmi, snapshot semua kamera, 
 Izin diperiksa di server untuk setiap API dan berkas media, bukan hanya di tampilan.
 """
 import json
+import secrets
 import time
 from functools import wraps
 
@@ -13,7 +14,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.http import Http404, JsonResponse
 from django.middleware.csrf import get_token
 from django.urls import reverse
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from . import media, sumber
@@ -118,6 +119,50 @@ def _dengan_frame(detail):
     return detail
 
 
+@csrf_exempt
+@require_POST
+def media_upload(request, jenis, camera_id, nama):
+    """Endpoint upload internal; wajib token rahasia dan nama/path media tervalidasi."""
+    token = getattr(settings, "DASHBOARD_MEDIA_UPLOAD_TOKEN", "")
+    supplied = request.headers.get("X-Upload-Token", "")
+    if not token:
+        return _galat("upload_media_belum_dikonfigurasi", 503, privat=True)
+    if not supplied or not secrets.compare_digest(supplied, token):
+        return _galat("token_upload_tidak_valid", 403, privat=True)
+    _kamera_atau_404(camera_id)
+
+    tipe_diharapkan = {
+        ("snapshot", "terbaru.jpg"): "image/jpeg",
+        ("snapshot", "status.json"): "application/json",
+        ("rekaman", nama): "video/mp4",
+        ("frame", nama): "image/jpeg",
+        ("frame-replay", nama): "image/jpeg",
+        ("frame-asli", nama): "image/png",
+    }
+    tipe = tipe_diharapkan.get((jenis, nama))
+    if tipe is None or request.headers.get("Content-Type", "").split(";", 1)[0].lower() != tipe:
+        return _galat("jenis_media_tidak_sah", 400, privat=True)
+
+    try:
+        ukuran = int(request.META.get("CONTENT_LENGTH", "0"))
+    except (TypeError, ValueError):
+        ukuran = 0
+    batas = int(getattr(settings, "DASHBOARD_MEDIA_UPLOAD_MAX_BYTES", 2 * 1024**3))
+    if ukuran <= 0:
+        return _galat("content_length_wajib", 411, privat=True)
+    if ukuran > batas:
+        return _galat("berkas_terlalu_besar", 413, privat=True)
+
+    try:
+        hasil = media.simpan_upload(
+            jenis, camera_id, nama, request, max_bytes=batas, expected_bytes=ukuran
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return _json({"ok": False, "error": "upload_gagal", "detail": str(exc)},
+                     status=400, privat=True)
+    return _json({"ok": True, "media": hasil}, privat=True)
+
+
 # --- publik ------------------------------------------------------------------
 
 
@@ -128,6 +173,8 @@ def publik_kamera(request):
     data = []
     for k in kamera:
         d, _sumber = detail[k['camera_id']]
+        if (d or {}).get('preview_only'):
+            d = None  # Preview durasi tidak dipublikasikan sebagai pengukuran resmi.
         plan = (d or {}).get('plan') if (d or {}).get('plan_available') else None
         data.append({
             'camera_id': k['camera_id'],

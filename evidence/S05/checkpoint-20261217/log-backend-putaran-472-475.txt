@@ -1,0 +1,10 @@
+Cuplikan log backend yang disalin dari hasil Select-String pengguna; bukan log serial ESP32.
+
+2026-12-17T01:28:59.781+07:00 INFO kendali: ACK giliran 472 plan plan-boot-ee13583fbe84-472: accepted=True reason=accepted_candidate response_ms=1596
+2026-12-17T01:29:06.880+07:00 INFO kendali: Status giliran 472 fase A: green_started mode=adaptive plan=plan-boot-ee13583fbe84-472 sisa=14
+2026-12-17T01:29:21.346+07:00 INFO kendali: ACK giliran 473 plan plan-boot-ee13583fbe84-473: accepted=True reason=accepted_candidate response_ms=1785
+2026-12-17T01:29:27.804+07:00 INFO kendali: Status giliran 473 fase B: green_started mode=adaptive plan=plan-boot-ee13583fbe84-473 sisa=17
+2026-12-17T01:29:44.996+07:00 INFO kendali: ACK giliran 474 plan plan-boot-ee13583fbe84-474: accepted=True reason=accepted_candidate response_ms=1887
+2026-12-17T01:29:52.091+07:00 INFO kendali: Status giliran 474 fase C: green_started mode=adaptive plan=plan-boot-ee13583fbe84-474 sisa=15
+2026-12-17T01:30:07.018+07:00 INFO kendali: ACK giliran 475 plan plan-boot-ee13583fbe84-475: accepted=True reason=accepted_candidate response_ms=803
+2026-12-17T01:30:14.097+07:00 INFO kendali: Status giliran 475 fase A: green_started mode=adaptive plan=plan-boot-ee13583fbe84-475 sisa=14

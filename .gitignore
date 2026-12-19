@@ -88,3 +88,5 @@ infra/mosquitto/certs/*.key
 infra/mosquitto/certs/*.bak-*
 # Rahasia firmware (WiFi/MQTT/CA); salin dari rahasia.example.h
 firmware/esp32/**/rahasia.h
+
+data/videos/

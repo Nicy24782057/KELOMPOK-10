@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
+import { VIDEO_REPLAY } from '../config'
 import { useDisplay } from 'vuetify'
 import LiveCameraPlayer from './LiveCameraPlayer.vue'
 import VideoPlayer from './VideoPlayer.vue'
@@ -22,9 +23,19 @@ const {
   lok, p, plan, kat, su, snap, ss, gagal, tampil, pilihRekaman, rekamanAktif, srcLive, srcVideo, srcSnapshot, srcFrame, komposisi,
 } = useKameraPemantauan(props)
 
+const replayWadah = ref(null)
+
+watch(tampil, async (mode) => {
+  if (!VIDEO_REPLAY || mode !== 'video') return
+  await nextTick()
+  const video = replayWadah.value?.querySelector('video')
+  if (video?.paused) video.play().catch(() => {})
+})
+
+
 const ringkasan = computed(() => [
   { label: 'Kategori', nilai: plan.value ? kat.value.label : '-', ikon: kat.value.ikon, warna: plan.value ? kat.value.warna : undefined },
-  { label: 'Durasi hijau', nilai: plan.value?.green_s ?? '-', satuan: plan.value?.green_s != null ? 'detik' : '', ikon: 'mdi-traffic-light', warna: plan.value?.green_s != null ? 'success' : undefined },
+  { label: p.value?.preview_only ? 'Usulan hijau' : 'Durasi hijau', nilai: plan.value?.green_s ?? '-', satuan: plan.value?.green_s != null ? 'detik' : '', ikon: 'mdi-traffic-light', warna: plan.value?.green_s != null ? 'success' : undefined },
   { label: 'Kendaraan di ROI', nilai: angka(p.value?.vehicle_count), ikon: 'mdi-car-multiple' },
   { label: 'Kerapatan (k)', nilai: angka(p.value?.density_k, 1), satuan: p.value?.density_k != null ? 'kend/km/lajur' : '', ikon: 'mdi-gauge' },
 ])
@@ -90,6 +101,7 @@ async function salin(teks) {
         <div v-if="buka" class="grid-detail">
           <!-- Kiri: media -->
           <section class="area-media">
+            <div v-if="VIDEO_REPLAY" class="teks-kecil teks-redup mb-3">Rekaman asli · pemutaran independen dari waktu pengukuran AI</div>
             <v-btn-toggle v-model="tampil" mandatory density="compact" rounded="lg" variant="outlined" divided class="mb-3 w-100 toggle-penuh">
               <v-btn v-if="srcLive" value="live" size="small">Live</v-btn>
               <v-btn value="video" size="small">Rekaman</v-btn>
@@ -97,10 +109,12 @@ async function salin(teks) {
               <v-btn value="snapshot" size="small">Snapshot</v-btn>
             </v-btn-toggle>
 
-            <LiveCameraPlayer v-if="tampil === 'live' && srcLive" :src="srcLive" :label="`Siaran CCTV ${lok.lokasi}`" />
-            <VideoPlayer v-else-if="tampil === 'video'" :src="srcVideo" otomatis :ringkas="xs" />
-            <MediaImage v-else-if="tampil === 'frame'" :src="srcFrame" pas :alt="`Frame YOLO ${lok.lokasi}`" kosong="Frame YOLO tidak tersedia untuk pengukuran ini" />
-            <MediaImage v-else :src="srcSnapshot" :alt="`Snapshot ${lok.lokasi}`" kosong="Snapshot belum tersedia" />
+            <div ref="replayWadah" :class="{ 'replay-stack': VIDEO_REPLAY }">
+              <LiveCameraPlayer class="replay-cover" v-if="tampil === 'live' && srcLive" :src="srcLive" :label="`Siaran CCTV ${lok.lokasi}`" />
+              <VideoPlayer v-if="VIDEO_REPLAY || tampil === 'video'" :inert="VIDEO_REPLAY" :src="srcVideo" :mode-cctv="VIDEO_REPLAY" otomatis :ringkas="xs" />
+              <MediaImage class="replay-cover" v-if="tampil === 'frame'" :src="srcFrame" pas :alt="`Frame YOLO ${lok.lokasi}`" kosong="Frame YOLO tidak tersedia untuk pengukuran ini" />
+              <MediaImage class="replay-cover" v-if="tampil === 'snapshot' || (tampil === 'live' && !srcLive)" :src="srcSnapshot" :alt="`Snapshot ${lok.lokasi}`" kosong="Snapshot belum tersedia" />
+            </div>
 
             <v-select v-if="tampil === 'video' && rekaman.length > 1" v-model="pilihRekaman" :items="rekaman" item-title="nama" item-value="url"
                       label="Rekaman" density="compact" variant="outlined" hide-details rounded="lg" class="mt-3" prepend-inner-icon="mdi-filmstrip">
@@ -166,6 +180,23 @@ async function salin(teks) {
 </template>
 
 <style scoped>
+.replay-stack {
+  display: grid;
+  isolation: isolate;
+  align-items: start;
+}
+.replay-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.replay-stack > .replay-cover {
+  z-index: 1;
+  background: #0b1220;
+}
+.replay-stack :deep(.kontrol) {
+  display: none;
+}
+
 .dialog-detail { background: rgb(var(--v-theme-surface)) !important; }
 .toggle-penuh :deep(.v-btn) { flex: 1 1 0; }
 .grid-detail { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'media' 'data' 'waktu'; }

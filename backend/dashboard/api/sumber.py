@@ -15,6 +15,8 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
 
 log = logging.getLogger('api')
 
@@ -215,8 +217,47 @@ class SumberData:
         return None, 'tidak_terjangkau' if nodered_galat else 'tidak_ditemukan'
 
 
+class SumberReplayLokal:
+    """Preview saja; hasil lama tidak dianggap pengukuran aktif."""
+    def __init__(self, root, *, sekarang=None):
+        self.data = {}
+        self.galat = 'replay_menunggu_pengukuran'
+        sekarang = sekarang or datetime.now(timezone.utc)
+        try:
+            path = Path(root) / "pengukuran-replay/terbaru.json"
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if raw.get("preview_only") is not True:
+                return
+            for cam, d in raw["kamera"].items():
+                if cam not in ("cctv-A", "cctv-B", "cctv-C"):
+                    continue
+                if d.get("camera_id") != cam or d.get("preview_only") is not True or not id_sah(d.get("measurement_id")):
+                    continue
+                t = datetime.fromisoformat(d["measured_at"])
+                umur = (sekarang - t).total_seconds()
+                if 0 <= umur <= 20:
+                    self.data[cam] = d
+            if self.data:
+                self.galat = None if len(self.data) == 3 else 'replay_pengukuran_tidak_lengkap'
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            self.data = {}
+            return
+
+    def indeks_terbaru(self):
+        return {cam: {"measurement_id": d["measurement_id"], "waktu": d["measured_at"]}
+                for cam, d in self.data.items()}, self.galat
+
+    def detail(self, measurement_id, camera_id=None):
+        for cam, d in self.data.items():
+            if (camera_id is None or camera_id == cam) and d["measurement_id"] == measurement_id:
+                return d.copy(), 'replay_lokal'
+        return None, 'tidak_ditemukan'
+
+
 def buat_sumber():
     from django.conf import settings
+    if getattr(settings, "DASHBOARD_REPLAY_DATA", False):
+        return SumberReplayLokal(settings.DASHBOARD_MEDIA_ROOT)
     cfg = settings.DASHBOARD
     timeout = float(cfg.get('batas_waktu_sumber_detik', 3))
     return SumberData(

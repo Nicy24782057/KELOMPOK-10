@@ -3,7 +3,7 @@
   "example_only": false,
   "runtime_enabled": false,
   "config_status": "draft_unverified",
-  "control_config_version": "s04-w09-t02-draft-v2",
+  "control_config_version": "s05-replay-draft-v3",
   "controller_id": "esp32-01",
   "phase_order": [
     "A",
@@ -18,7 +18,8 @@
     "startup_all_red_s": 1,
     "lock_boundary": "before_all_red",
     "clock": "esp32_monotonic",
-    "timing_tolerance_ms": null
+    "timing_tolerance_ms": null,
+    "pre_green_s": 3
   },
   "mqtt": {
     "protocol": "3.1.1",
@@ -66,7 +67,7 @@
     "A": {
       "camera_id": "cctv-A",
       "config_version": "s04-roi-maps-v2-w06-uji-buffer",
-      "parameter_version": "s05-w10-t02-p90-311-draft-v1-A",
+      "parameter_version": "s05-replay-draft-v3-A",
       "parameter_status": "draft_unverified",
       "observation_example": {
         "length_m": 18,
@@ -97,7 +98,7 @@
         },
         "min_s": 5,
         "max_s": 40,
-        "static_s": 27,
+        "static_s": 13,
         "static_verified": false,
         "final_category_s": {
           "rendah": 14,
@@ -105,7 +106,11 @@
           "tinggi": 27
         },
         "bounds_status": "example_pending_approval",
-        "static_basis": "esp32_local_fallback"
+        "static_basis": "prototype_equal_13s_60s_cycle_unverified",
+        "short_queue": {
+          "max_vehicle_count": 5,
+          "green_s": 8
+        }
       },
       "calibration": {
         "dataset_version": "observasi-sha256-49f2a7ca34310b101c20f1cb7d1d0dc5efac46f76955b38fbd67aa82dc8568f3",
@@ -182,15 +187,19 @@
             "estimated_service_count": 0
           }
         },
-        "static_coverage_pct": 95.28301886792453,
+        "static_coverage_pct": null,
         "parameter_frozen_for_runtime": false,
-        "min_vehicle_count_exclusive": 5
+        "min_vehicle_count_exclusive": 5,
+        "previous_static_reference": {
+          "green_s": 27,
+          "coverage_pct": 95.28301886792453
+        }
       }
     },
     "B": {
       "camera_id": "cctv-B",
       "config_version": "s04-roi-maps-v2-w06-uji-buffer",
-      "parameter_version": "s05-w10-t02-p90-311-draft-v1-B",
+      "parameter_version": "s05-replay-draft-v3-B",
       "parameter_status": "draft_unverified",
       "observation_example": {
         "length_m": 36,
@@ -221,7 +230,7 @@
         },
         "min_s": 5,
         "max_s": 40,
-        "static_s": 18,
+        "static_s": 13,
         "static_verified": false,
         "final_category_s": {
           "rendah": 17,
@@ -229,7 +238,11 @@
           "tinggi": 18
         },
         "bounds_status": "example_pending_approval",
-        "static_basis": "esp32_local_fallback"
+        "static_basis": "prototype_equal_13s_60s_cycle_unverified",
+        "short_queue": {
+          "max_vehicle_count": 5,
+          "green_s": 8
+        }
       },
       "calibration": {
         "dataset_version": "observasi-sha256-49f2a7ca34310b101c20f1cb7d1d0dc5efac46f76955b38fbd67aa82dc8568f3",
@@ -306,15 +319,19 @@
             "estimated_service_count": 0
           }
         },
-        "static_coverage_pct": 98.30508474576271,
+        "static_coverage_pct": null,
         "parameter_frozen_for_runtime": false,
-        "min_vehicle_count_exclusive": 5
+        "min_vehicle_count_exclusive": 5,
+        "previous_static_reference": {
+          "green_s": 18,
+          "coverage_pct": 98.30508474576271
+        }
       }
     },
     "C": {
       "camera_id": "cctv-C",
       "config_version": "s04-roi-maps-v2-w06-uji-buffer",
-      "parameter_version": "s05-w10-t02-p90-311-draft-v1-C",
+      "parameter_version": "s05-replay-draft-v3-C",
       "parameter_status": "draft_unverified",
       "observation_example": {
         "length_m": 30,
@@ -345,7 +362,7 @@
         },
         "min_s": 5,
         "max_s": 40,
-        "static_s": 12,
+        "static_s": 13,
         "static_verified": false,
         "final_category_s": {
           "rendah": 15,
@@ -353,7 +370,11 @@
           "tinggi": 16
         },
         "bounds_status": "example_pending_approval",
-        "static_basis": "esp32_local_fallback"
+        "static_basis": "prototype_equal_13s_60s_cycle_unverified",
+        "short_queue": {
+          "max_vehicle_count": 5,
+          "green_s": 8
+        }
       },
       "calibration": {
         "dataset_version": "observasi-sha256-49f2a7ca34310b101c20f1cb7d1d0dc5efac46f76955b38fbd67aa82dc8568f3",
@@ -430,9 +451,13 @@
             "estimated_service_count": 1
           }
         },
-        "static_coverage_pct": 66.43356643356644,
+        "static_coverage_pct": null,
         "parameter_frozen_for_runtime": false,
-        "min_vehicle_count_exclusive": 5
+        "min_vehicle_count_exclusive": 5,
+        "previous_static_reference": {
+          "green_s": 12,
+          "coverage_pct": 66.43356643356644
+        }
       }
     }
   },
