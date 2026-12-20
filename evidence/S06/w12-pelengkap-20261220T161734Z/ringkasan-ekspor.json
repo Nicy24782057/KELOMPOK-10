@@ -1,0 +1,29 @@
+{
+  "run_id": "w12-20261220T161734Z",
+  "sesi_esp32": "boot-22b02129cedf",
+  "kode_git": "308f8bb0b94da7d3feeb6d269d81b04268f91b06",
+  "versi_kendali": "s05-replay-draft-v4",
+  "sumber_frame_ai": "mp4",
+  "mp4_petugas": "ya",
+  "firmware_dilaporkan_operator": "s05-replay-draft-v4",
+  "pengambilan": "rentang_selesai",
+  "status_penerimaan_arsip": "menunggu_review",
+  "awal_giliran_utc": "2026-12-20T16:18:15.657000+00:00",
+  "akhir_giliran_utc": "2026-12-20T16:22:24.424000+00:00",
+  "giliran": 12,
+  "waktu_ai": 12,
+  "waktu_ai_cocok": 11,
+  "status_publish": {
+    "tanpa_plan": 1,
+    "publish_dicatat": 11
+  },
+  "status_respons": {
+    "tanpa_plan": 1,
+    "maks_3_detik": 11
+  },
+  "sampel_sumber_daya": {
+    "windows": 72,
+    "vps": 124
+  },
+  "berkas_sumber_daya_belum_tersedia": []
+}

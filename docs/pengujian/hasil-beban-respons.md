@@ -33,7 +33,13 @@ Sampel pertama memerlukan sekitar 18 detik untuk membaca penghitung. Jeda dua de
 
 Waktu backend tidak mencakup seluruh jalur ESP32. Nilai sumber daya mencakup proses lain yang aktif pada tiap host. Enam respons yang dapat dinilai hanya mewakili 6 dari 12 giliran target. Catatan `mp4_petugas=tidak_diketahui` juga membuat bagian pemutaran dashboard pada UJI-24 masih perlu dibuktikan.
 
-## Sesi pelengkap UJI-24
+## Hasil pelengkap UJI-24 pada 20 Desember 2026
+
+[Bukti dan rekap pelengkap](../../evidence/S06/w12-pelengkap-20261220T161734Z/README.md) mencatat **12 giliran, 11 adaptif dan 1 statis** pada 23:18:15,657–23:22:24,424 WIB. Sebelas rencana valid diterima dalam **301–2.078 ms** dengan rata-rata **914,455 ms**. Pada giliran 5, ESP32 memakai cadangan statis 30,001 detik. Ada 72 sampel Windows dan 124 sampel VPS pada jendela yang sama. Waktu backend, AI, dan respons ESP32 dapat diperiksa per giliran pada folder bukti tersebut.
+
+Isian operator mencatat MP4 dashboard aktif. Video menunjukkan pemutaran dashboard pada boot yang sama, setelah giliran yang diukur. Konfirmasi fase yang tampil sesuai alat dan jeda tampilan yang kecil berasal dari operator. Rekaman visual dengan nomor giliran dan jam yang tumpang tindih dengan jendela beban masih dibutuhkan untuk memverifikasi kedua hasil bersamaan.
+
+## Prosedur bila diperlukan pengambilan tambahan
 
 1. Catat tautan keputusan kesiapan Nicy di evidence/S05/README.md setelah tersedia. Sepakati run_id, versi konfigurasi, durasi dan jumlah giliran bersama Putu, Rizky dan Dhani.
 2. Jalankan ketiga pembaca, YOLO, backend, MQTT, Node-RED, InfluxDB, ESP32 dan dashboard. Catat waktu pemutaran MP4 serta buktinya. Gunakan [pencatat Windows](../../tests/performance/catat-sumber-daya.ps1) dari root proyek, mengganti ID dan versi sesuai sesi. Nilai Mp4 diisi berdasarkan pengamatan operator.
