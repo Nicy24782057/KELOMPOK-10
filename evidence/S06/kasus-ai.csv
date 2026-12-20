@@ -1,0 +1,6 @@
+﻿"uji_id","skenario","status","hasil_aktual","bukti","pekerjaan_tersisa"
+"UJI-07","Nol valid dalam ROI","Uji lokal sebagian","Frame valid dengan detektor uji tanpa objek menghasilkan valid=true, N=0, k=0 dan reason kosong.","evidence/S06/w14-uji-lokal-dan-telusur/kondisi-ai.txt","Rekam kondisi ROI kosong dengan YOLO dan sumber aktual."
+"UJI-08","Sumber belum menyediakan frame","Uji lokal sebagian","valid=false, frame_unavailable, N/k kosong.","evidence/S06/w14-uji-lokal-dan-telusur/kondisi-ai.txt","Rekam dengan sumber aktual."
+"UJI-08","Dekode gagal","Uji lokal sebagian","valid=false, decode_failed, N/k kosong.","evidence/S06/w14-uji-lokal-dan-telusur/kondisi-ai.txt","Rekam dengan sumber aktual."
+"UJI-08","Frame kedaluwarsa","Uji lokal sebagian","Umur 1250 ms melampaui ambang fixture 1000 ms. frame_stale, N/k kosong.","evidence/S06/w14-uji-lokal-dan-telusur/kondisi-ai.txt","Catat ambang dan keluaran runtime yang dipakai."
+"UJI-03","Validasi konfigurasi pengamatan","Uji lokal sebagian","Konfigurasi poligon di luar dimensi menghasilkan invalid_camera_config tanpa inferensi pada uji lokal.","evidence/S06/w14-uji-lokal-dan-telusur/kondisi-ai.txt","Coba penanganan kondisi tersebut pada versi yang benar-benar digunakan di laptop Dani."

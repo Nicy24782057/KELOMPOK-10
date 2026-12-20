@@ -1,0 +1,12 @@
+Basis kode d43a007. Pengujian lokal pada 20 Desember 2026.
+Django test client dan SQLite sementara. Daftar kasus di bawah.
+
+test_status_snapshot_aktif_terlambat_dan_tidak_tersedia (api.tests.test_api.UjiPublik.test_status_snapshot_aktif_terlambat_dan_tidak_tersedia)
+test_kamera_instansi_lengkap_dengan_frame (api.tests.test_api.UjiInstansi.test_kamera_instansi_lengkap_dengan_frame)
+test_daftar_rekaman (api.tests.test_api.UjiInstansi.test_daftar_rekaman)
+test_rekaman_mendukung_range (api.tests.test_api.UjiInstansi.test_rekaman_mendukung_range)
+test_anonim_401_bukan_petugas_403_petugas_200 (api.tests.test_api.UjiAutentikasi.test_anonim_401_bukan_petugas_403_petugas_200)
+test_detail_resmi_membaca_frame_id_yang_sama_setelah_snapshot_berganti (api.tests.test_media_rizky.UjiMediaRizky.test_detail_resmi_membaca_frame_id_yang_sama_setelah_snapshot_berganti)
+test_snapshot_lama_ditandai_saat_pembaca_gagal (api.tests.test_media_rizky.UjiMediaRizky.test_snapshot_lama_ditandai_saat_pembaca_gagal)
+
+7/7 lulus.

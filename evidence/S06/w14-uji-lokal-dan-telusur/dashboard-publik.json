@@ -1,0 +1,15 @@
+[
+  {
+    "waktu_utc": "2026-12-20T15:54:11+00:00",
+    "url": "https://smarttrafficiot.my.id/",
+    "http": 200,
+    "content_type": "text/html"
+  },
+  {
+    "waktu_utc": "2026-12-20T15:54:11+00:00",
+    "url": "https://smarttrafficiot.my.id/api/publik/kamera/",
+    "http": 200,
+    "content_type": "application/json",
+    "kamera_tercatat": 3
+  }
+]

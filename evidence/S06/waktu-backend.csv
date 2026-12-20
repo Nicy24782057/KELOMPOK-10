@@ -1,0 +1,13 @@
+run_id,controller_id,session_id,turn_id,phase,camera_id,measurement_id,frame_id,plan_id,trigger_diterima_server_ts,publish_plan_utc,backend_sampai_publish_ms,status_publish,kesimpulan,alasan
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,100,A,,,,,,,,tanpa_plan,statis_cadangan,trigger_tidak_diterima_backend
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,101,B,cctv-B,3c2d282877644c91baa4be6239f7b3d6,45cb5fca307e41c688c04075e2e26609,plan-boot-6f6da862a160-101,2026-12-20T14:16:28.925Z,2026-12-20T14:16:29.192000+00:00,267.0,publish_dicatat,adaptif_sesuai_plan,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,102,C,cctv-C,8782215284d045d88107a023d91d14a7,455f8b3131374f20a3782ddc8070585d,plan-boot-6f6da862a160-102,2026-12-20T14:16:53.157Z,2026-12-20T14:16:53.265000+00:00,108.0,publish_dicatat,belum_terlaksana,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,103,A,,,,,,,,tanpa_plan,statis_cadangan,trigger_tidak_diterima_backend
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,104,B,cctv-B,2d69eaa68e0b4c9fa1416297c0749675,56f78b944ae64ddc9edc8e0da08cf600,plan-boot-6f6da862a160-104,2026-12-20T14:18:07.641Z,2026-12-20T14:18:08.023000+00:00,382.0,publish_dicatat,adaptif_sesuai_plan,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,105,C,cctv-C,94d560dc67e24bc39991b979016b9bc3,28a5d959f5ca4ab6b3fc4458668c6486,plan-boot-6f6da862a160-105,2026-12-20T14:18:22.134Z,2026-12-20T14:18:22.324000+00:00,190.0,publish_dicatat,adaptif_sesuai_plan,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,106,A,cctv-A,28b02618a86249c4954da44dfa229a62,8636dab812dd47b18e5577d93ee47478,plan-boot-6f6da862a160-106,2026-12-20T14:18:44.392Z,2026-12-20T14:18:44.571000+00:00,179.0,publish_dicatat,adaptif_sesuai_plan,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,107,B,cctv-B,9736a7fd54c94b66b84402f5443944d2,e02f6182133d4d2f8fe2b9656b07100c,plan-boot-6f6da862a160-107,2026-12-20T14:19:04.903Z,2026-12-20T14:19:05.012000+00:00,109.0,publish_dicatat,adaptif_sesuai_plan,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,108,C,cctv-C,ff575945e2ad420ba53a6dac7b4a21b8,b45b8848fb7f4e6babc06eeb401c507d,plan-boot-6f6da862a160-108,2026-12-20T14:19:29.037Z,2026-12-20T14:19:29.391000+00:00,354.0,publish_dicatat,belum_terlaksana,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,109,,,,,,,,,giliran_tidak_tercatat,,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,110,,,,,,,,,giliran_tidak_tercatat,,
+w12-20261220T141530Z,esp32-01,boot-6f6da862a160,111,,,,,,,,,giliran_tidak_tercatat,,

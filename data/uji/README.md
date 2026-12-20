@@ -12,6 +12,8 @@ Ikrom Safei • 15 Desember 2026 • 0 dari 45 siklus terverifikasi
 
 Pada menit ke-10, cap waktu rekaman lokal APPI pagi dan siang menunjukkan 12 Desember, sedangkan sore menunjukkan 11 Desember. Ketiga nama berkas juga muncul di data kalibrasi. Mengambil potongan lain dari rekaman yang sama tidak memenuhi syarat beda hari.
 
+Pada 20 Desember 2026 tim mengonfirmasi rekaman independen belum tersedia. Untuk tiap kamera, ambil atau pilih satu set rekaman dari hari selain **3 November, 11 Desember, dan 12 Desember 2026**. Isi 5 siklus pagi, 5 siang, dan 5 sore. Dahulukan siklus dengan awal hijau dan akhir layanan kelompok awal yang bisa ditelusuri. Catat alasan jika satu periode memiliki kurang dari 5 siklus yang layak. Simpan rekaman beserta frame acuan di folder bukti tim dan masukkan rujukannya ke CSV.
+
 ## Pengisian
 
 1. Catat sumber, tanggal lokal dari gambar, periode, ID rekaman, posisi frame dan awal hijau di [observasi.csv](observasi.csv) sesuai [kamus kolom](../templates/README.md). Simpan rekaman terbatas di luar Git.
