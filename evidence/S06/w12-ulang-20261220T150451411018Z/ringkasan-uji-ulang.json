@@ -1,0 +1,61 @@
+{
+  "versi_pencatat": "w12-uji-ulang-v1",
+  "run_pembanding": "w12-20261220T141530Z",
+  "run_id": "w12-ulang-20261220T150451411018Z",
+  "controller_id": "esp32-01",
+  "com": "COM4",
+  "mulai_utc": "2026-12-20T15:04:51.411+00:00",
+  "selesai_utc": "2026-12-20T15:11:51.416+00:00",
+  "serial_baris_terbaca": 276,
+  "event_serial": {
+    "trigger": 19,
+    "plan_diterima": 20,
+    "yellow_started": 19,
+    "turn_locked": 19,
+    "all_red_started": 19,
+    "pre_green_started": 19,
+    "lampu_hijau": 20,
+    "green_started": 19,
+    "mqtt_sedang_offline": 6,
+    "mqtt_error": 2,
+    "reconnected": 1
+  },
+  "pengambilan_log_broker": "berhasil",
+  "event_broker_dalam_jendela": {
+    "broker_esp32_putus": 1,
+    "broker_esp32_masuk": 1
+  },
+  "estimasi_jam_broker_awal": {
+    "offset_vps_minus_laptop_s": 0.651,
+    "ketidakpastian_s": 0.918
+  },
+  "estimasi_jam_broker_akhir": {
+    "offset_vps_minus_laptop_s": 1.013,
+    "ketidakpastian_s": 1.281
+  },
+  "estimasi_jam_broker_dipakai": {
+    "offset_vps_minus_laptop_s": 0.651,
+    "ketidakpastian_s": 0.918
+  },
+  "toleransi_korelasi_s": 30,
+  "korelasi": {
+    "kandidat_berdasarkan_waktu": 2
+  },
+  "kandidat_korelasi_putus": 1,
+  "cek_tunnel_18000_atau_port_terpilih": {
+    "django_ok": 171,
+    "http_gagal": 8
+  },
+  "backend_log_ada": true,
+  "backend_log_terbaca": true,
+  "frame_jpeg_berhasil_per_kamera": {
+    "cctv-C": 5,
+    "cctv-B": 7,
+    "cctv-A": 7
+  },
+  "frame_jpeg_gagal_per_kamera": {},
+  "frame_jpeg_gagal_belum_terlihat_pulih": {},
+  "status_capture": "siap_diperiksa",
+  "status_uji_putus": "kandidat_korelasi_putus_ditemukan",
+  "status_upload_jpeg": "unggahan_asli_berhasil_teramati"
+}
