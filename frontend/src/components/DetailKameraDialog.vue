@@ -35,7 +35,7 @@ watch(tampil, async (mode) => {
 
 const ringkasan = computed(() => [
   { label: 'Kategori', nilai: plan.value ? kat.value.label : '-', ikon: kat.value.ikon, warna: plan.value ? kat.value.warna : undefined },
-  { label: p.value?.preview_only ? 'Usulan hijau' : 'Durasi hijau', nilai: plan.value?.green_s ?? '-', satuan: plan.value?.green_s != null ? 'detik' : '', ikon: 'mdi-traffic-light', warna: plan.value?.green_s != null ? 'success' : undefined },
+  { label: p.value?.preview_only ? 'Usulan hijau' : 'Rencana hijau', nilai: plan.value?.green_s ?? '-', satuan: plan.value?.green_s != null ? 'detik' : '', ikon: 'mdi-traffic-light', warna: plan.value?.green_s != null ? 'success' : undefined },
   { label: 'Kendaraan di ROI', nilai: angka(p.value?.vehicle_count), ikon: 'mdi-car-multiple' },
   { label: 'Kerapatan (k)', nilai: angka(p.value?.density_k, 1), satuan: p.value?.density_k != null ? 'kend/km/lajur' : '', ikon: 'mdi-gauge' },
 ])

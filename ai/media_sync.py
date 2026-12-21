@@ -34,7 +34,9 @@ class PengunggahMediaHTTP:
 
     def unggah_data(self, data, relatif, content_type, *, timeout_gambar=45):
         bagian = Path(relatif).parts
-        if len(bagian) != 3 or bagian[0] not in ("snapshot", "frame", "frame-asli", "rekaman", "frame-replay"):
+        if len(bagian) != 3 or bagian[0] not in (
+            "snapshot", "frame", "frame-asli", "rekaman", "frame-replay", "replay"
+        ):
             raise ValueError("Tujuan upload media tidak sah.")
         jenis, camera_id, nama = bagian
         url = "/".join((
@@ -57,7 +59,8 @@ class PengunggahMediaHTTP:
             raise RuntimeError("API upload media mengembalikan respons non-JSON.") from exc
         if not isinstance(hasil, dict) or hasil.get("ok") is not True:
             raise RuntimeError("API upload media menolak berkas.")
-        log.info("Media tersinkron ke VPS: %s", relatif)
+        if jenis != "replay":
+            log.info("Media tersinkron ke VPS: %s", relatif)
         return hasil
 
     def tutup(self):

@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import AppBar from '../components/AppBar.vue'
 import CameraCard from '../components/CameraCard.vue'
+import StatusLampu from '../components/StatusLampu.vue'
 import { api } from '../api'
 import { ARSIP_UJI, DATA_MODE } from '../config'
 import { usePenyegaran } from '../composables'
@@ -109,7 +110,7 @@ const LANGKAH = [
               <span class="font-weight-bold">{{ ringkas.aktif }}<span class="teks-redup">/{{ ringkas.total }}</span></span>
             </div>
             <div class="baris-ringkas">
-              <span class="d-flex align-center ga-2 teks-redup teks-kecil"><v-icon icon="mdi-traffic-light" size="16" />Total hijau A+B+C</span>
+              <span class="d-flex align-center ga-2 teks-redup teks-kecil"><v-icon icon="mdi-traffic-light" size="16" />Total rekomendasi hijau</span>
               <span class="font-weight-bold">{{ ringkas.siklus || '–' }} <span class="teks-redup teks-kecil font-weight-regular">detik</span></span>
             </div>
             <div class="baris-ringkas">
@@ -121,6 +122,8 @@ const LANGKAH = [
       </section>
 
       <v-alert v-if="galat" type="warning" variant="tonal" class="mb-6" rounded="lg" :text="galat" />
+
+      <StatusLampu v-if="!ARSIP_UJI && DATA_MODE === 'api'" class="mb-6" />
 
       <!-- Kamera -->
       <section id="kamera" class="seksi">

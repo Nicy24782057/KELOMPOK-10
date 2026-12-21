@@ -60,6 +60,7 @@ export const apiDjango = {
   mode: 'api',
   urlMedia,
   kameraPublik: () => minta('/api/publik/kamera/'),
+  statusLampu: (petugas) => minta(petugas ? '/api/instansi/status-lampu/' : '/api/publik/status-lampu/'),
   saya: () => minta('/api/auth/saya/'),
   async masuk(username, password) {
     await ambilCsrf()

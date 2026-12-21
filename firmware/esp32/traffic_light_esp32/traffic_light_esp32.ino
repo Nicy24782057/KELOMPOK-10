@@ -33,10 +33,10 @@
 constexpr char CONTROLLER_ID[] = "esp32-01";
 
 constexpr char LOCAL_STATIC_CONFIG_VERSION[] =
-    "s05-replay-draft-v3";
+    "s05-replay-draft-v4";
 
 constexpr char CONTROL_CONFIG_VERSION[] =
-    "s05-replay-draft-v3";
+    "s05-replay-draft-v4";
 
 constexpr char TOPIC_TRIGGER[] = "traffic/esp32-01/trigger";
 constexpr char TOPIC_PLAN[] = "traffic/esp32-01/plan";
@@ -63,14 +63,14 @@ constexpr int64_t GREEN_MAX_DURATION = 40 * SECOND;
 
 // Urutan GPIO: MERAH, KUNING, HIJAU
 constexpr Phase phases[] = {
-  {'A', 17, 18, 19, 13 * SECOND,
-   "s05-replay-draft-v3-A"},
+  {'A', 17, 18, 19, 30 * SECOND,
+   "s05-replay-draft-v4-A"},
 
-  {'B', 21, 22, 23, 13 * SECOND,
-   "s05-replay-draft-v3-B"},
+  {'B', 21, 22, 23, 30 * SECOND,
+   "s05-replay-draft-v4-B"},
 
-  {'C', 25, 26, 27, 13 * SECOND,
-   "s05-replay-draft-v3-C"}
+  {'C', 25, 26, 27, 30 * SECOND,
+   "s05-replay-draft-v4-C"}
 };
 
 constexpr size_t PHASE_COUNT = 3;
@@ -85,7 +85,7 @@ constexpr int64_t ALL_RED_DURATION = 1 * SECOND;
 constexpr int64_t PRE_GREEN_DURATION = 3 * SECOND;
 
 // Trigger YOLO ketika hijau tersisa 1 detik
-constexpr int64_t TRIGGER_REMAINING = 1 * SECOND;
+constexpr int64_t TRIGGER_REMAINING = 5 * SECOND;
 constexpr int64_t RESPONSE_TARGET_MS = 3000;
 
 // OLED I2C
@@ -136,6 +136,7 @@ struct OledFrame {
 size_t currentPhase = 0;
 Stage currentStage = ALL_RED;
 int64_t deadline = 0;
+uint32_t appliedGreenSeconds = 0;
 
 uint32_t turnId = 0;
 
@@ -612,9 +613,8 @@ void publishStatus(
   uint32_t seq = 0
 ) {
 
-  // PRE_GREEN adalah transisi lokal.
-  if (currentStage == PRE_GREEN) return;
-
+  const bool praHijau = currentStage == PRE_GREEN;
+  const uint32_t giliranStatus = praHijau ? turnId + 1 : turnId;
   JsonDocument doc;
 
   char eventId[96];
@@ -626,7 +626,7 @@ void publishStatus(
       sizeof(eventId),
       "evt-status-%s-%lu-%s-%lu",
       sessionId,
-      static_cast<unsigned long>(turnId),
+      static_cast<unsigned long>(giliranStatus),
       event,
       static_cast<unsigned long>(seq)
     );
@@ -638,7 +638,7 @@ void publishStatus(
       sizeof(eventId),
       "evt-status-%s-%lu-%s",
       sessionId,
-      static_cast<unsigned long>(turnId),
+      static_cast<unsigned long>(giliranStatus),
       event
     );
   }
@@ -647,10 +647,10 @@ void publishStatus(
     doc,
     "status",
     eventId,
-    turnId
+    giliranStatus
   );
 
-  if (turnId == 0) {
+  if (giliranStatus == 0) {
 
     doc["phase"] = nullptr;
 
@@ -677,12 +677,22 @@ void publishStatus(
   doc["remaining_s"] =
     remainingSeconds();
 
+  if (currentStage == GREEN) {
+    doc["applied_green_s"] = appliedGreenSeconds;
+  }
+
   doc["event"] = event;
 
   doc["esp_monotonic_ms"] =
     monoMs();
 
-  fillRunningData(doc);
+  if (praHijau) {
+    doc["mode"] = "transition";
+    doc["plan_id"] = nullptr;
+    doc["measurement_id"] = nullptr;
+  } else {
+    fillRunningData(doc);
+  }
 
   if (strcmp(event, "turn_locked") == 0) {
 
@@ -1473,6 +1483,10 @@ void enterStage(Stage next) {
   deadline =
     nowUs + duration;
 
+  if (next == GREEN) {
+    appliedGreenSeconds = duration / SECOND;
+  }
+
   lastRemaining =
     UINT32_MAX;
 
@@ -1539,6 +1553,7 @@ void advanceStage() {
     case ALL_RED:
 
       enterStage(PRE_GREEN);
+      publishStatus("pre_green_started");
 
       break;
 
@@ -2124,9 +2139,7 @@ void loop() {
 
     needConnectStatus &&
 
-    mqttConnected &&
-
-    currentStage != PRE_GREEN
+    mqttConnected
 
   ) {
 

@@ -183,6 +183,18 @@ class UjiSesi(DasarUji):
         self.assertEqual(self.kirim(self.trigger()).alasan, 'session_unknown')
         self.assertEqual(self.penyedia.panggilan, [])
 
+    def test_status_kuning_awal_tidak_memajukan_giliran_aktif(self):
+        self.siapkan_sesi()
+        status = self.status(4, 'A', 'pre_green_started')
+        status.update(lamp_state='pre_green', mode='transition', remaining_s=3)
+        self.assertEqual(self.kirim(status).alasan, 'status_dicatat')
+        self.assertEqual(self.ko.ringkasan()['giliran_aktif'], 3)
+        self.assertEqual(self.kirim(status).alasan, 'status_duplikat')
+        selesai = self.status(4, 'A', 'green_started')
+        selesai['event_id'] += '-green'
+        self.assertEqual(self.kirim(selesai).alasan, 'status_dicatat')
+        self.assertEqual(self.ko.ringkasan()['giliran_aktif'], 4)
+
     def test_boot_baru_menutup_sesi_lama(self):
         self.siapkan_sesi()
         self.siapkan_sesi(sesi='boot-002')
@@ -306,9 +318,10 @@ class UjiPesanTidakSah(DasarUji):
                          'topik_tidak_dikenal')
 
     def test_trigger_kedaluwarsa_ditolak(self):
-        lama = self.trigger(event_ts=iso(self.jam - timedelta(milliseconds=4001)))
+        batas = self.kendali.batas_umur_trigger_ms
+        lama = self.trigger(event_ts=iso(self.jam - timedelta(milliseconds=batas + 1)))
         self.cek('trigger_stale', lama)
-        tepat = self.trigger(event_ts=iso(self.jam - timedelta(milliseconds=4000)))
+        tepat = self.trigger(event_ts=iso(self.jam - timedelta(milliseconds=batas)))
         self.assertEqual(self.kirim(tepat).alasan, 'diproses')
 
     def test_event_ts_null_diterima(self):

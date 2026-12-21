@@ -281,7 +281,8 @@ class KoordinatorGiliran:
                                 'session_id': sesi, 'ditutup': ditutup,
                                 'event': data['event'], 'server_ts': waktu_iso(self._jam())})
             log.info('Sesi aktif %s (event %s); sesi ditutup: %s', sesi, data['event'], ditutup)
-        if self._giliran_aktif is None or data['turn_id'] > self._giliran_aktif:
+        if data['lamp_state'] != 'pre_green' and (
+                self._giliran_aktif is None or data['turn_id'] > self._giliran_aktif):
             self._giliran_aktif = data['turn_id']
         if (sesi, data['event_id']) in self._status_event:
             return Hasil('status_duplikat')

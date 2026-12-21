@@ -16,6 +16,8 @@ class FrameCCTV:
     received_at: datetime
     received_monotonic: float
     source_at: datetime | None = None
+    replay_offset_ms: int | None = None
+    replay_loop_index: int = 0
 
 
 class PembacaCCTV:
@@ -31,6 +33,8 @@ class PembacaCCTV:
         self._replay_interval = 1.0 / self._replay_fps if self._replay_fps else None
         self._replay_next_at = None
         self._replay_frame_index = -1
+        self._replay_loop_index = 0
+        self._replay_offset_ms = None
         self._lock = Lock()
         self._last_frame = None
         self._metadata_frame = {}
@@ -115,6 +119,8 @@ class PembacaCCTV:
                         ok, image = self.capture.read()
                         if ok and image is not None and image.size:
                             self._replay_frame_index = -1
+                            self._replay_loop_index += 1
+                            self._replay_offset_ms = None
                             self._replay_next_at = monotonic()
             except Exception:
                 ok, image = False, None
@@ -125,12 +131,22 @@ class PembacaCCTV:
                 self._metadata_frame = {}
                 self._status = "video_selesai" if self._replay else "gagal_membaca_atau_mendekode"
                 return self._status
+            offset_ms = None
             if self._replay:
+                import cv2
+
+                posisi = self.capture.get(cv2.CAP_PROP_POS_MSEC)
+                if isfinite(posisi) and posisi >= 0:
+                    offset = round(posisi)
+                    if self._replay_frame_index < 0 or (
+                        offset > (self._replay_offset_ms if self._replay_offset_ms is not None else 0)
+                    ):
+                        offset_ms = offset
+                        self._replay_offset_ms = offset
                 target_width, target_height = self.ukuran
                 height, width = image.shape[:2]
 
                 if (width, height) != (target_width, target_height):
-                    import cv2
                     try:
                         image = cv2.resize(
                             image,
@@ -156,11 +172,17 @@ class PembacaCCTV:
                 "frame_source_ts": source_at.isoformat() if source_at else None,
                 "frame_received_ts": received_at.isoformat(),
             }
+            if offset_ms is not None:
+                self._metadata_frame['replay_position'] = {
+                    'offset_ms': offset_ms,
+                    'loop': self._replay_loop_index,
+                }
             if (width, height) != self.ukuran:
                 self._status = "dimensi_frame_berubah"
                 return self._status
             self._last_frame = FrameCCTV(
-                self.camera_id, uuid4().hex, image.copy(), received_at, received_monotonic, source_at
+                self.camera_id, uuid4().hex, image.copy(), received_at, received_monotonic,
+                source_at, offset_ms, self._replay_loop_index,
             )
             self._status = "ok"
             return self._status

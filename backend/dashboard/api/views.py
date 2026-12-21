@@ -163,6 +163,39 @@ def media_upload(request, jenis, camera_id, nama):
     return _json({"ok": True, "media": hasil}, privat=True)
 
 
+def _respons_status_lampu(publik):
+    try:
+        data = ambil_sumber().status_lampu(
+            _cfg().get('controller_id', 'esp32-01'), dengan_yolo=not publik,
+        )
+    except sumber.SumberTidakTerjangkau:
+        return _galat('status_lampu_tidak_terjangkau', 503, privat=not publik)
+
+    if publik:
+        fase_publik = {k['phase'] for k in _cfg()['kamera'] if k.get('snapshot_publik')}
+        kunci_publik = ('phase', 'lamp_state', 'mode', 'waktu', 'applied_green_s', 'berlaku_ms')
+        aktif = data['aktif']
+        data = {
+            'aktif': ({k: aktif[k] for k in kunci_publik if k in aktif}
+                      if aktif and (aktif['phase'] in fase_publik or aktif['phase'] is None) else None),
+            'terakhir': {fase: {k: status[k] for k in kunci_publik if k in status}
+                         for fase, status in data['terakhir'].items() if fase in fase_publik},
+        }
+
+    return _json({'ok': True, **data}, privat=not publik)
+
+
+@require_GET
+def publik_status_lampu(request):
+    return _respons_status_lampu(publik=True)
+
+
+@require_GET
+@butuh_petugas
+def instansi_status_lampu(request):
+    return _respons_status_lampu(publik=False)
+
+
 # --- publik ------------------------------------------------------------------
 
 

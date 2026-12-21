@@ -211,27 +211,33 @@ class PenyediaAI:
     """Membungkus ai.pengukuran.PengukuranAI beserta pekerja CCTV per kamera."""
 
     def __init__(self, pengukuran, pembaca, berhenti, pekerja, *, pencatat_waktu=None,
-                 media=None):
+                 media=None, sinkronisasi_replay=None):
         self._pengukuran = pengukuran
         self._pembaca = pembaca
         self._berhenti = berhenti
         self._pekerja = pekerja
         self._pencatat_waktu = pencatat_waktu
         self._media = media
+        self._sinkronisasi_replay = sinkronisasi_replay
 
     def ukur(self, *, phase):
         if self._pencatat_waktu is None:
-            return self._pengukuran.ukur(phase=phase)
-        waktu = {}
-        hasil = self._pengukuran.ukur(phase=phase, waktu=waktu)
-        try:
-            self._pencatat_waktu.catat(hasil, waktu)
-        except OSError:
-            log.exception("Gagal menulis waktu AI untuk pengukuran %s.", hasil["measurement_id"])
+            hasil = self._pengukuran.ukur(phase=phase)
+        else:
+            waktu = {}
+            hasil = self._pengukuran.ukur(phase=phase, waktu=waktu)
+            try:
+                self._pencatat_waktu.catat(hasil, waktu)
+            except OSError:
+                log.exception("Gagal menulis waktu AI untuk pengukuran %s.", hasil["measurement_id"])
+        if self._sinkronisasi_replay is not None:
+            self._sinkronisasi_replay.catat_pengukuran(hasil)
         return hasil
 
     def tutup(self):
         self._berhenti.set()
+        if self._sinkronisasi_replay is not None:
+            self._sinkronisasi_replay.tutup()
         for pekerja in self._pekerja:
             # Worker replay menutup MP4 dan menyelesaikan upload sebelum keluar.
             pekerja.join()
@@ -289,6 +295,7 @@ def buat_penyedia_ai(cfg_ai, kamera):
     model_version = cfg_ai.get('model_version') or f'yolo-sha256-{detektor.weights_sha256[:12]}'
     replay_mode = os.environ.get("SMARTTRAFFIC_VIDEO_MODE", "").strip().lower() in ("1", "true", "yes", "ya")
     uploader = None
+    uploader_replay = None
     upload_url = os.environ.get("SMARTTRAFFIC_MEDIA_UPLOAD_URL")
     upload_token = os.environ.get("SMARTTRAFFIC_MEDIA_UPLOAD_TOKEN")
     if upload_url and upload_token:
@@ -296,6 +303,7 @@ def buat_penyedia_ai(cfg_ai, kamera):
         uploader = PengunggahMediaHTTP(upload_url, upload_token)
         if replay_mode:
             uploader = PengunggahReplayTerbaru(uploader)
+            uploader_replay = PengunggahMediaHTTP(upload_url, upload_token)
         log.info("Sinkronisasi snapshot dan rekaman ke dashboard VPS aktif.")
     elif upload_url or upload_token:
         log.warning("Upload media tidak aktif: URL dan token harus sama-sama tersedia.")
@@ -308,7 +316,7 @@ def buat_penyedia_ai(cfg_ai, kamera):
     kamera_lokal = {kam['camera_id']: kam for kam in kamera['cameras'].values()}
 
     berhenti = threading.Event()
-    pembaca, pekerja = {}, []
+    pembaca, pekerja, sumber_replay = {}, [], {}
     pengukuran = PengukuranAI(kamera, pembaca, detektor, model_version=model_version,
                               inference_version=cfg_ai['inference_version'],
                               media=media)
@@ -317,8 +325,10 @@ def buat_penyedia_ai(cfg_ai, kamera):
     try:
         for camera_id, kam in kamera_lokal.items():
             source = _env_wajib(kam['source_env'])
-            if replay_mode and not Path(source).is_file():
-                raise FileNotFoundError(f"Video replay {camera_id} tidak ditemukan: {source}")
+            if replay_mode:
+                if not Path(source).is_file():
+                    raise FileNotFoundError(f"Video replay {camera_id} tidak ditemukan: {source}")
+                sumber_replay[camera_id] = source
             pembaca[camera_id] = PembacaCCTV.buka(
                 camera_id, source, kam['expected_size'],
                 open_timeout_ms=15000, read_timeout_ms=15000,
@@ -330,6 +340,8 @@ def buat_penyedia_ai(cfg_ai, kamera):
         for camera_id in kamera_lokal:
             _status_tidak_tersedia(media, camera_id, 'source_startup_failed')
         media.tutup()
+        if uploader_replay is not None:
+            uploader_replay.tutup()
         raise
 
     for camera_id, p in pembaca.items():
@@ -342,10 +354,14 @@ def buat_penyedia_ai(cfg_ai, kamera):
         )
         t.start()
         pekerja.append(t)
+    sinkronisasi_replay = None
     if replay_mode:
+        from .replay_sync import SinkronisasiReplay
+        sinkronisasi_replay = SinkronisasiReplay(root_media, pembaca, sumber_replay, uploader_replay)
         log.warning(
             "MODE VIDEO REPLAY RINGAN AKTIF: loop MP4, snapshot 5 detik, JPEG YOLO terbatas tanpa MP4 anotasi. "
             "Pengukuran untuk ESP32 tetap memakai frame terbaru dari replay."
         )
     return PenyediaAI(pengukuran, pembaca, berhenti, pekerja,
-                      pencatat_waktu=pencatat, media=media)
+                      pencatat_waktu=pencatat, media=media,
+                      sinkronisasi_replay=sinkronisasi_replay)
