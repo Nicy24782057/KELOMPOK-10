@@ -1,0 +1,6 @@
+#group,false,false,false,false,false,false,false,false,false,false
+#datatype,string,long,dateTime:RFC3339,double,string,double,string,string,double,double
+#default,_result,,,,,,,,,
+,result,table,_time,density_k,event_id,frame_age_ms,measurement_id,reason,valid,vehicle_count
+,,0,2026-12-21T11:26:24.404Z,0,uji21-mqtt-20261221T112600Z-fc1c3e04-empty,100,uji21-mqtt-20261221T112600Z-fc1c3e04-m1,,1,0
+,,0,2026-12-21T11:26:24.414Z,,uji21-mqtt-20261221T112600Z-fc1c3e04-stale,1156,uji21-mqtt-20261221T112600Z-fc1c3e04-m2,frame_stale,0,

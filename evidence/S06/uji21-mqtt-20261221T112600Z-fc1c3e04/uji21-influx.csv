@@ -1,0 +1,3 @@
+﻿_time,event_id,measurement_id,valid,vehicle_count,density_k,frame_age_ms,reason
+2026-12-21T11:26:24.404Z,uji21-mqtt-20261221T112600Z-fc1c3e04-empty,uji21-mqtt-20261221T112600Z-fc1c3e04-m1,1,0,0,100,
+2026-12-21T11:26:24.414Z,uji21-mqtt-20261221T112600Z-fc1c3e04-stale,uji21-mqtt-20261221T112600Z-fc1c3e04-m2,0,,,1156,frame_stale

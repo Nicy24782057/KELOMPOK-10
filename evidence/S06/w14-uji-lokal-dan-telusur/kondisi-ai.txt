@@ -1,0 +1,10 @@
+Basis kode d43a007. Pengujian lokal pada 20 Desember 2026.
+python -m unittest discover -s tests/integration -v
+
+test_belum_ada_frame (test_kondisi_ai_w14.UjiKondisiAI.test_belum_ada_frame)
+test_dekode_gagal (test_kondisi_ai_w14.UjiKondisiAI.test_dekode_gagal)
+test_frame_kedaluwarsa (test_kondisi_ai_w14.UjiKondisiAI.test_frame_kedaluwarsa)
+test_roi_tidak_valid (test_kondisi_ai_w14.UjiKondisiAI.test_roi_tidak_valid)
+test_roi_valid_tanpa_kendaraan (test_kondisi_ai_w14.UjiKondisiAI.test_roi_valid_tanpa_kendaraan)
+
+5/5 lulus.

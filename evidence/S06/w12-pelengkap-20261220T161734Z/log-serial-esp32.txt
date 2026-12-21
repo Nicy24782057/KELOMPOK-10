@@ -1,0 +1,21 @@
+23:30:57.513 -> [MQTT] -> traffic/esp32-01/status (794 B, id=41729) evt-status-boot-22b02129cedf-42-turn_locked
+23:30:57.513 -> [LOCK] giliran 43 fase A: plan-boot-22b02129cedf-43
+23:30:57.513 -> [902698 ms] Giliran 42 Fase A | SEMUA_MERAH | target=1 dtk | mode=ADAPTIF | plan=plan-boot-22b02129cedf-42
+23:30:57.558 -> [MQTT] -> traffic/esp32-01/status (684 B, id=39263) evt-status-boot-22b02129cedf-42-all_red_started
+23:30:58.511 -> [903699 ms] Giliran 42 Fase A | KUNING SIAP | target=3 dtk | mode=TRANSISI | plan=-
+23:30:58.552 -> [MQTT] -> traffic/esp32-01/status (454 B, id=48758) evt-status-boot-22b02129cedf-43-pre_green_started
+23:31:01.549 -> [906700 ms] Giliran 43 Fase A | HIJAU | target=14 dtk | mode=ADAPTIF | plan=plan-boot-22b02129cedf-43
+23:31:01.549 -> [MQTT] -> traffic/esp32-01/status (699 B, id=45811) evt-status-boot-22b02129cedf-43-green_started
+23:31:10.514 -> [MQTT] -> traffic/esp32-01/trigger (374 B, id=63181) evt-trigger-boot-22b02129cedf-44
+23:31:11.276 -> [MQTT] -> traffic/esp32-01/ack (447 B, id=18447) evt-ack-plan-boot-22b02129cedf-44
+23:31:11.276 -> [PLAN] plan-boot-22b02129cedf-44 turn=44 -> DITERIMA (accepted_candidate) response=753 ms
+23:31:15.524 -> [920701 ms] Giliran 43 Fase A | KUNING | target=3 dtk | mode=ADAPTIF | plan=plan-boot-22b02129cedf-43
+23:31:15.524 -> [MQTT] -> traffic/esp32-01/status (680 B, id=27833) evt-status-boot-22b02129cedf-43-yellow_started
+23:31:18.528 -> [MQTT] -> traffic/esp32-01/status (793 B, id=38974) evt-status-boot-22b02129cedf-43-turn_locked
+23:31:18.528 -> [LOCK] giliran 44 fase B: plan-boot-22b02129cedf-44
+23:31:18.528 -> [923714 ms] Giliran 43 Fase B | SEMUA_MERAH | target=1 dtk | mode=ADAPTIF | plan=plan-boot-22b02129cedf-43
+23:31:18.571 -> [MQTT] -> traffic/esp32-01/status (683 B, id=6441) evt-status-boot-22b02129cedf-43-all_red_started
+23:31:19.527 -> [924715 ms] Giliran 43 Fase B | KUNING SIAP | target=3 dtk | mode=TRANSISI | plan=-
+23:31:19.563 -> [MQTT] -> traffic/esp32-01/status (454 B, id=14296) evt-status-boot-22b02129cedf-44-pre_green_started
+23:31:22.568 -> [927716 ms] Giliran 44 Fase B | HIJAU | target=17 dtk | mode=ADAPTIF | plan=plan-boot-22b02129cedf-44
+23:31:22.568 -> [MQTT] -> traffic/esp32-01/status (704 B, id=57040) evt-status-boot-22b02129cedf-44-green_started
