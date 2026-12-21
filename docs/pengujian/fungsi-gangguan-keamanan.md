@@ -1,6 +1,6 @@
 ﻿# W14 — Fungsi, gangguan dan keamanan komunikasi
 
-Ikrom Safei • diperbarui dengan bukti 20 Desember 2026
+Ikrom Safei • diperbarui dengan bukti sampai 21 Desember 2026
 
 [Rekap 39 kasus](../../evidence/S06/rekap-kasus-uji.csv) mengikuti [rencana uji](rencana-uji.md). Rekap memuat 10 uji lokal sebagian, 5 bukti perangkat sebagian, 2 pengukuran gabungan awal, 1 simulasi lokal, dan 21 kasus yang masih berstatus belum diuji pada S06.
 
@@ -12,6 +12,12 @@ Ikrom Safei • diperbarui dengan bukti 20 Desember 2026
 | Ikrom | [Kasus pencatatan dan OLED](../../evidence/S06/kasus-pencatatan-oled.csv) merangkum uji snapshot, frame resmi, rekaman, dan hak akses API. [Bukti pelengkap](../../evidence/S06/w12-pelengkap-20261220T161734Z/README.md#bukti-visual-dan-serial) memperlihatkan pergantian fase, hitung mundur OLED, dan transisi lampu fisik. | Verifikasi data OLED untuk statis dan nol valid, kueri InfluxDB sebelum dan sesudah restart, serta pencocokan ID dengan dashboard aktual. |
 
 [Log pengujian lokal](../../evidence/S06/w14-uji-lokal-dan-telusur/) mencatat 45 uji koordinator/penelusuran backend, 5 uji media AI, 5 uji kontrak AI, dan 7 uji Django yang lulus. Uji perangkat merujuk [sesi uji ulang W12](../../evidence/S06/w12-ulang-20261220T150451411018Z/README.md). Cap waktu status MQTT bisa tertunda dibanding log perubahan lampu. Pada giliran 239, log `green_started` tercatat 7,387 detik sesudah baris `lampu_hijau`, sehingga perhitungan transisi masuk hijau memakai baris lampu.
+
+### UJI-21 — Formatter measurement
+
+[Uji melalui MQTT](../../evidence/S06/uji21-mqtt-20261221T112600Z-fc1c3e04/README.md) lulus 2/2 pada 21 Desember 2026. ROI kosong valid mempertahankan hitungan dan kepadatan nol. Frame kedaluwarsa menyimpan alasan `frame_stale` dan umur 1156 ms, dengan field hitungan dan kepadatan kosong. Flow aktif pada VPS sudah memuat perbaikan saat sesi dimulai.
+
+Status keseluruhan UJI-21 tetap **Bukti perangkat sebagian**. Hubungan pengukuran invalid dan eksekusi statis perangkat pada giliran yang sama masih perlu ditunjukkan.
 
 | Kasus | Fokus pemeriksaan |
 |---|---|

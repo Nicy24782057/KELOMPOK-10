@@ -1,0 +1,19 @@
+{
+  "sesi_uji": "uji21-mqtt-20261221T112600Z-fc1c3e04",
+  "mulai_utc": "2026-12-21T11:26:00.001103+00:00",
+  "hasil": "lulus_2_dari_2",
+  "topic": "traffic/esp32-01/measurement",
+  "camera_id": "cctv-uji21",
+  "bucket": "traffic",
+  "rev_sebelum": "77edc1edae46b64178f2228e7a8ebb08c3e3299d7abd756219be5d81f61bc3a5",
+  "mqtt_login": "berhasil",
+  "deploy": "blok_sudah_aktif",
+  "rev_sesudah": "77edc1edae46b64178f2228e7a8ebb08c3e3299d7abd756219be5d81f61bc3a5",
+  "kode_aktif_terverifikasi": true,
+  "puback": {
+    "uji21-mqtt-20261221T112600Z-fc1c3e04-empty": "Success",
+    "uji21-mqtt-20261221T112600Z-fc1c3e04-stale": "Success"
+  },
+  "record_ditemukan": 2,
+  "selesai_utc": "2026-12-21T11:26:25.487515+00:00"
+}
