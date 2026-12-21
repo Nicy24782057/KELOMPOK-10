@@ -1,0 +1,99 @@
+{
+  "diperiksa_utc": "2026-12-21T11:50:31.071740+00:00",
+  "jalur": [
+    {
+      "nama": "beranda",
+      "url": "https://smarttrafficiot.my.id/",
+      "http": 200,
+      "content_type": "text/html",
+      "hasil_curl": 0
+    },
+    {
+      "nama": "katalog_kamera",
+      "url": "https://smarttrafficiot.my.id/api/publik/kamera/",
+      "http": 200,
+      "content_type": "application/json",
+      "hasil_curl": 0,
+      "versi_konfigurasi": "s05-w11-t07-v1",
+      "kamera": [
+        {
+          "camera_id": "cctv-A",
+          "fase": "A",
+          "snapshot_tersedia": true
+        },
+        {
+          "camera_id": "cctv-B",
+          "fase": "B",
+          "snapshot_tersedia": true
+        },
+        {
+          "camera_id": "cctv-C",
+          "fase": "C",
+          "snapshot_tersedia": true
+        }
+      ]
+    },
+    {
+      "nama": "snapshot_A",
+      "url": "https://smarttrafficiot.my.id/api/publik/kamera/cctv-A/snapshot.jpg",
+      "http": 200,
+      "content_type": "image/jpeg",
+      "hasil_curl": 0,
+      "jpeg": true
+    },
+    {
+      "nama": "snapshot_B",
+      "url": "https://smarttrafficiot.my.id/api/publik/kamera/cctv-B/snapshot.jpg",
+      "http": 200,
+      "content_type": "image/jpeg",
+      "hasil_curl": 0,
+      "jpeg": true
+    },
+    {
+      "nama": "snapshot_C",
+      "url": "https://smarttrafficiot.my.id/api/publik/kamera/cctv-C/snapshot.jpg",
+      "http": 200,
+      "content_type": "image/jpeg",
+      "hasil_curl": 0,
+      "jpeg": true
+    },
+    {
+      "nama": "instansi_tanpa_sesi",
+      "url": "https://smarttrafficiot.my.id/api/instansi/kamera/",
+      "http": 401,
+      "content_type": "application/json",
+      "hasil_curl": 0
+    },
+    {
+      "nama": "rekaman_tanpa_sesi",
+      "url": "https://smarttrafficiot.my.id/api/instansi/rekaman/",
+      "http": 401,
+      "content_type": "application/json",
+      "hasil_curl": 0
+    },
+    {
+      "nama": "hls_A",
+      "url": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_JlMentriSupeno2.stream/playlist.m3u8",
+      "http": 200,
+      "content_type": "application/vnd.apple.mpegurl",
+      "hasil_curl": 0,
+      "playlist_valid": true
+    },
+    {
+      "nama": "hls_B",
+      "url": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Pingit1.stream/playlist.m3u8",
+      "http": 200,
+      "content_type": "application/vnd.apple.mpegurl",
+      "hasil_curl": 0,
+      "playlist_valid": true
+    },
+    {
+      "nama": "hls_C",
+      "url": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SugengJeroni1.stream/playlist.m3u8",
+      "http": 200,
+      "content_type": "application/vnd.apple.mpegurl",
+      "hasil_curl": 0,
+      "playlist_valid": true
+    }
+  ]
+}

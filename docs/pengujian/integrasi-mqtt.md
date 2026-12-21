@@ -5,7 +5,7 @@
 | Tim / sprint / minggu | KELOMPOK-10 / S05 / 10 |
 | Tugas / PIC | S05-W10-T02, S05-W11-T02 (penelusuran backend) / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
 | Versi / tanggal | 0.4 / 10 Desember 2026 (pencatatan status ESP32 dan penelusuran per giliran, `--log-file`) |
-| Status | Backend dan uji lokal selesai. Uji dengan firmware ESP32 aktual dan broker server target **belum** dilakukan |
+| Status | Uji lokal dan replay pada ESP32 fisik tercatat. Tim melaporkan sudah menguji CCTV live. MP4 lokal kini dipakai sebagai sumber YOLO. |
 | Acuan | `docs/operasional/konfigurasi-backend-dan-mqtt.md` (kontrak schema 1.0), `configs/control.json`, `ai/pengukuran.py` |
 | Bukti | `evidence/S05/uji-backend-mqtt.txt` |
 
@@ -358,3 +358,9 @@ Contoh berikut memakai sesi `boot-7f3a9c21`, giliran 1 (A, statis) → giliran 2
 ```
 
 Untuk menguji tanpa perangkat, jalankan `py -m backend.kendali.simulasi_esp32`. Simulator ini mengirim urutan pesan yang sama.
+
+## Bukti pelengkap Sprint 5 (21 Desember 2026)
+
+Pada replay MP4 dengan ESP32 fisik, boot `boot-22b02129cedf`, fase B giliran 5 memakai cadangan 30,001 detik setelah trigger ditolak dengan alasan `session_unknown`. Fase C giliran 6 kembali adaptif dengan 8,001 detik. Putaran A–B–C–A terlihat pada giliran 7–10. Pada fase B giliran 8 dengan ROI 36 m dan dua lajur, ACK menerima rencana 8 detik dalam 1.436 ms dan durasi aktual tercatat 8,001 detik. Waktu aktual dihitung dari milidetik monotonik ESP32 antara mulai hijau dan mulai kuning. [Rekap giliran 5–16](../../evidence/S05/penyelesaian-pic-2026-12-21/jejak-replay-esp32.csv).
+
+Arsip pengukuran melaporkan `s05-replay-draft-v4` pada prototipe. Kartu Dhani dan konfigurasi kendali pada GitHub main memakai pemicu 1 detik. Source lokal prototipe yang diperiksa tim memakai 5 detik. Putu dan Dhani perlu mencatat nilai serta identitas build yang dipakai pada uji berikutnya. Tim melaporkan bahwa sesi CCTV live lebih sering menjalankan mode statis, dengan beberapa giliran adaptif. Jumlah per mode dan penyebab tiap giliran membutuhkan log sesi live tersebut. Tim mengonfirmasi lampu, OLED, dan dashboard cocok pada konfigurasi MP4 yang sekarang. Gunakan kembali arsip uji untuk korelasi APPI dan untuk peninjauan kriteria live di kartu #32. [Langkah pemeriksaan bukti](../../evidence/S05/penyelesaian-pic-2026-12-21/README.md).
