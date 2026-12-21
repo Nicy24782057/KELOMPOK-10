@@ -26,12 +26,16 @@ Menurut review PM terakhir, **W11-T03 dan W11-T05 layak Done**. W10-T05 dan W11-
 
 [Uji pemutar APPI](pemeriksaan-dashboard-lokal.md) menggunakan klip asli. Akun petugas berhasil memutar, menjeda dan menggeser video. Permintaan MP4 tanpa sesi mendapat HTTP 401, nonpetugas 403 dan permintaan sebagian berkas oleh petugas 206.
 
-## Bukti untuk keputusan akhir PM
+## Kriteria awal bukti untuk keputusan akhir PM
 
-Gunakan satu sesi CCTV–YOLO–MQTT–ESP32 dengan Node-RED dan InfluxDB aktif. Cantumkan ID sesi yang sama untuk ketiga pemeriksaan berikut. Nomor giliran dapat berbeda.
+Kriteria awal meminta satu sesi CCTV–YOLO–MQTT–ESP32 dengan Node-RED dan InfluxDB aktif, dengan ID sesi yang sama untuk ketiga pemeriksaan berikut. Nomor giliran dapat berbeda. Lihat bukti pelengkap di bawah untuk hasil yang sudah diambil dan sumber yang sekarang dipakai.
 
 - [ ] **Pingit adaptif** — Cocokkan rencana, ACK dan penguncian. Lampirkan awal hijau dan awal kuning dari giliran yang sama, durasi aktual, serta posisi waktunya pada video.
 - [ ] **Cadangan statis** — Tunjukkan satu giliran tanpa kandidat sah beserta alasan pada log dan tampilan perangkat.
 - [ ] **APPI 2** — Cocokkan kedua ID hasil YOLO pada Node-RED, InfluxDB dan panel instansi. Simpan hasil sebelum dan sesudah snapshot publik diperbarui.
 
 Catat keputusan PM dan tautan bukti sesi pada [kartu Sprint 05](https://github.com/Nicy24782057/KELOMPOK-10/issues/34) setelah pemeriksaan.
+
+## Bukti pelengkap 21 Desember 2026
+
+[Rekap tugas Rizky, Putu, Dhani, dan Ikrom](penyelesaian-pic-2026-12-21/README.md) merujuk ke bukti lama dan menambahkan penelusuran replay ESP32 fisik, foto OLED, pemeriksaan HTTPS, dan hasil percobaan HLS. Replay fisik mencatat putaran A–B–C–A, cadangan statis 30,001 detik dan pemulihan adaptif. Tim mengonfirmasi mode CCTV live pernah diuji. Hasil yang dilaporkan didominasi statis dengan beberapa giliran adaptif. Tim kemudian memakai MP4 lokal sebagai sumber YOLO dan mengonfirmasi kesesuaian lampu, OLED dan dashboard pada konfigurasi tersebut. Rekap memisahkan konfirmasi tim, bukti berkas yang bisa ditelusuri, dan syarat live yang masih tercantum pada kartu #32. Lengkapi pasangan ID APPI dari sesi MP4 yang tersedia bila diperlukan untuk review.

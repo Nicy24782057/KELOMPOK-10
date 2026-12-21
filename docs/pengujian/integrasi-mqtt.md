@@ -9,6 +9,20 @@
 | Sprint 4 | Selesai menurut konfirmasi anggota tim |
 | Sprint 5 | In progress — checkpoint pengujian fungsional |
 | Kolaborasi Putu / Ikrom | Disebut pada card; pelaksanaan verifikasi bersama belum dikonfirmasi dalam bukti ini |
+| Tim / sprint / minggu | KELOMPOK-10 / S05 / 10 |
+| Tugas / PIC | S05-W10-T02, S05-W11-T02 (penelusuran backend) / Putu Radit Ardika, bersama Ramdhani (sisi ESP32) |
+| Versi / tanggal | 0.4 / 10 Desember 2026 (pencatatan status ESP32 dan penelusuran per giliran, `--log-file`) |
+| Status | Uji lokal dan replay pada ESP32 fisik tercatat. Tim melaporkan sudah menguji CCTV live. MP4 lokal kini dipakai sebagai sumber YOLO. |
+| Acuan | `docs/operasional/konfigurasi-backend-dan-mqtt.md` (kontrak schema 1.0), `configs/control.json`, `ai/pengukuran.py` |
+| Bukti | `evidence/S05/uji-backend-mqtt.txt` |
+
+
+
+> Catatan finalisasi 21 Desember 2026: bagian checkpoint 17 Desember
+> merupakan riwayat pengujian konfigurasi sebelumnya. Konfigurasi
+> V4 pada commit 30e82cb menggunakan trigger 5 detik dan fallback
+> 30 detik untuk setiap fase A, B, dan C. Pengujian ulang setelah
+> integrasi masih menunggu verifikasi.
 
 ## 1. Tujuan dan lingkungan
 
@@ -80,7 +94,7 @@ Bukti: [log backend pemulihan](../../evidence/S05/checkpoint-20261217/log-backen
 
 ## 4. W11 — S05-W11-T01: Sinkronkan OLED dengan keadaan perangkat
 
-![OLED fase B aktual](../../evidence/S05/oled-status.jpg)
+![OLED fase B aktual](../../evidence/S05/oled-status-dhani.jpg)
 
 Foto asli dari pengguna, 17 Desember 2026; dikonversi WebP ke JPEG tanpa rekayasa isi. Fase B hijau, sisa 3 detik, mode adaptif, `n=1`, `k=14` (angka tampilan dibulatkan), kategori rendah, WiFi OK dan MQTT OK. Foto menunjukkan lampu B hijau dan A/C merah. Sisa waktu adalah countdown saat foto diambil, bukan durasi plan penuh.
 
@@ -112,3 +126,180 @@ Tindak lanjut tersebut belum dilakukan dalam checkpoint ini. Jangan mengisi log 
 - [CSV 22 plan adaptif terkonfirmasi](../../evidence/S05/checkpoint-20261217/plan-adaptif-terkonfirmasi.csv) — rekap dari log backend yang dibagikan, bukan seluruh sampel pengujian.
 - [CSV 15 pengukuran InfluxDB](../../evidence/S05/checkpoint-20261217/influxdb-15-measurement-terakhir.csv) — satu valid dan 14 invalid; nilai 0 pada data invalid bukan bukti jalan kosong.
 - Lokasi source yang diminta card: `firmware/esp32/traffic_light_esp32/traffic_light_esp32.ino`. File ini harus diambil dari repo/laptop pemilik, bukan direkonstruksi dari log.
+
+## 7. Contoh pesan MQTT dan bukti pelengkap tim
+
+Contoh berikut memakai sesi `boot-7f3a9c21`, giliran 1 (A, statis) → giliran 2 (B, adaptif). `event_ts: null` dipakai karena jam ESP32 belum tentu sinkron.
+
+**ESP32 → status (startup)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "example_only": false,
+  "event_id": "evt-status-boot-7f3a9c21-0-startup",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 0,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "phase": null,
+  "lamp_state": "all_red",
+  "remaining_s": null,
+  "mode": null,
+  "event": "startup",
+  "plan_id": null,
+  "measurement_id": null,
+  "esp_monotonic_ms": 1200,
+  "vehicle_count": null,
+  "density_k": null,
+  "density_unit": "kendaraan/km/lajur",
+  "category": null,
+  "config_version": null,
+  "parameter_version": null
+}
+```
+
+**ESP32 → status (green_started, statis)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "example_only": false,
+  "event_id": "evt-status-boot-7f3a9c21-1-green_started",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 1,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "phase": "A",
+  "lamp_state": "green",
+  "remaining_s": 27,
+  "mode": "static",
+  "event": "green_started",
+  "plan_id": null,
+  "measurement_id": null,
+  "esp_monotonic_ms": 2200,
+  "vehicle_count": null,
+  "density_k": null,
+  "density_unit": "kendaraan/km/lajur",
+  "category": null,
+  "config_version": null,
+  "parameter_version": null,
+  "local_static_config_version": "s04-w09-t02-draft-v2"
+}
+```
+
+**ESP32 → trigger (hijau A tersisa 1 detik)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "trigger",
+  "example_only": false,
+  "event_id": "evt-trigger-boot-7f3a9c21-2",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "current_phase": "A",
+  "next_phase": "B",
+  "current_turn_id": 1,
+  "remaining_s": 1,
+  "esp_monotonic_ms": 28200
+}
+```
+
+**Backend → plan (diterima ESP32)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "plan",
+  "example_only": false,
+  "event_id": "evt-plan-boot-7f3a9c21-2",
+  "event_ts": "2026-12-10T08:00:28.640Z",
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "plan_id": "plan-boot-7f3a9c21-2",
+  "measurement_id": "01f0113cc1a64b5aba39666efa3a8640",
+  "phase": "B",
+  "camera_id": "cctv-B",
+  "vehicle_count": 11,
+  "density_k": 152.77777777777777,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "rendah",
+  "green_proposed_s": 18,
+  "green_s": 18,
+  "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+  "parameter_version": "s04-w09-t02-draft-v2-B"
+}
+```
+
+`measurement_id` dibuat AI dan berbeda di setiap pengukuran. `event_ts` diisi jam server.
+
+**ESP32 → ack (kandidat diterima)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "ack",
+  "example_only": false,
+  "event_id": "evt-ack-plan-boot-7f3a9c21-2",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "plan_id": "plan-boot-7f3a9c21-2",
+  "phase": "B",
+  "accepted": true,
+  "reason": "accepted_candidate",
+  "response_ms": 640,
+  "response_target_met": true,
+  "esp_received_monotonic_ms": 28840
+}
+```
+
+**ESP32 → status (green_started, adaptif, memakai plan)**
+
+```json
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "example_only": false,
+  "event_id": "evt-status-boot-7f3a9c21-2-green_started",
+  "event_ts": null,
+  "controller_id": "esp32-01",
+  "session_id": "boot-7f3a9c21",
+  "turn_id": 2,
+  "control_config_version": "s04-w09-t02-draft-v2",
+  "phase": "B",
+  "lamp_state": "green",
+  "remaining_s": 18,
+  "mode": "adaptive",
+  "event": "green_started",
+  "plan_id": "plan-boot-7f3a9c21-2",
+  "measurement_id": "01f0113cc1a64b5aba39666efa3a8640",
+  "esp_monotonic_ms": 32200,
+  "vehicle_count": 11,
+  "density_k": 152.77777777777777,
+  "density_unit": "kendaraan/km/lajur",
+  "category": "rendah",
+  "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+  "parameter_version": "s04-w09-t02-draft-v2-B"
+}
+```
+
+Untuk menguji tanpa perangkat, jalankan `py -m backend.kendali.simulasi_esp32`. Simulator ini mengirim urutan pesan yang sama.
+
+## Bukti pelengkap Sprint 5 (21 Desember 2026)
+
+Pada replay MP4 dengan ESP32 fisik, boot `boot-22b02129cedf`, fase B giliran 5 memakai cadangan 30,001 detik setelah trigger ditolak dengan alasan `session_unknown`. Fase C giliran 6 kembali adaptif dengan 8,001 detik. Putaran A–B–C–A terlihat pada giliran 7–10. Pada fase B giliran 8 dengan ROI 36 m dan dua lajur, ACK menerima rencana 8 detik dalam 1.436 ms dan durasi aktual tercatat 8,001 detik. Waktu aktual dihitung dari milidetik monotonik ESP32 antara mulai hijau dan mulai kuning. [Rekap giliran 5–16](../../evidence/S05/penyelesaian-pic-2026-12-21/jejak-replay-esp32.csv).
+
+Arsip pengukuran melaporkan `s05-replay-draft-v4` pada prototipe. Kartu Dhani dan konfigurasi kendali pada GitHub main memakai pemicu 1 detik. Source lokal prototipe yang diperiksa tim memakai 5 detik. Putu dan Dhani perlu mencatat nilai serta identitas build yang dipakai pada uji berikutnya. Tim melaporkan bahwa sesi CCTV live lebih sering menjalankan mode statis, dengan beberapa giliran adaptif. Jumlah per mode dan penyebab tiap giliran membutuhkan log sesi live tersebut. Tim mengonfirmasi lampu, OLED, dan dashboard cocok pada konfigurasi MP4 yang sekarang. Gunakan kembali arsip uji untuk korelasi APPI dan untuk peninjauan kriteria live di kartu #32. [Langkah pemeriksaan bukti](../../evidence/S05/penyelesaian-pic-2026-12-21/README.md).
