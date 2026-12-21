@@ -1,0 +1,84 @@
+{
+  "run_id": "w14-20261221T141436366314Z",
+  "commit_checkout": "308f8bb0b94da7d3feeb6d269d81b04268f91b06",
+  "ai": {
+    "hasil_per_status": {
+      "sesuai": 5
+    },
+    "metadata": {
+      "profil": "cameras.s05-integrasi.json",
+      "versi_profil": "s04-roi-maps-v2-w06-uji-buffer",
+      "versi_inferensi": "infer-s05-v1",
+      "model": "yolo11s-85a76fe86dd8.pt",
+      "sha_bobot_diharapkan": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "opencv": "5.1.0",
+      "mp4": "cctv-C.mp4",
+      "posisi_diminta_s": 515.0,
+      "ambang_frame_ms": 1000,
+      "dasar_umur_frame": "server_buffer_residence",
+      "perangkat": "0",
+      "sha_bobot_aktual": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "posisi_baca_ms": 515000.0
+    }
+  },
+  "alat": {
+    "status_pengumpul": 0,
+    "sesi_serial": [
+      "boot-b9763537948c"
+    ],
+    "kandidat_bukti_lock": 0
+  },
+  "influx": {
+    "peristiwa_per_jenis": {
+      "ack": 10,
+      "measurement": 10,
+      "plan": 10,
+      "status": 40,
+      "trigger": 10
+    },
+    "rantai_adaptif_lengkap": 8,
+    "peristiwa_tercatat": 80
+  },
+  "pencatatan_ulang": {
+    "run_id": "w12-ulang-20261221T141451823675Z",
+    "controller_id": "esp32-01",
+    "mulai_utc": "2026-12-21T14:14:51.823+00:00",
+    "selesai_utc": "2026-12-21T14:18:51.831+00:00",
+    "event_serial": {
+      "plan_diterima": 10,
+      "lampu_kuning": 11,
+      "yellow_started": 11,
+      "turn_locked": 9,
+      "keputusan_terkunci": 10,
+      "lampu_semua_merah": 10,
+      "all_red_started": 9,
+      "lampu_kuning_siap": 10,
+      "pre_green_started": 9,
+      "lampu_hijau": 10,
+      "green_started": 9,
+      "trigger": 10,
+      "mqtt_sedang_offline": 4,
+      "mqtt_error": 1,
+      "reconnected": 1
+    },
+    "event_broker_dalam_jendela": {
+      "broker_esp32_putus": 1,
+      "broker_esp32_masuk": 1
+    },
+    "korelasi": {
+      "kandidat_berdasarkan_waktu": 2
+    },
+    "kandidat_korelasi_putus": 1,
+    "cek_tunnel_18000_atau_port_terpilih": {
+      "django_ok": 96,
+      "http_gagal": 3
+    },
+    "frame_jpeg_berhasil_per_kamera": {
+      "cctv-A": 4,
+      "cctv-B": 4,
+      "cctv-C": 2
+    },
+    "frame_jpeg_gagal_per_kamera": {},
+    "status_uji_putus": "kandidat_korelasi_putus_ditemukan"
+  }
+}

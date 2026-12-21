@@ -1,0 +1,55 @@
+{
+  "run_id": "w12-20261221T142747Z",
+  "kode_git": "308f8bb0b94da7d3feeb6d269d81b04268f91b06",
+  "versi_kendali": "s05-replay-draft-v4",
+  "mp4_petugas": "tidak_diketahui",
+  "sumber_terlihat": "mp4",
+  "sesi_esp32": "boot-b9763537948c",
+  "giliran_awal": 509,
+  "giliran_target_akhir": 520,
+  "awal_giliran_utc": "2026-12-21T14:28:34.925000+00:00",
+  "akhir_giliran_utc": "2026-12-21T14:32:52.705000+00:00",
+  "sampel_windows": 70,
+  "sampel_vps": 129,
+  "ringkasan_korelasi": {
+    "run_id": "w12-20261221T142747Z",
+    "mode_uji": "sesi_gabungan",
+    "session_id": "boot-b9763537948c",
+    "controller_id": "esp32-01",
+    "giliran_awal": 509,
+    "giliran_akhir": 520,
+    "giliran_dalam_rentang": 12,
+    "status_ai": {
+      "tanpa_measurement_id": 1,
+      "cocok": 11
+    },
+    "status_publish": {
+      "tanpa_plan": 1,
+      "publish_dicatat": 11
+    },
+    "status_respons": {
+      "tanpa_plan": 1,
+      "maks_3_detik": 11
+    },
+    "mode_esp32": {
+      "static": 1,
+      "adaptive": 11
+    },
+    "jumlah_baris_ai_di_run_yang_belum_cocok": 1,
+    "median_ai_per_fase": {
+      "A": {
+        "n_ai_valid_cocok": 4,
+        "median_total_ai_ms": 163.169
+      },
+      "B": {
+        "n_ai_valid_cocok": 3,
+        "median_total_ai_ms": 159.911
+      },
+      "C": {
+        "n_ai_valid_cocok": 4,
+        "median_total_ai_ms": 170.947
+      }
+    }
+  },
+  "status_penerimaan": "menunggu_review"
+}

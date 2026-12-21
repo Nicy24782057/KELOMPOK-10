@@ -1,0 +1,4 @@
+kasus,session_id,turn_id,fase,plan_id,rencana_uji_s,trigger_esp_ms,lock_esp_ms,merah_bersama_esp_ms,kuning_siap_esp_ms,hijau_esp_ms,kuning_keluar_esp_ms,plan_diterima_esp_ms,tahap_saat_plan_diterima,selang_trigger_ke_terima_ms,selisih_terima_terhadap_lock_ms,ack_diterima,alasan_ack,target_respons_dicapai,plan_id_dijalankan,mode_dijalankan,hijau_aktual_ms
+UJI-16,boot-aff0ed7d5e18,24,C,plan-boot-aff0ed7d5e18-24,16,808997,816998,817011,818012,821013,837014,813405,hijau_fase_sebelumnya,4408,-3593,True,accepted_candidate,False,plan-boot-aff0ed7d5e18-24,adaptive,16001
+UJI-17-merah-bersama,boot-aff0ed7d5e18,26,B,plan-boot-aff0ed7d5e18-26,17,866029,874031,874053,875044,878045,908046,875073,kuning_siap,9044,1042,False,turn_locked,,,static,30001
+UJI-17-hijau-aktif,boot-aff0ed7d5e18,28,A,plan-boot-aff0ed7d5e18-28,27,926060,934061,934084,935075,938076,968077,938735,hijau_sasaran,12675,4674,False,turn_mismatch,,,static,30001

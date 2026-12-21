@@ -1,0 +1,9 @@
+﻿session_id,turn_id,phase,mode,plan_id,measurement_id,green_started_event,trigger_tercatat,measurement_dengan_frame,plan_cocok,ack_diterima,hijau_s_status,rantai_adaptif_lengkap
+boot-b9763537948c,472,A,adaptive,plan-boot-b9763537948c-472,7dce7a772d1a482db4e8af9303d4f799,evt-status-boot-b9763537948c-472-green_started,True,True,True,True,14,True
+boot-b9763537948c,475,A,adaptive,plan-boot-b9763537948c-475,a3ae1ff8d1574f8e90b155a4c6cf3baf,evt-status-boot-b9763537948c-475-green_started,True,True,True,True,14,True
+boot-b9763537948c,478,A,adaptive,plan-boot-b9763537948c-478,0ef0f4998afd49ba9450bc58904cf8fa,evt-status-boot-b9763537948c-478-green_started,True,True,True,True,14,True
+boot-b9763537948c,481,A,adaptive,plan-boot-b9763537948c-481,96eeb85949264f1b87bf738e5642833a,evt-status-boot-b9763537948c-481-green_started,True,True,True,True,14,True
+boot-b9763537948c,473,B,adaptive,plan-boot-b9763537948c-473,cea3255a5d6a47a2b4ad7a14ce79cfde,evt-status-boot-b9763537948c-473-green_started,True,True,True,True,17,True
+boot-b9763537948c,476,B,adaptive,plan-boot-b9763537948c-476,12048374187544f88457231bf3e361c2,evt-status-boot-b9763537948c-476-green_started,True,True,True,True,17,True
+boot-b9763537948c,474,C,adaptive,plan-boot-b9763537948c-474,5704ec9a8cec48f6bac4e9214f2d0dca,evt-status-boot-b9763537948c-474-green_started,True,True,True,True,16,True
+boot-b9763537948c,477,C,adaptive,plan-boot-b9763537948c-477,a6f7be40a2654c1bb6c0ab167a99d440,evt-status-boot-b9763537948c-477-green_started,True,True,True,True,15,True

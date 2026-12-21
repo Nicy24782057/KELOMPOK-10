@@ -43,3 +43,7 @@ py -m unittest discover -s backend/kendali/tests -v
 ```
 
 Simpan video atau jejak GPIO untuk timing dan OLED, pasangan kueri InfluxDB untuk persistensi, serta hasil pemantauan yang dapat direkonsiliasi melalui satu ID pengukuran. [Laporan fungsi dan gangguan](../../docs/pengujian/fungsi-gangguan-keamanan.md) mencatat batas bukti yang tersedia saat ini.
+
+## Bukti pelengkap W12 dan W14
+
+[Laporan dan bukti Dhani](dhani-w12-w14-20261221/README.md) mencakup koreksi urutan perekaman W12, hasil W14 terbaru, serta UJI-16 dan UJI-17 dari ESP32 fisik. Keputusan penerimaan W12 tetap tercatat di kartu review PM.
