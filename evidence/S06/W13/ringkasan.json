@@ -1,0 +1,74 @@
+{
+  "dataset_sha256": "07053942416ba78b74156001190e5bfdf25f9997ca8678dd31f4254131639178",
+  "model": "yolo-sha256-85a76fe86dd8",
+  "weights_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "inferensi": {
+    "device": "cpu",
+    "imgsz": 1280,
+    "conf": 0.25,
+    "iou": 0.5,
+    "agnostic_nms": true,
+    "max_det": 300
+  },
+  "versi_ultralytics": "8.4.189",
+  "versi_opencv": "5.1.0",
+  "profil_roi": "s04-roi-maps-v2-w06-uji-buffer",
+  "profil_sha256": "60b0c04b6b8cf3f5437300c13af51ac875a232c452ef09076f145fa8c9df6b52",
+  "versi_kendali": "s05-replay-draft-v4",
+  "status_kendali": "draft_unverified",
+  "kendali_sha256": "80fbf02a7d1ff9f7c18ec928a8ba40c0e270cca2b9a8f301a96dafc4e72b222b",
+  "sampel": 45,
+  "ai_sah": 45,
+  "status_pasangan": {
+    "hitungan_dan_kategori": 33,
+    "kategori_dari_rentang": 1,
+    "acuan_manual_angka_tunggal_tidak_tersedia": 11
+  },
+  "video_belum_cocok": [],
+  "catatan": "Hasil memakai catatan pengamatan yang disinkronkan. Jeroni Siang 05 termasuk rekap dengan catatan selang 25 detik. Rentang APPI Pagi 03 masuk rekap kategori dan cakupan karena kedua batas menghasilkan kategori dan durasi sama.",
+  "git_commit_run_laptop": "308f8bb0b94da7d3feeb6d269d81b04268f91b06",
+  "inferensi_run_laptop": {
+    "device": "0",
+    "imgsz": 1280,
+    "conf": 0.25,
+    "iou": 0.5,
+    "agnostic_nms": true,
+    "max_det": 300
+  },
+  "versi_paket_ulang": {
+    "ultralytics": "8.4.189",
+    "opencv-python": "5.1.0.95",
+    "torch": "2.7.1+cpu"
+  },
+  "metode_roi": "SIFT / affine parsial RANSAC",
+  "profil_sesuai_hash_run_laptop": true,
+  "acuan_visual": {
+    "A": {
+      "name": "CCTV_A_APPI2_Frame_Asli.png",
+      "sha256": "df8bac592cf94c82e5cd6f2520079309a7ea50355ff6ba02eb6ce34c4a761a60"
+    },
+    "B": {
+      "name": "CCTV_B_Pingit_Frame_Asli.png",
+      "sha256": "d2881a0783fa062e94c8305318c40641a26f20cc72d5a14ef40a237b5ea210e7"
+    },
+    "C": {
+      "name": "CCTV_C_SugengJeroni1_Frame_Asli.png",
+      "sha256": "cbbfc9c25139724b6909c5c783a04fafe4c0681f42de751a83b68d30c894829b"
+    }
+  },
+  "modul_repo": {
+    "ai/deteksi_kendaraan.py": "ca32c808bfb6bb9f8343981ddb1bd305804191945a24e7f833faaaba5b4df459",
+    "ai/penghitungan_roi.py": "cbc96d287df3e89d73e4082ee9c56193bb2d3073e32093243379252238e505c4",
+    "ai/estimasi_kepadatan.py": "ae34f9ecb7368b6256adc183aca9abed3a1066a36095a9f8058b59a192a60e0e"
+  },
+  "csv_run_laptop_sha256": "362aa9be761dc10778211b87bd5545f3112630f075ee12f8fff76b519c3b7714",
+  "ai_sah_run_laptop": 0,
+  "cakupan": "dihitung_dengan_parameter_draf_run_laptop",
+  "aturan_durasi_sha256": "cf8007e285cb243b96c0a44e8c7e2f31616f4b3e9d1dc82ba088a0330ac3c4bf",
+  "dasar_waktu_layanan": "pakai batas atas catatan untuk selesai pada hijau pertama",
+  "cakupan_termasuk_layanan_belum_pasti_dalam_penyebut": true,
+  "status_laporan": "final_untuk_review",
+  "dataset_final_sha256": "f9d49b6f1d5a109a822127489ad383bd4437f2b40d96e41acee5add89d8cc713",
+  "n_pasangan_hitungan": 33,
+  "n_pasangan_kategori": 34
+}

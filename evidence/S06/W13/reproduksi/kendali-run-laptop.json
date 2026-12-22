@@ -1,0 +1,480 @@
+{
+  "schema_version": "1.0",
+  "example_only": false,
+  "runtime_enabled": false,
+  "config_status": "draft_unverified",
+  "control_config_version": "s05-replay-draft-v4",
+  "controller_id": "esp32-01",
+  "phase_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "timing": {
+    "trigger_remaining_s": 5,
+    "response_target_ms": 3000,
+    "yellow_s": 3,
+    "all_red_s": 1,
+    "startup_all_red_s": 1,
+    "lock_boundary": "before_all_red",
+    "clock": "esp32_monotonic",
+    "timing_tolerance_ms": null,
+    "pre_green_s": 3
+  },
+  "mqtt": {
+    "protocol": "3.1.1",
+    "host": "mqtt.example.invalid",
+    "port": 8883,
+    "tls_required": true,
+    "verify_server_certificate": true,
+    "verify_server_hostname": true,
+    "allow_anonymous": false,
+    "username_env": "MQTT_USERNAME",
+    "password_env": "MQTT_PASSWORD",
+    "ca_file_env": "MQTT_CA_FILE",
+    "topic_prefix": "traffic/esp32-01",
+    "delivery": {
+      "trigger": {
+        "qos": 1,
+        "retain": false
+      },
+      "measurement": {
+        "qos": 1,
+        "retain": false
+      },
+      "plan": {
+        "qos": 1,
+        "retain": false
+      },
+      "ack": {
+        "qos": 1,
+        "retain": false
+      },
+      "status": {
+        "qos": 1,
+        "retain": false
+      }
+    }
+  },
+  "data": {
+    "density_unit": "kendaraan/km/lajur",
+    "count_unit": "kendaraan",
+    "snapshot_policy": "one_full_frame_per_unique_trigger",
+    "measurement_path": "internal_ai_to_backend",
+    "measurement_mqtt_purpose": "logging_copy"
+  },
+  "phases": {
+    "A": {
+      "camera_id": "cctv-A",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "parameter_version": "s05-replay-draft-v4-A",
+      "parameter_status": "draft_unverified",
+      "observation_example": {
+        "length_m": 18,
+        "lanes": 1,
+        "frame_age_basis": "server_buffer_residence",
+        "max_buffer_residence_ms": 1000,
+        "max_source_age_ms": null,
+        "source_age_known": false,
+        "geometry_verified": false,
+        "roi_version": "roi-A-20261202T104410Z-f7f0e6f6-maps-v2"
+      },
+      "thresholds": {
+        "k1": 905.3762260284,
+        "k2": 1250.9617105027733,
+        "unit": "kendaraan/km/lajur"
+      },
+      "green": {
+        "base_s": 14,
+        "add_s": {
+          "rendah": 0,
+          "sedang": 11,
+          "tinggi": 13
+        },
+        "category_s": {
+          "rendah": 14,
+          "sedang": 25,
+          "tinggi": 27
+        },
+        "min_s": 5,
+        "max_s": 40,
+        "static_s": 30,
+        "static_verified": false,
+        "final_category_s": {
+          "rendah": 14,
+          "sedang": 25,
+          "tinggi": 27
+        },
+        "bounds_status": "example_pending_approval",
+        "static_basis": "prototype_equal_30s_unverified",
+        "short_queue": {
+          "max_vehicle_count": 5,
+          "green_s": 8
+        }
+      },
+      "calibration": {
+        "dataset_version": "observasi-sha256-49f2a7ca34310b101c20f1cb7d1d0dc5efac46f76955b38fbd67aa82dc8568f3",
+        "report_path": "docs/pengujian/panduan-bukti-rizky.md",
+        "cluster_centers": [
+          749.1582491582492,
+          1061.5942028985507,
+          1440.329218106996
+        ],
+        "cluster_sizes": [
+          33,
+          46,
+          27
+        ],
+        "kmeans_settings": {
+          "random_state": 42,
+          "n_init": 20,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "coverage_final_by_category": {
+          "rendah": 90.9090909090909,
+          "sedang": 91.30434782608695,
+          "tinggi": 92.5925925925926
+        },
+        "dataset_path": "data/kalibrasi/observasi-perluasan-rizky-311.csv",
+        "sklearn_version": "1.8.0",
+        "numpy_version": "2.3.5",
+        "coverage_status": "conditional_on_observer_report",
+        "category_details": {
+          "rendah": {
+            "n": 33,
+            "complete": 33,
+            "rank": 30,
+            "method": "P90 nearest-rank",
+            "raw_s": 14,
+            "raw_coverage_pct": 90.9090909090909,
+            "proposed_s": 14,
+            "final_s": 14,
+            "success": 30,
+            "coverage_pct": 90.9090909090909,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 0
+          },
+          "sedang": {
+            "n": 46,
+            "complete": 46,
+            "rank": 42,
+            "method": "P90 nearest-rank",
+            "raw_s": 25,
+            "raw_coverage_pct": 91.30434782608695,
+            "proposed_s": 25,
+            "final_s": 25,
+            "success": 42,
+            "coverage_pct": 91.30434782608695,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 0
+          },
+          "tinggi": {
+            "n": 27,
+            "complete": 27,
+            "rank": 25,
+            "method": "P90 nearest-rank",
+            "raw_s": 27,
+            "raw_coverage_pct": 92.5925925925926,
+            "proposed_s": 27,
+            "final_s": 27,
+            "success": 25,
+            "coverage_pct": 92.5925925925926,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 0
+          }
+        },
+        "static_coverage_pct": null,
+        "parameter_frozen_for_runtime": false,
+        "min_vehicle_count_exclusive": 5,
+        "previous_static_reference": {
+          "green_s": 27,
+          "coverage_pct": 95.28301886792453
+        }
+      }
+    },
+    "B": {
+      "camera_id": "cctv-B",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "parameter_version": "s05-replay-draft-v4-B",
+      "parameter_status": "draft_unverified",
+      "observation_example": {
+        "length_m": 36,
+        "lanes": 2,
+        "frame_age_basis": "server_buffer_residence",
+        "max_buffer_residence_ms": 1000,
+        "max_source_age_ms": null,
+        "source_age_known": false,
+        "geometry_verified": false,
+        "roi_version": "roi-B-20261202T105008Z-b3c1937b-maps-v1"
+      },
+      "thresholds": {
+        "k1": 206.26386755419014,
+        "k2": 324.7354497354497,
+        "unit": "kendaraan/km/lajur"
+      },
+      "green": {
+        "base_s": 17,
+        "add_s": {
+          "rendah": 0,
+          "sedang": 0,
+          "tinggi": 1
+        },
+        "category_s": {
+          "rendah": 17,
+          "sedang": 17,
+          "tinggi": 18
+        },
+        "min_s": 5,
+        "max_s": 40,
+        "static_s": 30,
+        "static_verified": false,
+        "final_category_s": {
+          "rendah": 17,
+          "sedang": 17,
+          "tinggi": 18
+        },
+        "bounds_status": "example_pending_approval",
+        "static_basis": "prototype_equal_30s_unverified",
+        "short_queue": {
+          "max_vehicle_count": 5,
+          "green_s": 8
+        }
+      },
+      "calibration": {
+        "dataset_version": "observasi-sha256-49f2a7ca34310b101c20f1cb7d1d0dc5efac46f76955b38fbd67aa82dc8568f3",
+        "report_path": "docs/pengujian/panduan-bukti-rizky.md",
+        "cluster_centers": [
+          155.91397849462365,
+          256.6137566137566,
+          392.85714285714283
+        ],
+        "cluster_sizes": [
+          31,
+          21,
+          7
+        ],
+        "kmeans_settings": {
+          "random_state": 42,
+          "n_init": 20,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "coverage_final_by_category": {
+          "rendah": 96.7741935483871,
+          "sedang": 95.23809523809524,
+          "tinggi": 100.0
+        },
+        "dataset_path": "data/kalibrasi/observasi-perluasan-rizky-311.csv",
+        "sklearn_version": "1.8.0",
+        "numpy_version": "2.3.5",
+        "coverage_status": "conditional_on_observer_report",
+        "category_details": {
+          "rendah": {
+            "n": 31,
+            "complete": 31,
+            "rank": 28,
+            "method": "P90 nearest-rank",
+            "raw_s": 17,
+            "raw_coverage_pct": 96.7741935483871,
+            "proposed_s": 17,
+            "final_s": 17,
+            "success": 30,
+            "coverage_pct": 96.7741935483871,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 0
+          },
+          "sedang": {
+            "n": 21,
+            "complete": 21,
+            "rank": 19,
+            "method": "P90 nearest-rank",
+            "raw_s": 16,
+            "raw_coverage_pct": 95.23809523809524,
+            "proposed_s": 17,
+            "final_s": 17,
+            "success": 20,
+            "coverage_pct": 95.23809523809524,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 0
+          },
+          "tinggi": {
+            "n": 7,
+            "complete": 7,
+            "rank": 7,
+            "method": "P90 nearest-rank",
+            "raw_s": 18,
+            "raw_coverage_pct": 100.0,
+            "proposed_s": 18,
+            "final_s": 18,
+            "success": 7,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 0
+          }
+        },
+        "static_coverage_pct": null,
+        "parameter_frozen_for_runtime": false,
+        "min_vehicle_count_exclusive": 5,
+        "previous_static_reference": {
+          "green_s": 18,
+          "coverage_pct": 98.30508474576271
+        }
+      }
+    },
+    "C": {
+      "camera_id": "cctv-C",
+      "config_version": "s04-roi-maps-v2-w06-uji-buffer",
+      "parameter_version": "s05-replay-draft-v4-C",
+      "parameter_status": "draft_unverified",
+      "observation_example": {
+        "length_m": 30,
+        "lanes": 2,
+        "frame_age_basis": "server_buffer_residence",
+        "max_buffer_residence_ms": 1000,
+        "max_source_age_ms": null,
+        "source_age_known": false,
+        "geometry_verified": false,
+        "roi_version": "roi-C-20261202T105057Z-bb303b4e-maps-v1"
+      },
+      "thresholds": {
+        "k1": 271.7613927291347,
+        "k2": 410.7936507936508,
+        "unit": "kendaraan/km/lajur"
+      },
+      "green": {
+        "base_s": 15,
+        "add_s": {
+          "rendah": 0,
+          "sedang": 1,
+          "tinggi": 1
+        },
+        "category_s": {
+          "rendah": 15,
+          "sedang": 16,
+          "tinggi": 16
+        },
+        "min_s": 5,
+        "max_s": 40,
+        "static_s": 30,
+        "static_verified": false,
+        "final_category_s": {
+          "rendah": 15,
+          "sedang": 16,
+          "tinggi": 16
+        },
+        "bounds_status": "example_pending_approval",
+        "static_basis": "prototype_equal_30s_unverified",
+        "short_queue": {
+          "max_vehicle_count": 5,
+          "green_s": 8
+        }
+      },
+      "calibration": {
+        "dataset_version": "observasi-sha256-49f2a7ca34310b101c20f1cb7d1d0dc5efac46f76955b38fbd67aa82dc8568f3",
+        "report_path": "docs/pengujian/panduan-bukti-rizky.md",
+        "cluster_centers": [
+          219.71326164874554,
+          323.8095238095238,
+          497.77777777777777
+        ],
+        "cluster_sizes": [
+          93,
+          35,
+          15
+        ],
+        "kmeans_settings": {
+          "random_state": 42,
+          "n_init": 20,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "coverage_final_by_category": {
+          "rendah": 96.7741935483871,
+          "sedang": 94.28571428571429,
+          "tinggi": 100.0
+        },
+        "dataset_path": "data/kalibrasi/observasi-perluasan-rizky-311.csv",
+        "sklearn_version": "1.8.0",
+        "numpy_version": "2.3.5",
+        "coverage_status": "conditional_on_observer_report",
+        "category_details": {
+          "rendah": {
+            "n": 93,
+            "complete": 93,
+            "rank": 84,
+            "method": "P90 nearest-rank",
+            "raw_s": 15,
+            "raw_coverage_pct": 96.7741935483871,
+            "proposed_s": 15,
+            "final_s": 15,
+            "success": 90,
+            "coverage_pct": 96.7741935483871,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 75
+          },
+          "sedang": {
+            "n": 35,
+            "complete": 35,
+            "rank": 32,
+            "method": "P90 nearest-rank",
+            "raw_s": 16,
+            "raw_coverage_pct": 94.28571428571429,
+            "proposed_s": 16,
+            "final_s": 16,
+            "success": 33,
+            "coverage_pct": 94.28571428571429,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 25
+          },
+          "tinggi": {
+            "n": 15,
+            "complete": 15,
+            "rank": 14,
+            "method": "P90 nearest-rank",
+            "raw_s": 12,
+            "raw_coverage_pct": 93.33333333333333,
+            "proposed_s": 16,
+            "final_s": 16,
+            "success": 15,
+            "coverage_pct": 100.0,
+            "meets_numeric_target": true,
+            "status": "provisional_evidence_pending",
+            "estimated_service_count": 1
+          }
+        },
+        "static_coverage_pct": null,
+        "parameter_frozen_for_runtime": false,
+        "min_vehicle_count_exclusive": 5,
+        "previous_static_reference": {
+          "green_s": 12,
+          "coverage_pct": 66.43356643356644
+        }
+      }
+    }
+  },
+  "deployment_gates": [
+    "disable_example_mode_only_after_review",
+    "validate_camera_config_and_frame_freshness",
+    "freeze_model_and_calibrated_parameters",
+    "verify_local_static_durations",
+    "complete_mqtt_tls_and_gpio_checks"
+  ],
+  "notes": [
+    "Draf integrasi Sprint 5. K-means dan P90 memakai 308 dari 311 siklus dengan N > 5.",
+    "Sebanyak 101 durasi layanan Bugisan menggunakan perkiraan dari rekap pengamat.",
+    "Durasi adaptif mengikuti kandidat P90 yang dirapikan agar tidak menurun antarkategori.",
+    "Durasi statis cadangan mengikuti firmware ESP32, yaitu 27 s, 18 s, dan 12 s untuk fase A, B, dan C.",
+    "control_config_version mengikuti firmware untuk MQTT. parameter_version menandai kalibrasi tiap kamera.",
+    "Parameter tetap draf dengan runtime_enabled=false sampai verifikasi dan persetujuan selesai.",
+    "Demonstrasi prototipe: dasar 30 s ditambah nilai adaptif asli, trigger 5 s, tanpa pemotongan tambahan hasil kalibrasi. Parameter belum dikalibrasi ulang."
+  ]
+}

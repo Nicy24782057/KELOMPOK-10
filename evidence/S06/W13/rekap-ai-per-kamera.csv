@@ -1,0 +1,5 @@
+﻿phase,jumlah_sampel,hasil_inferensi,n_pasangan_hitungan,total_manual_pasangan,total_ai_pasangan,total_selisih_absolut,mae_kendaraan,e_n_pct,n_pasangan_kategori,kategori_cocok,kategori_cocok_pct,manual_singkat_ai_singkat,manual_singkat_ai_rendah,manual_singkat_ai_sedang,manual_singkat_ai_tinggi,manual_rendah_ai_singkat,manual_rendah_ai_rendah,manual_rendah_ai_sedang,manual_rendah_ai_tinggi,manual_sedang_ai_singkat,manual_sedang_ai_rendah,manual_sedang_ai_sedang,manual_sedang_ai_tinggi,manual_tinggi_ai_singkat,manual_tinggi_ai_rendah,manual_tinggi_ai_sedang,manual_tinggi_ai_tinggi
+A,15,15,14,304,126,178,12.7143,58.5526,15,0,0.0,0,0,0,0,0,0,0,0,1,9,0,0,0,5,0,0
+B,15,15,4,56,31,25,6.25,44.6429,4,2,50.0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,0,0
+C,15,15,15,256,216,50,3.3333,19.5312,15,7,46.6667,0,0,0,0,0,5,1,0,0,7,2,0,0,0,0,0
+SEMUA,45,45,33,616,373,253,7.6667,41.0714,34,9,26.4706,0,0,0,0,0,7,1,0,1,18,2,0,0,5,0,0
