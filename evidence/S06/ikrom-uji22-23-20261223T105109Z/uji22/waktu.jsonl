@@ -1,0 +1,2 @@
+{"waktu_utc": "2026-12-23T10:51:10.401921Z", "peristiwa": "restart_influxdb_mulai", "record_sebelum": 50, "stop_kueri": "2026-12-23T10:50:55.059903Z"}
+{"waktu_utc": "2026-12-23T10:51:12.351556Z", "peristiwa": "restart_influxdb_kembali", "keluaran": "kelompok10-influxdb"}

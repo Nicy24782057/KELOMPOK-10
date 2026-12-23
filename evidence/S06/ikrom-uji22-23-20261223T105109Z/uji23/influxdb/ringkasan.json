@@ -1,0 +1,15 @@
+{
+  "layanan": "influxdb",
+  "mulai_gangguan_utc": "2026-12-23T10:55:52.394918Z",
+  "mulai_pulih_utc": "2026-12-23T10:58:22.396186Z",
+  "http_sebelum": 200,
+  "http_saat_gangguan": 200,
+  "http_sesudah": 200,
+  "broker_tetap_aktif_pada_titik_cek": true,
+  "green_started_tercatat_saat_gangguan": 4,
+  "green_started_terakhir_sebelum": "2026-12-23T10:55:41.253000Z",
+  "green_started_pertama_sesudah": "2026-12-23T10:58:46.328000Z",
+  "jarak_status_sebelum_ke_sesudah_detik": 185.075,
+  "konfirmasi_api_gangguan_web": null,
+  "status": "menunggu_cocokkan_video_lampu_dan_OLED"
+}

@@ -1,0 +1,6 @@
+#group,false,false,false,false,true,true,true,true
+#datatype,string,long,dateTime:RFC3339,string,string,string,string,string
+#default,_result,,,,,,,
+,result,table,_time,_value,controller_id,message_type,phase,session_id
+,,0,2026-12-23T10:51:22.148Z,green_started,esp32-01,status,B,boot-3f6e39076a77
+,,1,2026-12-23T10:51:59.163Z,green_started,esp32-01,status,C,boot-3f6e39076a77

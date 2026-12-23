@@ -1,0 +1,4 @@
+{"waktu_utc": "2026-12-23T10:52:31.842576Z", "peristiwa": "layanan_berhenti", "layanan": "node-red", "detik_rencana": 150}
+{"waktu_utc": "2026-12-23T10:52:32.162198Z", "peristiwa": "pengamatan", "http_dashboard": 200, "broker_aktif": true, "broker_started_at": "2026-12-15T19:44:55.538949532Z"}
+{"waktu_utc": "2026-12-23T10:55:03.616207Z", "peristiwa": "layanan_dijalankan_ulang", "layanan": "node-red", "mulai_pulih": "2026-12-23T10:55:01.799830Z"}
+{"waktu_utc": "2026-12-23T10:55:35.587451Z", "peristiwa": "layanan_siap", "layanan": "node-red"}

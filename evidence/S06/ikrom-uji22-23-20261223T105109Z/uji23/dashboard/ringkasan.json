@@ -1,0 +1,15 @@
+{
+  "layanan": "dashboard",
+  "mulai_gangguan_utc": "2026-12-23T10:59:48.816559Z",
+  "mulai_pulih_utc": "2026-12-23T11:02:18.816745Z",
+  "http_sebelum": 200,
+  "http_saat_gangguan": 502,
+  "http_sesudah": null,
+  "broker_tetap_aktif_pada_titik_cek": true,
+  "green_started_tercatat_saat_gangguan": 4,
+  "green_started_terakhir_sebelum": "2026-12-23T10:59:23.343000Z",
+  "green_started_pertama_sesudah": null,
+  "jarak_status_sebelum_ke_sesudah_detik": null,
+  "konfirmasi_api_gangguan_web": true,
+  "status": "menunggu_cocokkan_video_lampu_dan_OLED"
+}

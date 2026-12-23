@@ -1,0 +1,35 @@
+{
+  "container": {
+    "Running": true,
+    "StartedAt": "2026-12-16T14:04:25.117408783Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "volume": [
+    {
+      "Type": "volume",
+      "Name": "kelompok-10_influxdb_config",
+      "Source": "/var/lib/docker/volumes/kelompok-10_influxdb_config/_data",
+      "Destination": "/etc/influxdb2",
+      "RW": true
+    },
+    {
+      "Type": "volume",
+      "Name": "kelompok-10_influxdb_data",
+      "Source": "/var/lib/docker/volumes/kelompok-10_influxdb_data/_data",
+      "Destination": "/var/lib/influxdb2",
+      "RW": true
+    }
+  ],
+  "bucket": {
+    "id": "3bb1bcdcac2b6e6e",
+    "name": "traffic",
+    "orgID": "94a72feda1659ecb",
+    "retentionRules": [
+      {
+        "everySeconds": 0,
+        "shardGroupDurationSeconds": 604800,
+        "type": "expire"
+      }
+    ]
+  }
+}

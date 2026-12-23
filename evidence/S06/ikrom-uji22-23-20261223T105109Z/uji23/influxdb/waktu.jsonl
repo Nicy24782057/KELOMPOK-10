@@ -1,0 +1,4 @@
+{"waktu_utc": "2026-12-23T10:55:52.517470Z", "peristiwa": "layanan_berhenti", "layanan": "influxdb", "detik_rencana": 150}
+{"waktu_utc": "2026-12-23T10:55:52.601945Z", "peristiwa": "pengamatan", "http_dashboard": 200, "broker_aktif": true, "broker_started_at": "2026-12-15T19:44:55.538949532Z"}
+{"waktu_utc": "2026-12-23T10:58:23.331517Z", "peristiwa": "layanan_dijalankan_ulang", "layanan": "influxdb", "mulai_pulih": "2026-12-23T10:58:22.396186Z"}
+{"waktu_utc": "2026-12-23T10:58:55.040562Z", "peristiwa": "layanan_siap", "layanan": "influxdb"}

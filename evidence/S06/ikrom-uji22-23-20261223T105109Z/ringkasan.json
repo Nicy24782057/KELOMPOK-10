@@ -1,0 +1,66 @@
+{
+  "mulai_utc": "2026-12-23T10:51:09.766585Z",
+  "controller_id": "esp32-01",
+  "hasil": {
+    "UJI-22": {
+      "status": "PASS",
+      "record_sebelum": 50,
+      "record_sesudah": 50,
+      "restart_terlihat": true,
+      "record_sama": true,
+      "mount_sama": true,
+      "metadata_bucket_sama": true
+    },
+    "UJI-23": {
+      "status": "menunggu_bukti_pergantian_fase_fisik",
+      "percobaan": [
+        {
+          "layanan": "node-red",
+          "mulai_gangguan_utc": "2026-12-23T10:52:31.799260Z",
+          "mulai_pulih_utc": "2026-12-23T10:55:01.799830Z",
+          "http_sebelum": 200,
+          "http_saat_gangguan": 200,
+          "http_sesudah": 200,
+          "broker_tetap_aktif_pada_titik_cek": true,
+          "green_started_tercatat_saat_gangguan": 0,
+          "green_started_terakhir_sebelum": "2026-12-23T10:51:59.163000Z",
+          "green_started_pertama_sesudah": null,
+          "jarak_status_sebelum_ke_sesudah_detik": null,
+          "konfirmasi_api_gangguan_web": null,
+          "status": "menunggu_cocokkan_video_lampu_dan_OLED"
+        },
+        {
+          "layanan": "influxdb",
+          "mulai_gangguan_utc": "2026-12-23T10:55:52.394918Z",
+          "mulai_pulih_utc": "2026-12-23T10:58:22.396186Z",
+          "http_sebelum": 200,
+          "http_saat_gangguan": 200,
+          "http_sesudah": 200,
+          "broker_tetap_aktif_pada_titik_cek": true,
+          "green_started_tercatat_saat_gangguan": 4,
+          "green_started_terakhir_sebelum": "2026-12-23T10:55:41.253000Z",
+          "green_started_pertama_sesudah": "2026-12-23T10:58:46.328000Z",
+          "jarak_status_sebelum_ke_sesudah_detik": 185.075,
+          "konfirmasi_api_gangguan_web": null,
+          "status": "menunggu_cocokkan_video_lampu_dan_OLED"
+        },
+        {
+          "layanan": "dashboard",
+          "mulai_gangguan_utc": "2026-12-23T10:59:48.816559Z",
+          "mulai_pulih_utc": "2026-12-23T11:02:18.816745Z",
+          "http_sebelum": 200,
+          "http_saat_gangguan": 502,
+          "http_sesudah": null,
+          "broker_tetap_aktif_pada_titik_cek": true,
+          "green_started_tercatat_saat_gangguan": 4,
+          "green_started_terakhir_sebelum": "2026-12-23T10:59:23.343000Z",
+          "green_started_pertama_sesudah": null,
+          "jarak_status_sebelum_ke_sesudah_detik": null,
+          "konfirmasi_api_gangguan_web": true,
+          "status": "menunggu_cocokkan_video_lampu_dan_OLED"
+        }
+      ]
+    }
+  },
+  "selesai_utc": "2026-12-23T11:02:31.076989Z"
+}
