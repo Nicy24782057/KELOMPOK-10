@@ -1,0 +1,3 @@
+﻿session_id,turn_id,fase,mode,hasil,green_started_utc,cadangan_konfigurasi_s,sisa_awal_hijau_s,durasi_hijau_ms,selisih_durasi_ms,status_awal_cocok
+boot-3f6e39076a77,667,A,static,batas_hijau_lengkap,2026-12-23T15:07:16.425Z,30,30.0,30001.0,1.0,False
+boot-3f6e39076a77,668,B,static,akhir_hijau_belum_tercatat,2026-12-23T15:07:53.44Z,30,30.0,,,True

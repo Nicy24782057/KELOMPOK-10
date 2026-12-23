@@ -18,3 +18,7 @@ S07-W15-T02: Uji ulang YOLO11s pada snapshot dan MQTT
 ```
 
 [Kartu W15-T02](https://github.com/Nicy24782057/KELOMPOK-10/issues/43)
+
+## Penutupan W15
+
+[Laporan penutupan dan bukti 6/6 rantai adaptif](w15-dhani-20261223/penutupan/README.md) merangkum koreksi pencatatan, pengujian lokal, dan cek dashboard setelah deploy. [Rekap per PIC](verifikasi-perbaikan.csv) mencatat hasil T02–T06.

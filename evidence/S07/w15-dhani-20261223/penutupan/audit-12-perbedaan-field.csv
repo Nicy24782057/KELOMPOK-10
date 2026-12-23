@@ -1,0 +1,13 @@
+﻿turn_id,event,event_id,timestamp,field,nilai_pivot,nilai_field_mentah
+667,green_started,evt-status-boot-3f6e39076a77-667-green_started,2026-12-23T15:07:16.425Z,plan_id,plan-boot-3f6e39076a77-670,
+667,green_started,evt-status-boot-3f6e39076a77-667-green_started,2026-12-23T15:07:16.425Z,measurement_id,dcada68a2e4b4e9ca1df412d9a655b7a,
+670,green_started,evt-status-boot-3f6e39076a77-670-green_started,2026-12-23T15:09:07.471Z,plan_id,,plan-boot-3f6e39076a77-670
+670,green_started,evt-status-boot-3f6e39076a77-670-green_started,2026-12-23T15:09:07.471Z,measurement_id,,dcada68a2e4b4e9ca1df412d9a655b7a
+661,all_red_started,evt-status-boot-3f6e39076a77-661-all_red_started,2026-12-23T15:05:13.344Z,plan_id,plan-boot-3f6e39076a77-664,
+661,all_red_started,evt-status-boot-3f6e39076a77-661-all_red_started,2026-12-23T15:05:13.344Z,measurement_id,321bb5c65422438faf84017bb37ea6a0,
+664,all_red_started,evt-status-boot-3f6e39076a77-664-all_red_started,2026-12-23T15:06:26.402Z,plan_id,,plan-boot-3f6e39076a77-664
+664,all_red_started,evt-status-boot-3f6e39076a77-664-all_red_started,2026-12-23T15:06:26.402Z,measurement_id,,321bb5c65422438faf84017bb37ea6a0
+667,all_red_started,evt-status-boot-3f6e39076a77-667-all_red_started,2026-12-23T15:07:49.439Z,plan_id,plan-boot-3f6e39076a77-670,
+667,all_red_started,evt-status-boot-3f6e39076a77-667-all_red_started,2026-12-23T15:07:49.439Z,measurement_id,dcada68a2e4b4e9ca1df412d9a655b7a,
+670,all_red_started,evt-status-boot-3f6e39076a77-670-all_red_started,2026-12-23T15:09:24.496Z,plan_id,,plan-boot-3f6e39076a77-670
+670,all_red_started,evt-status-boot-3f6e39076a77-670-all_red_started,2026-12-23T15:09:24.496Z,measurement_id,,dcada68a2e4b4e9ca1df412d9a655b7a

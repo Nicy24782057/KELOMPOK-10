@@ -1,0 +1,34 @@
+{
+  "peristiwa_A_disusun_ulang": 15,
+  "perbedaan_field": 12,
+  "status_terdampak": 6,
+  "rantai_adaptif_lengkap": 6,
+  "giliran_terverifikasi": [
+    [
+      "acuan",
+      663
+    ],
+    [
+      "acuan",
+      664
+    ],
+    [
+      "acuan",
+      665
+    ],
+    [
+      "kandidat",
+      670
+    ],
+    [
+      "kandidat",
+      671
+    ],
+    [
+      "kandidat",
+      672
+    ]
+  ],
+  "sumber_turunan": "Field mentah asli fase A dan ekspor W15 asli pada peristiwa lain",
+  "penyedia_AST_sama": true
+}

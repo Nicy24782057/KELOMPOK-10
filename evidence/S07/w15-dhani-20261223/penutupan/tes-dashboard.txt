@@ -1,0 +1,11 @@
+Creating test database for alias 'default'...
+.....................Indeks InfluxDB gagal: InfluxDB: DASHBOARD_INFLUXDB_TOKEN belum diisi
+.....Node-RED gagal untuk meas-w11-203: mati
+...................
+----------------------------------------------------------------------
+Ran 45 tests in 0.559s
+
+OK
+Destroying test database for alias 'default'...
+Found 45 test(s).
+System check identified no issues (0 silenced).

@@ -1,0 +1,7 @@
+from(bucket: "traffic")
+  |> range(start: time(v: "2026-12-23T15:04:45.715000+00:00"), stop: time(v: "2026-12-23T15:10:15.015000+00:00"))
+  |> filter(fn: (r) => r._measurement == "traffic_events" and r.controller_id == "esp32-01")
+  |> filter(fn: (r) => contains(value: r.session_id, set: ["boot-3f6e39076a77"]))
+  |> filter(fn: (r) => contains(value: r._field, set: ["event_id", "turn_id", "event", "measurement_id", "frame_id", "plan_id", "accepted", "valid", "response_ms", "response_target_met", "esp_monotonic_ms", "mode", "green_s", "remaining_s", "applied_green_s", "vehicle_count", "density_k", "reason"]))
+  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+  |> keep(columns: ["_time", "controller_id", "session_id", "phase", "message_type", "event_id", "turn_id", "event", "measurement_id", "frame_id", "plan_id", "accepted", "valid", "response_ms", "response_target_met", "esp_monotonic_ms", "mode", "green_s", "remaining_s", "applied_green_s", "vehicle_count", "density_k", "reason"])

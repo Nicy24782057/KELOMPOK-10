@@ -1,0 +1,50 @@
+{
+  "status_pencatatan": "kueri_berhasil",
+  "sesi": [
+    "boot-3f6e39076a77"
+  ],
+  "profil": {
+    "acuan": {
+      "mulai_utc": "2026-12-23T15:04:54.387+00:00",
+      "confidence": 0.25,
+      "versi_inferensi": "infer-s07-w15-fisik-conf025",
+      "config_sha256": "3d8faee84934371e7fdac2894723e9628551498be7bbd09b91ff083e2f93c6f4",
+      "target_per_fase": 1,
+      "folder": "acuan",
+      "sesi_lengkap": "boot-3f6e39076a77",
+      "selesai_utc": "2026-12-23T15:06:48.595+00:00",
+      "target_giliran_terpenuhi": true,
+      "adaptif_lengkap_per_fase": {
+        "C": 1,
+        "A": 1,
+        "B": 1
+      }
+    },
+    "kandidat": {
+      "mulai_utc": "2026-12-23T15:08:18.808+00:00",
+      "confidence": 0.15,
+      "versi_inferensi": "infer-s07-w15-fisik-conf015",
+      "config_sha256": "0e7118e97031413079590c9e873d3b33f41dcdbfe4bbb696795d40aa9ce2199f",
+      "target_per_fase": 1,
+      "folder": "kandidat",
+      "sesi_lengkap": "boot-3f6e39076a77",
+      "selesai_utc": "2026-12-23T15:10:10.007+00:00",
+      "target_giliran_terpenuhi": true,
+      "adaptif_lengkap_per_fase": {
+        "A": 1,
+        "B": 1,
+        "C": 1
+      }
+    }
+  },
+  "jumlah_pengukuran_ai": 8,
+  "jumlah_giliran_backend": 10,
+  "jumlah_rantai_adaptif_influx_lengkap": 5,
+  "kandidat_mencapai_target_respons": 4,
+  "kandidat_respons_diukur": 4,
+  "fase_adaptif_setelah_cadangan_sesi_sama": [],
+  "jumlah_cadangan_tercatat": 2,
+  "jumlah_cadangan_batas_hijau_lengkap": 1,
+  "bukti_visual": [],
+  "catatan": "Waktu fisik di CSV berasal dari jam monotonic ESP32. Cocokkan lampu, OLED dan dashboard dengan bukti visual. Baris kosong menandakan data yang belum tertangkap."
+}

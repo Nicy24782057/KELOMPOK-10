@@ -1,0 +1,11 @@
+﻿profil,session_id,turn_id,fase,measurement_id,frame_id,plan_id,influx_trigger,influx_measurement,influx_plan,influx_ack,influx_green_started,influx_yellow_started,cek_waktu_ai,rantai_adaptif_lengkap,hasil_telusur
+acuan,boot-3f6e39076a77,662,B,,,,True,False,False,False,True,True,False,False,statis_cadangan
+acuan,boot-3f6e39076a77,663,C,d1a971f5b03c408eac75d66399a52791,e56342364d2245abbee87ffc4765e05c,plan-boot-3f6e39076a77-663,True,True,True,True,True,True,True,True,adaptif_sesuai_plan
+acuan,boot-3f6e39076a77,664,A,321bb5c65422438faf84017bb37ea6a0,59f00316a5474867a67594736119444b,plan-boot-3f6e39076a77-664,True,True,True,True,True,True,True,True,adaptif_sesuai_plan
+acuan,boot-3f6e39076a77,665,B,3ceda7dabb3c401da627277fcbfe9839,9ce8bb2bc4064e008986ac882f70c166,plan-boot-3f6e39076a77-665,True,True,True,True,True,True,True,True,adaptif_sesuai_plan
+acuan,boot-3f6e39076a77,666,C,cfdc6371f8594c6d80e039c05f43be92,d0c290b0405e440e9db3b4e03ab56c63,plan-boot-3f6e39076a77-666,True,True,True,True,False,False,True,False,belum_terlaksana
+kandidat,boot-3f6e39076a77,669,C,,,,False,False,False,False,True,True,False,False,statis_cadangan
+kandidat,boot-3f6e39076a77,670,A,dcada68a2e4b4e9ca1df412d9a655b7a,5547076add0c4869928d498a179e4eef,plan-boot-3f6e39076a77-670,True,True,True,True,False,True,True,False,adaptif_sesuai_plan
+kandidat,boot-3f6e39076a77,671,B,96c4b708df8a42a9b05ea02f33ab45bb,a58b6032e5cd46d4ae62c42304b16f96,plan-boot-3f6e39076a77-671,True,True,True,True,True,True,True,True,adaptif_sesuai_plan
+kandidat,boot-3f6e39076a77,672,C,41a3362bddac4195b017d60d0250454d,3441482a8f0746b6ba51cb9e0199adf2,plan-boot-3f6e39076a77-672,True,True,True,True,True,True,True,True,adaptif_sesuai_plan
+kandidat,boot-3f6e39076a77,673,A,99a9252499c147a9be3814a1e1693683,c600f41dfd0b4b38a5f1499cde59577f,plan-boot-3f6e39076a77-673,True,True,True,True,False,False,True,False,belum_terlaksana

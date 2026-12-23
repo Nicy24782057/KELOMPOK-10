@@ -1,0 +1,6 @@
+﻿tugas,pic,hasil_yang_terverifikasi,tindak_lanjut
+S07-W15-T02,Rizky Bintang Fadilah,4/4 ACK kandidat memenuhi 3000 ms; hash sumber diuji dan AST cocok dengan GitHub,Bukti tercatat di evidence/S07/w15-dhani-20261223/asli/uji-ulang-ai.csv
+S07-W15-T03,Putu Radit Ardika,6/6 rantai cocok; uji regresi lokal lulus; tampilan VPS perlu cek pascadeploy,Verifikasi kartu C setelah dashboard diperbarui di VPS.
+S07-W15-T04,Ahmad Ramdhani,Cadangan 30.001 detik; A/B/C adaptif pada 670–672,Bukti tercatat di evidence/S07/w15-dhani-20261223/README.md
+S07-W15-T05,Ikrom Safei,"Enam status, 12 nilai teridentifikasi; korelasi ulang 6/6",Bukti tercatat di evidence/S07/w15-dhani-20261223/penutupan/audit-12-perbedaan-field.csv
+S07-W15-T06,Ikrom Safei,"9 pemilihan, 24 internal, 12 di luar perbandingan W15",Bukti tercatat di evidence/S07/w15-t06/README.md

@@ -1,0 +1,104 @@
+{
+  "session_id": "boot-3f6e39076a77",
+  "controller_id": "esp32-01",
+  "kode_backend": {
+    "status": "cocok_dengan_run_w15",
+    "sha256_checkout": "bd5e99301d2f42ed880941158e4ebe9884e70797335869c337b18216010b657c",
+    "sha256_run": "bd5e99301d2f42ed880941158e4ebe9884e70797335869c337b18216010b657c",
+    "head_checkout": "308f8bb0b94da7d3feeb6d269d81b04268f91b06"
+  },
+  "posisi_video_C": {
+    "jpeg_lokal_672_ada": true,
+    "posisi_c_ada": true,
+    "id_frame_672": "3441482a8f0746b6ba51cb9e0199adf2",
+    "id_pengukuran_672": "41a3362bddac4195b017d60d0250454d",
+    "frame_672_di_posisi": true
+  },
+  "cek_vps": {
+    "status-tanpa-pivot": {
+      "status": "selesai",
+      "exit_code": 0
+    },
+    "status-dengan-pivot": {
+      "status": "selesai",
+      "exit_code": 0
+    },
+    "indeks-dashboard": {
+      "status": "selesai",
+      "exit_code": 0
+    },
+    "rencana-C": {
+      "status": "selesai",
+      "exit_code": 0
+    },
+    "nodered-C-kandidat-672": {
+      "status": "selesai",
+      "exit_code": 0,
+      "http": 200,
+      "ok": true,
+      "reason": null,
+      "turn_id": 672,
+      "measurement_id": "41a3362bddac4195b017d60d0250454d",
+      "green_s": 16
+    },
+    "nodered-C-acuan-666": {
+      "status": "selesai",
+      "exit_code": 0,
+      "http": 200,
+      "ok": true,
+      "reason": null,
+      "turn_id": 666,
+      "measurement_id": "cfdc6371f8594c6d80e039c05f43be92",
+      "green_s": 15
+    },
+    "nodered-B-kandidat-671": {
+      "status": "selesai",
+      "exit_code": 0,
+      "http": 200,
+      "ok": true,
+      "reason": null,
+      "turn_id": 671,
+      "measurement_id": "96c4b708df8a42a9b05ea02f33ab45bb",
+      "green_s": 17
+    }
+  },
+  "korelasi_status": {
+    "661-all_red_started": "beda_hanya_setelah_pivot",
+    "664-all_red_started": "beda_hanya_setelah_pivot",
+    "667-green_started": "beda_hanya_setelah_pivot",
+    "667-all_red_started": "beda_hanya_setelah_pivot",
+    "670-green_started": "beda_hanya_setelah_pivot",
+    "670-all_red_started": "beda_hanya_setelah_pivot"
+  },
+  "rencana_C_672_dari_field_mentah": [
+    {
+      "_time": "2026-12-23T15:09:41.59Z",
+      "controller_id": "esp32-01",
+      "session_id": "boot-3f6e39076a77",
+      "phase": "C",
+      "message_type": "measurement",
+      "camera_id": "cctv-C",
+      "event_id": "evt-measurement-boot-3f6e39076a77-672",
+      "frame_id": "3441482a8f0746b6ba51cb9e0199adf2",
+      "measurement_id": "41a3362bddac4195b017d60d0250454d",
+      "plan_id": "",
+      "turn_id": "672",
+      "vehicle_count": "17"
+    },
+    {
+      "_time": "2026-12-23T15:09:41.59Z",
+      "controller_id": "esp32-01",
+      "session_id": "boot-3f6e39076a77",
+      "phase": "C",
+      "message_type": "plan",
+      "camera_id": "cctv-C",
+      "event_id": "evt-plan-boot-3f6e39076a77-672",
+      "green_s": "16",
+      "measurement_id": "41a3362bddac4195b017d60d0250454d",
+      "plan_id": "plan-boot-3f6e39076a77-672",
+      "turn_id": "672",
+      "vehicle_count": "17"
+    }
+  ],
+  "indeks_C": {}
+}

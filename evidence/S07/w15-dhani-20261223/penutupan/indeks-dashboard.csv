@@ -1,0 +1,16 @@
+#group,false,false,true,true,false,false,false,false,true,false,false,false,false
+#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,dateTime:RFC3339,string,string,string,string,string,string,string,string
+#default,urutan_asli,,,,,,,,,,,,
+,result,table,_start,_stop,_time,_value,_field,_measurement,camera_id,controller_id,message_type,phase,session_id
+,,0,2026-12-23T15:04:45.715Z,2026-12-23T15:10:15.015Z,2026-12-23T15:10:04.067Z,99a9252499c147a9be3814a1e1693683,measurement_id,traffic_events,cctv-A,esp32-01,measurement,A,boot-3f6e39076a77
+,,1,2026-12-23T15:04:45.715Z,2026-12-23T15:10:15.015Z,2026-12-23T15:09:16.948Z,96c4b708df8a42a9b05ea02f33ab45bb,measurement_id,traffic_events,cctv-B,esp32-01,measurement,B,boot-3f6e39076a77
+,,2,2026-12-23T15:04:45.715Z,2026-12-23T15:10:15.015Z,2026-12-23T15:09:41.59Z,41a3362bddac4195b017d60d0250454d,measurement_id,traffic_events,cctv-C,esp32-01,measurement,C,boot-3f6e39076a77
+
+#group,false,false,true,true,false,false,false,false,true,false,false,false,false
+#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,dateTime:RFC3339,string,string,string,string,string,string,string,string
+#default,urut_waktu,,,,,,,,,,,,
+,result,table,_start,_stop,_time,_value,_field,_measurement,camera_id,controller_id,message_type,phase,session_id
+,,0,2026-12-23T15:04:45.715Z,2026-12-23T15:10:15.015Z,2026-12-23T15:10:04.067Z,99a9252499c147a9be3814a1e1693683,measurement_id,traffic_events,cctv-A,esp32-01,measurement,A,boot-3f6e39076a77
+,,1,2026-12-23T15:04:45.715Z,2026-12-23T15:10:15.015Z,2026-12-23T15:09:16.948Z,96c4b708df8a42a9b05ea02f33ab45bb,measurement_id,traffic_events,cctv-B,esp32-01,measurement,B,boot-3f6e39076a77
+,,2,2026-12-23T15:04:45.715Z,2026-12-23T15:10:15.015Z,2026-12-23T15:09:41.59Z,41a3362bddac4195b017d60d0250454d,measurement_id,traffic_events,cctv-C,esp32-01,measurement,C,boot-3f6e39076a77
+

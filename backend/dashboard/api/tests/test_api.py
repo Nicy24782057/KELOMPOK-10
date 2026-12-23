@@ -368,12 +368,45 @@ class UjiSumber(TestCase):
         baris = urai_csv_flux(teks)
         self.assertEqual([(b['camera_id'], b['_value']) for b in baris], [('cctv-A', 'id-a'), ('cctv-B', 'id-b')])
 
+    def test_urai_csv_flux_membaca_default_tabel(self):
+        teks = (
+            '#datatype,string,long,dateTime:RFC3339,string,string,string\n'
+            '#default,urut_waktu,,,,,\n'
+            ',result,table,_time,_value,_field,camera_id\n'
+            ',,0,2026-12-23T15:09:41.590Z,ukur-672,measurement_id,cctv-C\n'
+        )
+        hasil, = urai_csv_flux(teks)
+        self.assertEqual(hasil['result'], 'urut_waktu')
+        self.assertEqual(hasil['_value'], 'ukur-672')
+
+    def test_ringkasan_mentah_memilih_rencana_milik_pengukuran(self):
+        klien = InfluxKlien('http://127.0.0.1:8086', 'uji', 'org', 'traffic', '-24h', 2)
+        tag = {'_time': '2026-12-23T15:09:41.590Z', 'camera_id': 'cctv-C',
+               'phase': 'C', 'controller_id': 'esp32-01'}
+        baris = [
+            dict(tag, session_id=sesi, message_type=jenis, _field=kolom, _value=nilai)
+            for sesi, jenis, kolom, nilai in (
+                ('boot-lain', 'plan', 'measurement_id', 'ukur-lain'),
+                ('boot-lain', 'plan', 'green_s', '15'),
+                ('boot-uji', 'measurement', 'measurement_id', 'ukur-672'),
+                ('boot-uji', 'measurement', 'vehicle_count', '17'),
+                ('boot-uji', 'plan', 'measurement_id', 'ukur-672'),
+                ('boot-uji', 'plan', 'green_s', '16'),
+            )
+        ]
+        with mock.patch.object(klien, '_query', return_value=baris) as query:
+            hasil = klien.ringkasan_measurement('ukur-672', 'cctv-C')
+        self.assertEqual(hasil['measurement']['vehicle_count'], '17')
+        self.assertEqual(hasil['plan']['green_s'], '16')
+        self.assertNotIn('pivot(', query.call_args.args[0])
+
     def test_measurement_terbaru_mengabaikan_id_tidak_sah(self):
         k = InfluxKlien('http://x', 'token', 'org', 'traffic', '-24h', 1)
         with mock.patch.object(k, '_query', return_value=[
                 {'camera_id': 'cctv-A', '_value': 'abc123', '_time': 't1'},
-                {'camera_id': 'cctv-B', '_value': '../jahat', '_time': 't2'}]):
+                {'camera_id': 'cctv-B', '_value': '../jahat', '_time': 't2'}]) as query:
             self.assertEqual(k.measurement_terbaru(), {'cctv-A': {'measurement_id': 'abc123', 'waktu': 't1'}})
+        self.assertIn('group(columns: ["camera_id"]) |> sort(columns: ["_time"]) |> last()', query.call_args.args[0])
 
     def test_rentang_tidak_sah_ditolak(self):
         for buruk in ('-24h) |> drop()', '24h', '-1y', ''):

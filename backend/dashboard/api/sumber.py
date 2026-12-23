@@ -7,8 +7,6 @@ Alur per kamera:
 3. Bila Node-RED tidak punya data itu (indeksnya di memori, hilang saat restart), ringkasan
    diambil dari InfluxDB -> sumber_detail = "influxdb_cadangan"; frame_id tersedia untuk pengukuran baru yang menyertakannya.
 """
-import csv
-import io
 import json
 import logging
 import re
@@ -17,6 +15,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from .influx_events import susun_peristiwa_influx, urai_csv_flux
 
 log = logging.getLogger('api')
 
@@ -60,20 +60,6 @@ class NodeRedKlien:
         return data
 
 
-def urai_csv_flux(teks):
-    """Ubah CSV hasil /api/v2/query (beberapa tabel, header berulang) menjadi list dict."""
-    baris_hasil, header = [], None
-    for baris in csv.reader(io.StringIO(teks)):
-        if not baris or all(not sel for sel in baris):
-            header = None
-            continue
-        if header is None:
-            header = baris
-            continue
-        baris_hasil.append(dict(zip(header, baris)))
-    return baris_hasil
-
-
 class InfluxKlien:
     def __init__(self, base_url, token, org, bucket, rentang, timeout):
         self.base_url = base_url
@@ -113,7 +99,7 @@ class InfluxKlien:
         """{camera_id: {"measurement_id", "waktu"}} dari peristiwa measurement terakhir."""
         flux = (self._awal() + ' |> filter(fn: (r) => r._measurement == "traffic_events"'
                 ' and r.message_type == "measurement" and r._field == "measurement_id")'
-                ' |> group(columns: ["camera_id"]) |> last()')
+                ' |> group(columns: ["camera_id"]) |> sort(columns: ["_time"]) |> last()')
         hasil = {}
         for r in self._query(flux):
             cam, mid = r.get('camera_id'), r.get('_value')
@@ -121,19 +107,21 @@ class InfluxKlien:
                 hasil[cam] = {'measurement_id': mid, 'waktu': r.get('_time') or None}
         return hasil
 
+    def _query_peristiwa(self, flux):
+        try:
+            return susun_peristiwa_influx(self._query(flux))
+        except ValueError as e:
+            raise SumberTidakTerjangkau(f'InfluxDB: {e}') from e
+
     def status_lampu(self, controller_id, *, dengan_yolo=False):
-        """Baca durasi timer dan, untuk petugas, permintaan YOLO yang masih terbuka."""
+        """Baca status dan permintaan YOLO dengan identitas setiap point tetap utuh."""
         flux = (
-            's = from(bucket: ' + _flux_str(self.bucket) + ') |> range(start: -4m)'
+            'from(bucket: ' + _flux_str(self.bucket) + ') |> range(start: -4m)'
             ' |> filter(fn: (r) => r._measurement == "traffic_events"'
             ' and r.controller_id == ' + _flux_str(controller_id) + ' and r.message_type == "status")'
             ' |> filter(fn: (r) => contains(value: r._field, set: ["event", "lamp_state",'
             ' "remaining_s", "applied_green_s", "mode", "turn_id", "plan_id", "measurement_id"]))'
-            ' |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")\n'
-            's |> group() |> sort(columns: ["_time"], desc: true) |> limit(n: 1) |> yield(name: "status")\n'
-            's |> filter(fn: (r) => exists r.applied_green_s and r.lamp_state == "green")'
-            ' |> group(columns: ["session_id", "phase"]) |> sort(columns: ["_time"], desc: true)'
-            ' |> limit(n: 1) |> yield(name: "hijau")'
+            ' |> yield(name: "status_mentah")'
         )
         if dengan_yolo:
             flux += (
@@ -142,24 +130,56 @@ class InfluxKlien:
                 ' and r.controller_id == ' + _flux_str(controller_id)
                 + ' and (r.message_type == "trigger" or r.message_type == "measurement" or r.message_type == "plan")'
                 ' and (r._field == "turn_id" or r._field == "remaining_s"))'
-                ' |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")'
-                ' |> group() |> sort(columns: ["_time"], desc: true) |> yield(name: "yolo")'
+                ' |> yield(name: "yolo")'
             )
-        return bentuk_status_lampu(self._query(flux), dengan_yolo=dengan_yolo)
+        return bentuk_status_lampu(pilih_status_lampu(self._query_peristiwa(flux)), dengan_yolo=dengan_yolo)
 
     def ringkasan_measurement(self, measurement_id, camera_id):
         """Field measurement dan plan dari InfluxDB untuk satu measurement_id (cadangan)."""
         if not id_sah(measurement_id) or not id_sah(camera_id):
             return None
-        flux = (self._awal() + ' |> filter(fn: (r) => r._measurement == "traffic_events"'
+        flux = ('peristiwa = ' + self._awal() + ' |> filter(fn: (r) => r._measurement == "traffic_events"'
                 f' and r.camera_id == {_flux_str(camera_id)}'
-                ' and (r.message_type == "measurement" or r.message_type == "plan"))'
-                ' |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")'
-                f' |> filter(fn: (r) => r.measurement_id == {_flux_str(measurement_id)})')
+                ' and (r.message_type == "measurement" or r.message_type == "plan"))\n'
+                'waktu = peristiwa |> filter(fn: (r) => r._field == "measurement_id"'
+                f' and r._value == {_flux_str(measurement_id)})'
+                ' |> group() |> findColumn(fn: (key) => true, column: "_time")\n'
+                'peristiwa |> filter(fn: (r) => contains(value: r._time, set: waktu))')
         per_jenis = {}
-        for r in self._query(flux):
-            per_jenis[r.get('message_type')] = r
+        for r in self._query_peristiwa(flux):
+            if r.get('measurement_id') != measurement_id:
+                continue
+            jenis = r['message_type']
+            if jenis not in per_jenis or _waktu_point(r) >= _waktu_point(per_jenis[jenis]):
+                per_jenis[jenis] = r
         return per_jenis or None
+
+
+def _waktu_point(row):
+    try:
+        waktu = datetime.fromisoformat(row['_time'])
+        if waktu.tzinfo is not None:
+            return waktu
+    except (KeyError, TypeError, ValueError):
+        pass
+    return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def pilih_status_lampu(rows):
+    """Ambil status terakhir dan awal hijau terakhir per fase pada sesi yang sama."""
+    urut = sorted(rows, key=_waktu_point, reverse=True)
+    status = [row for row in urut if row.get('message_type') == 'status']
+    if not status:
+        return []
+    terbaru = status[0]
+    hijau = {}
+    for row in status:
+        if (row.get('session_id') == terbaru.get('session_id')
+                and row.get('controller_id') == terbaru.get('controller_id')
+                and row.get('lamp_state') == 'green' and row.get('applied_green_s')):
+            hijau.setdefault(row.get('phase'), dict(row, result='hijau'))
+    return [dict(terbaru, result='status'), *hijau.values(),
+            *(row for row in urut if row.get('result') == 'yolo')]
 
 
 def _angka(nilai, jenis=float):

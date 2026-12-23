@@ -1,0 +1,5 @@
+InfluxDB v2.7.12 (git: ec9dcde5d6) build_date: 2025-05-20T22:48:39Z
+Points bruts 15 6
+Indeks C memilih 672 dan cadangan API membaca 17 kendaraan, 16 detik.
+Status A 670 mempertahankan pasangan plan dan measurement dari point aslinya.
+Ekspor W15 memisahkan status statis 667 dari plan adaptif 670.

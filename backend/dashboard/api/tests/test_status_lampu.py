@@ -93,6 +93,29 @@ class UjiBentukStatus(SimpleTestCase):
             with self.subTest(rows=rows):
                 self.assertIsNone(bentuk_status_lampu(rows, WAKTU, dengan_yolo=True)['yolo'])
 
+    def test_status_mentah_memisahkan_id_statis_dari_adaptif(self):
+        klien = InfluxKlien('http://127.0.0.1:8086', 'uji', 'org', 'traffic', '-24h', 2)
+        lama = baris(mode='static', turn_id='667', remaining_s='30', applied_green_s='30',
+                     plan_id='', measurement_id='')
+        baru = baris(_time=(WAKTU + timedelta(seconds=30)).isoformat(), turn_id='670',
+                     applied_green_s='14', remaining_s='14', plan_id='plan-670',
+                     measurement_id='ukur-670')
+        tag = ('_time', 'controller_id', 'session_id', 'phase')
+        raw = []
+        for row in (lama, baru):
+            for key in ('mode', 'lamp_state', 'turn_id', 'remaining_s', 'applied_green_s',
+                        'plan_id', 'measurement_id'):
+                raw.append({**{name: row[name] for name in tag}, 'message_type': 'status',
+                            '_field': key, '_value': row[key]})
+        with (patch.object(klien, '_query', return_value=list(reversed(raw))),
+              patch('api.sumber.datetime', wraps=datetime) as waktu):
+            waktu.now.return_value = WAKTU + timedelta(seconds=32)
+            data = klien.status_lampu('esp32-01')
+        self.assertEqual(data['aktif']['turn_id'], 670)
+        self.assertEqual(data['aktif']['plan_id'], 'plan-670')
+        self.assertEqual(data['aktif']['measurement_id'], 'ukur-670')
+        self.assertEqual(data['terakhir']['A']['applied_green_s'], 14)
+
     def test_kueri_terbatas_pada_status_kendali(self):
         klien = InfluxKlien('http://127.0.0.1:8086', 'uji', 'org', 'traffic', '-24h', 2)
         with patch.object(klien, '_query', return_value=[]) as query:
@@ -100,7 +123,8 @@ class UjiBentukStatus(SimpleTestCase):
         flux = query.call_args.args[0]
         self.assertIn('r.controller_id == "esp32-01"', flux)
         self.assertIn('r.message_type == "status"', flux)
-        self.assertIn('exists r.applied_green_s', flux)
+        self.assertIn('"applied_green_s"', flux)
+        self.assertNotIn('pivot(', flux)
         self.assertNotIn('yield(name: "yolo")', flux)
         with patch.object(klien, '_query', return_value=[]) as query:
             self.assertIsNone(klien.status_lampu('esp32-01', dengan_yolo=True)['yolo'])

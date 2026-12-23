@@ -1,0 +1,7 @@
+﻿turn_id,event,event_id,waktu_utc,mode_mentah,rencana_acuan,pengukuran_acuan,plan_mentah,measurement_mentah,plan_pivot,measurement_pivot,hasil
+661,all_red_started,evt-status-boot-3f6e39076a77-661-all_red_started,2026-12-23T15:05:13.344Z,static,,,,,plan-boot-3f6e39076a77-664,321bb5c65422438faf84017bb37ea6a0,beda_hanya_setelah_pivot
+664,all_red_started,evt-status-boot-3f6e39076a77-664-all_red_started,2026-12-23T15:06:26.402Z,adaptive,plan-boot-3f6e39076a77-664,321bb5c65422438faf84017bb37ea6a0,plan-boot-3f6e39076a77-664,321bb5c65422438faf84017bb37ea6a0,,,beda_hanya_setelah_pivot
+667,green_started,evt-status-boot-3f6e39076a77-667-green_started,2026-12-23T15:07:16.425Z,static,,,,,plan-boot-3f6e39076a77-670,dcada68a2e4b4e9ca1df412d9a655b7a,beda_hanya_setelah_pivot
+667,all_red_started,evt-status-boot-3f6e39076a77-667-all_red_started,2026-12-23T15:07:49.439Z,static,,,,,plan-boot-3f6e39076a77-670,dcada68a2e4b4e9ca1df412d9a655b7a,beda_hanya_setelah_pivot
+670,green_started,evt-status-boot-3f6e39076a77-670-green_started,2026-12-23T15:09:07.471Z,adaptive,plan-boot-3f6e39076a77-670,dcada68a2e4b4e9ca1df412d9a655b7a,plan-boot-3f6e39076a77-670,dcada68a2e4b4e9ca1df412d9a655b7a,,,beda_hanya_setelah_pivot
+670,all_red_started,evt-status-boot-3f6e39076a77-670-all_red_started,2026-12-23T15:09:24.496Z,adaptive,plan-boot-3f6e39076a77-670,dcada68a2e4b4e9ca1df412d9a655b7a,plan-boot-3f6e39076a77-670,dcada68a2e4b4e9ca1df412d9a655b7a,,,beda_hanya_setelah_pivot
