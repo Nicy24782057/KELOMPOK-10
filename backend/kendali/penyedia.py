@@ -277,6 +277,7 @@ def buat_penyedia_ai(cfg_ai, kamera):
         )
     pengaturan = KonfigurasiInferensi(device=cfg_ai.get('device', 'cpu'),
                                       imgsz=cfg_ai.get('imgsz', 1280),
+                                      conf=cfg_ai.get('conf', 0.25),
                                       agnostic_nms=cfg_ai.get('agnostic_nms', True))
     detektor = DetektorKendaraan(_env_wajib(cfg_ai['weights_env']), pengaturan,
                                  expected_sha256=_env_wajib(cfg_ai['weights_sha256_env']))

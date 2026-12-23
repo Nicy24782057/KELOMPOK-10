@@ -1,0 +1,117 @@
+{
+  "dibagi_sebelum_pemilihan": {
+    "diagnostik": [
+      "W13-A-PAGI-04",
+      "W13-A-SIANG-05",
+      "W13-A-SORE-02",
+      "W13-B-PAGI-03",
+      "W13-B-PAGI-05",
+      "W13-B-SORE-03",
+      "W13-C-PAGI-04",
+      "W13-C-SIANG-04",
+      "W13-C-SORE-02"
+    ],
+    "cek_internal_w13": [
+      "W13-A-PAGI-01",
+      "W13-A-PAGI-02",
+      "W13-A-PAGI-05",
+      "W13-A-SIANG-01",
+      "W13-A-SIANG-02",
+      "W13-A-SIANG-03",
+      "W13-A-SIANG-04",
+      "W13-A-SORE-01",
+      "W13-A-SORE-03",
+      "W13-A-SORE-04",
+      "W13-A-SORE-05",
+      "W13-B-PAGI-04",
+      "W13-C-PAGI-01",
+      "W13-C-PAGI-02",
+      "W13-C-PAGI-03",
+      "W13-C-PAGI-05",
+      "W13-C-SIANG-01",
+      "W13-C-SIANG-02",
+      "W13-C-SIANG-03",
+      "W13-C-SIANG-05",
+      "W13-C-SORE-01",
+      "W13-C-SORE-03",
+      "W13-C-SORE-04",
+      "W13-C-SORE-05"
+    ]
+  },
+  "kriteria": "minimalkan E_N kamera terburuk, lalu E_N gabungan, lalu median waktu AI",
+  "target_e_n_pct_per_kamera": 10,
+  "setelan_tetap": {
+    "iou": 0.5,
+    "max_det": 300,
+    "crop": false
+  },
+  "kandidat": [
+    {
+      "name": "11s-baseline",
+      "model": "yolo11s",
+      "imgsz": 1280,
+      "conf": 0.25,
+      "agnostic_nms": true
+    },
+    {
+      "name": "11m-1280",
+      "model": "yolo11m",
+      "imgsz": 1280,
+      "conf": 0.25,
+      "agnostic_nms": true
+    },
+    {
+      "name": "26m-1280",
+      "model": "yolo26m",
+      "imgsz": 1280,
+      "conf": 0.25,
+      "agnostic_nms": true
+    },
+    {
+      "name": "11s-conf015",
+      "model": "yolo11s",
+      "imgsz": 1280,
+      "conf": 0.15,
+      "agnostic_nms": true
+    },
+    {
+      "name": "11s-1600",
+      "model": "yolo11s",
+      "imgsz": 1600,
+      "conf": 0.25,
+      "agnostic_nms": true
+    },
+    {
+      "name": "11s-nms-per-kelas",
+      "model": "yolo11s",
+      "imgsz": 1280,
+      "conf": 0.25,
+      "agnostic_nms": false
+    }
+  ],
+  "bobot_sha256": {
+    "yolo11s": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+    "yolo11m": "d5ffc1a674953a08e11a8d21e022781b1b23a19b730afc309290bd9fb5305b95",
+    "yolo26m": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+  },
+  "sumber_bobot": {
+    "yolo11s": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11s.pt",
+    "yolo11m": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11m.pt",
+    "yolo26m": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt"
+  },
+  "cpu_threads": 2,
+  "device": "cpu",
+  "python": "3.12.16",
+  "torch": "2.7.1+cpu",
+  "ultralytics": "8.4.189",
+  "opencv": "5.1.0",
+  "holdout_jumlah_per_kamera": {
+    "A": 11,
+    "B": 1,
+    "C": 12
+  },
+  "kendali_sha256": "af51b848aa6e4af45ecb5e51cfce8479ca971321c70af7d4dd87d25d122040c1",
+  "repetisi": 1,
+  "warmup_per_kandidat": 1,
+  "basis_waktu": "pengukuran AI pada PNG di memori dan pembentukan plan offline diuji terpisah"
+}

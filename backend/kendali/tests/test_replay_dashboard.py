@@ -50,9 +50,9 @@ class UjiReplayDashboard(unittest.TestCase):
                 self.assertEqual((plan["category"], plan["green_s"]), ("singkat", 8))
             plan = bentuk_detail(self.hasil(6, fase), fase, self.kendali)["plan"]
             self.assertNotEqual(plan["category"], "singkat")
-            self.assertEqual(cfg["phases"][fase]["green"]["static_s"], 13)
+            self.assertEqual(cfg["phases"][fase]["green"]["static_s"], 30)
         t = cfg["timing"]
-        self.assertEqual(3 * (13 + t["yellow_s"] + t["all_red_s"] + t["pre_green_s"]), 60)
+        self.assertEqual(3 * (30 + t["yellow_s"] + t["all_red_s"] + t["pre_green_s"]), 111)
 
     def test_validasi_gagal_tidak_membentuk_usulan(self):
         m = self.hasil()

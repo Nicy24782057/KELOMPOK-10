@@ -1,0 +1,15 @@
+konfigurasi,turn_id,fase,kasus,valid,alasan,N,k,umur_frame_ms,kategori,plan_s,mode,green_started_s,respons_mqtt_ms,target_respons_tercapai,frame_id,jpeg_sha256,hasil_fungsional
+baseline,2,A,antrean_terisi,True,,5,277.77777777777777,2.9360250000536325,singkat,8,adaptive,8,1785,True,3cc64c54813c416bbc2b44a7f6546179,cc2b24073b1e05dc2a8125a3ecfa6d95ab52e98efc93f0f6fab94db14f65cfc2,lulus
+baseline,3,B,antrean_terisi,True,,9,125.0,0.931532000322477,rendah,17,adaptive,17,2064,True,25c9807fe47e4e78925a82316f887c54,90b1604b837c8db2ab03f8c9d543801c075b8ad65196c5d5d15776c15010a37f,lulus
+baseline,4,C,roi_kosong_valid,True,,0,0.0,1.1129039999104862,singkat,8,adaptive,8,1587,True,bce90cba8b4e4a9cbb10f610cf0b24a8,ee9ae5b8f8d2d352e23abc0071d5cf414feb6059cb700afc41cb3ad5cb0cd988,lulus
+baseline,5,A,frame_kedaluwarsa,False,frame_stale,,,1104.7835529998338,,,static,30,,,,,lulus
+baseline,6,B,dekode_gagal,False,decode_failed,,,,,,static,30,,,,,lulus
+baseline,7,C,roi_tidak_sah,False,invalid_camera_config,,,,,,static,30,,,,,lulus
+baseline,8,A,frame_tidak_tersedia,False,frame_unavailable,,,,,,static,30,,,,,lulus
+kandidat,2,A,antrean_terisi,True,,7,388.8888888888889,3.464948999862827,rendah,14,adaptive,14,3382,False,03a1a6decc48488f8b3add68f863b981,4422188a2bdde1b5a08bda80e65eae9b62133bb1590321f29f4865d32d3f0b9f,lulus
+kandidat,3,B,antrean_terisi,True,,10,138.88888888888889,3.621631999976671,rendah,17,adaptive,17,2865,True,00af8c8d174f4c00a7c47a83dd6685ff,086dbc643e330416473083ba0937a7bca29c3eb5298777fae1fc0b8eafb7b496,lulus
+kandidat,4,C,roi_kosong_valid,True,,0,0.0,2.4202180002248497,singkat,8,adaptive,8,1894,True,1470509d096d4b509ff5c568d8732a66,ee9ae5b8f8d2d352e23abc0071d5cf414feb6059cb700afc41cb3ad5cb0cd988,lulus
+kandidat,5,A,frame_kedaluwarsa,False,frame_stale,,,1105.0670699996772,,,static,30,,,,,lulus
+kandidat,6,B,dekode_gagal,False,decode_failed,,,,,,static,30,,,,,lulus
+kandidat,7,C,roi_tidak_sah,False,invalid_camera_config,,,,,,static,30,,,,,lulus
+kandidat,8,A,frame_tidak_tersedia,False,frame_unavailable,,,,,,static,30,,,,,lulus

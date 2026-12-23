@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "keterangan": "Konfigurasi kandidat W15-T02 untuk uji terisolasi. Gunakan broker uji.",
+  "control_config_path": "configs/control.json",
+  "camera_config_path": "configs/cameras.s05-integrasi.json",
+  "topic_template": "traffic/{controller_id}/{message_type}",
+  "client_id": "backend-w15-t02-kandidat",
+  "host_env": "MQTT_HOST",
+  "port_env": "MQTT_TLS_PORT",
+  "port_plain_env": "MQTT_PORT",
+  "keepalive_s": 30,
+  "trigger_max_age_ms": null,
+  "state_path": "data/outputs/uji-w15-t02/giliran.jsonl",
+  "ai": {
+    "weights_env": "YOLO_WEIGHTS",
+    "weights_sha256_env": "YOLO_WEIGHTS_SHA256",
+    "device": "cpu",
+    "imgsz": 1280,
+    "agnostic_nms": true,
+    "model_version": null,
+    "inference_version": "infer-s07-w15-t02-conf015",
+    "conf": 0.15
+  }
+}

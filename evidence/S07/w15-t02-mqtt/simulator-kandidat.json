@@ -1,0 +1,79 @@
+[
+  {
+    "turn_id": 2,
+    "fase": "A",
+    "plan_diterima": true,
+    "plan_id": "plan-w15-kandidat-8307cf32-2",
+    "kategori": "rendah",
+    "green_s": 14,
+    "vehicle_count": 7,
+    "density_k": 388.8888888888889,
+    "response_ms_pc": 3382,
+    "identitas_cocok": true,
+    "mode": "adaptive",
+    "jumlah_plan_diterima": 1,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 3,
+    "fase": "B",
+    "plan_diterima": true,
+    "plan_id": "plan-w15-kandidat-8307cf32-3",
+    "kategori": "rendah",
+    "green_s": 17,
+    "vehicle_count": 10,
+    "density_k": 138.88888888888889,
+    "response_ms_pc": 2865,
+    "identitas_cocok": true,
+    "mode": "adaptive",
+    "jumlah_plan_diterima": 1,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 4,
+    "fase": "C",
+    "plan_diterima": true,
+    "plan_id": "plan-w15-kandidat-8307cf32-4",
+    "kategori": "singkat",
+    "green_s": 8,
+    "vehicle_count": 0,
+    "density_k": 0.0,
+    "response_ms_pc": 1894,
+    "identitas_cocok": true,
+    "mode": "adaptive",
+    "jumlah_plan_diterima": 1,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 5,
+    "fase": "A",
+    "plan_diterima": false,
+    "mode": "static (tidak ada kandidat sah sebelum lock)",
+    "jumlah_plan_diterima": 0,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 6,
+    "fase": "B",
+    "plan_diterima": false,
+    "mode": "static (tidak ada kandidat sah sebelum lock)",
+    "jumlah_plan_diterima": 0,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 7,
+    "fase": "C",
+    "plan_diterima": false,
+    "mode": "static (tidak ada kandidat sah sebelum lock)",
+    "jumlah_plan_diterima": 0,
+    "jumlah_measurement_diterima": 1
+  },
+  {
+    "turn_id": 8,
+    "fase": "A",
+    "plan_diterima": false,
+    "mode": "static (tidak ada kandidat sah sebelum lock)",
+    "jumlah_plan_diterima": 0,
+    "jumlah_measurement_diterima": 1
+  }
+]

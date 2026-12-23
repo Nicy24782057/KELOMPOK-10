@@ -1,0 +1,10 @@
+{
+  "kriteria": "minimalkan E_N kamera terburuk, lalu E_N gabungan, lalu median waktu AI",
+  "kandidat_diagnostik": {
+    "name": "11s-conf015",
+    "model": "yolo11s",
+    "imgsz": 1280,
+    "conf": 0.15,
+    "agnostic_nms": true
+  }
+}

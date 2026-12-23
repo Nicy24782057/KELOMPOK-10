@@ -1,0 +1,57 @@
+{
+  "mulai_utc": "2026-12-23T13:45:19.449843+00:00",
+  "selesai_utc": "2026-12-23T13:46:54.604338+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "versi": {
+    "torch": "2.7.1+cpu",
+    "torchvision": "0.22.1+cpu",
+    "ultralytics": "8.4.189",
+    "amqtt": "0.11.3",
+    "paho-mqtt": "2.2.0"
+  },
+  "opencv": "5.1.0",
+  "weights_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "torch_threads": 2,
+  "runs": {
+    "baseline": {
+      "session_id": "w15-baseline-fa7f1035",
+      "config": "configs/mqtt/backend.json",
+      "config_sha256": "37e84b9a5f610ecd01ca26da1285c139bd59809fc56e7e8e48045fec24cf5a43",
+      "control_config_version": "s05-replay-draft-v4",
+      "control_config_sha256": "af51b848aa6e4af45ecb5e51cfce8479ca971321c70af7d4dd87d25d122040c1",
+      "inferensi": {
+        "device": "cpu",
+        "imgsz": 1280,
+        "conf": 0.25,
+        "iou": 0.5,
+        "agnostic_nms": true,
+        "max_det": 300
+      },
+      "simulator_exit": 1,
+      "lock_timeout_s": 8.0,
+      "target_respons_ms": 3000
+    },
+    "kandidat": {
+      "session_id": "w15-kandidat-8307cf32",
+      "config": "configs/mqtt/backend.s07-w15-t02-kandidat.json",
+      "config_sha256": "89da1bf531332639a672a743ae5e7a0d5430f7ef220b1f3d01e537b0a9560b27",
+      "control_config_version": "s05-replay-draft-v4",
+      "control_config_sha256": "af51b848aa6e4af45ecb5e51cfce8479ca971321c70af7d4dd87d25d122040c1",
+      "inferensi": {
+        "device": "cpu",
+        "imgsz": 1280,
+        "conf": 0.15,
+        "iou": 0.5,
+        "agnostic_nms": true,
+        "max_det": 300
+      },
+      "simulator_exit": 1,
+      "lock_timeout_s": 8.0,
+      "target_respons_ms": 3000
+    }
+  },
+  "kasus_lulus_fungsional": 14,
+  "respons_lulus_target": 5,
+  "respons_diukur": 6
+}
