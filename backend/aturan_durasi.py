@@ -50,6 +50,8 @@ class ParameterFase:
     panjang_roi: float
     lajur: int
     dataset_version: str
+    short_queue_max: int | None = None
+    short_queue_s: int | None = None
 
     def __post_init__(self):
         if not 0 < angka(self.k1) < angka(self.k2):
@@ -64,11 +66,25 @@ class ParameterFase:
         if not 0 == self.tambahan[0] <= self.tambahan[1] <= self.tambahan[2]:
             raise ValueError('Tambahan harus mulai dari nol dan tidak menurun.')
         batasi_durasi(self.dasar, self.minimum, self.maksimum)
+        if self.short_queue_max is not None or self.short_queue_s is not None:
+            detik(self.short_queue_max); detik(self.short_queue_s)
+            if not self.minimum <= self.short_queue_s <= self.maksimum:
+                raise ValueError('Durasi antrean singkat di luar batas.')
 
-    def hitung(self, k):
+    def hitung(self, k, *, vehicle_count=None):
+        """Tanpa jumlah: evaluasi tiga klaster kalibrasi; dengan jumlah: aturan runtime."""
         k = angka(k)
         if k < 0:
             raise ValueError('Kepadatan negatif tidak sah.')
+        if vehicle_count is not None:
+            detik(vehicle_count)
+            if not math.isclose(k, 1000 * vehicle_count / (self.panjang_roi * self.lajur),
+                                rel_tol=1e-9, abs_tol=1e-9):
+                raise ValueError('Kepadatan tidak konsisten dengan jumlah.')
+            if self.short_queue_max is not None and vehicle_count <= self.short_queue_max:
+                return {'fase': self.fase, 'parameter_version': self.versi,
+                        'k': k, 'kategori': 'singkat', 'durasi_usulan_detik': self.short_queue_s,
+                        'durasi_hijau_detik': self.short_queue_s}
         i = 0 if k < self.k1 else 1 if k < self.k2 else 2
         usulan = self.dasar + self.tambahan[i]
         return {'fase': self.fase, 'parameter_version': self.versi,
@@ -97,9 +113,15 @@ def muat_parameter(path, *, offline=False):
                             or o.get('geometry_verified') is not True
                             or c.get('parameter_status') != 'validated_frozen'):
             raise ValueError(f'Parameter fase {fase} belum tervalidasi.')
+        short = g.get('short_queue')
+        if short is not None and (not isinstance(short, dict) or
+                                  set(short) != {'max_vehicle_count', 'green_s'} or
+                                  short['max_vehicle_count'] is None or short['green_s'] is None):
+            raise ValueError(f'Aturan antrean singkat fase {fase} tidak sah.')
         p = ParameterFase(fase, c['parameter_version'], t['k1'], t['k2'], g['base_s'],
                           tuple(g['add_s'][n] for n in KATEGORI), g['min_s'], g['max_s'],
-                          o['length_m'], o['lanes'], cal['dataset_version'])
+                          o['length_m'], o['lanes'], cal['dataset_version'],
+                          (short or {}).get('max_vehicle_count'), (short or {}).get('green_s'))
         if not p.versi:
             raise ValueError('Versi parameter wajib tersedia.')
         final = {n: batasi_durasi(p.dasar + a, p.minimum, p.maksimum) for n,a in zip(KATEGORI,p.tambahan)}
@@ -217,6 +239,7 @@ def main():
     parser.add_argument('--uji',action='store_true')
     parser.add_argument('--fase',choices=['A','B','C'])
     parser.add_argument('--k',type=float)
+    parser.add_argument('--jumlah',type=int,help='Jumlah kendaraan untuk menguji aturan antrean singkat.')
     args=parser.parse_args()
     config=args.root/'configs/control.json'
     if args.uji:
@@ -226,7 +249,7 @@ def main():
         return 0 if passed==len(rows) else 1
     if args.fase is None or args.k is None:
         parser.error('Gunakan --uji atau --fase A/B/C --k nilai.')
-    print(json.dumps(muat_parameter(config,offline=True)[args.fase].hitung(args.k),ensure_ascii=False,indent=2))
+    print(json.dumps(muat_parameter(config,offline=True)[args.fase].hitung(args.k,vehicle_count=args.jumlah),ensure_ascii=False,indent=2))
     return 0
 
 

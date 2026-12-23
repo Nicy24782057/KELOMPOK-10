@@ -3,6 +3,7 @@ import { ref, watch, onBeforeUnmount } from 'vue'
 import { durasi } from '../utils/format'
 
 const props = defineProps({
+  modeCctv: { type: Boolean, default: false },
   src: { type: String, default: null },
   otomatis: { type: Boolean, default: false }, // putar otomatis (tanpa suara) dan berulang
   ringkas: { type: Boolean, default: false },  // kontrol ringkas untuk kartu kecil
@@ -39,6 +40,7 @@ function layarPenuh() {
   document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.()
 }
 function onKey(e) {
+  if (props.modeCctv) return
   if (e.target.closest('input, textarea')) return
   if (e.code === 'Space') { e.preventDefault(); toggle() }
   if (e.code === 'ArrowRight') lompat(5)
@@ -49,7 +51,7 @@ onBeforeUnmount(() => video.value?.pause())
 
 <template>
   <div ref="wadah" class="pemutar" tabindex="0" @keydown="onKey">
-    <div class="media-16x9 layar" @click="toggle">
+    <div class="media-16x9 layar" @click="(!modeCctv || !main) && toggle()">
       <video v-if="src" ref="video" :src="src" preload="metadata" playsinline :muted="bisu" :autoplay="otomatis" :loop="otomatis"
              @loadedmetadata="panjang = $event.target.duration; memuat = false"
              @timeupdate="!geser && (posisi = $event.target.currentTime)"
@@ -67,7 +69,7 @@ onBeforeUnmount(() => video.value?.pause())
       <slot />
     </div>
 
-    <div class="kontrol">
+    <div v-if="!modeCctv" class="kontrol">
       <v-btn icon size="small" variant="text" :disabled="!src || galat" :aria-label="main ? 'Jeda' : 'Putar'" @click="toggle">
         <v-icon :icon="main ? 'mdi-pause' : 'mdi-play'" />
       </v-btn>

@@ -12,6 +12,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from django.conf import settings
 from django.http import FileResponse, HttpResponse, StreamingHttpResponse
@@ -61,16 +62,105 @@ def status_snapshot(camera_id):
 def path_frame(camera_id, frame_id):
     if not (id_sah(camera_id) and id_sah(frame_id)):
         return None
+    if getattr(settings, 'DASHBOARD_REPLAY_INPUT_ROOT', None):
+        return _dalam_root('frame-replay', camera_id, f'{frame_id}.jpg')
     return _dalam_root('frame', camera_id, f'{frame_id}.jpg')
 
 
 def path_rekaman(camera_id, nama):
     if not (id_sah(camera_id) and isinstance(nama, str) and POLA_MP4.match(nama)):
         return None
+    replay_root = getattr(settings, 'DASHBOARD_REPLAY_INPUT_ROOT', None)
+    if replay_root:
+        if camera_id not in ('cctv-A', 'cctv-B', 'cctv-C') or nama != f'{camera_id}.mp4':
+            return None
+        root = Path(replay_root).resolve()
+        path = (root / nama).resolve()
+        return path if path.is_relative_to(root) and path.is_file() else None
     return _dalam_root('rekaman', camera_id, nama)
 
 
+
+def simpan_upload(jenis, camera_id, nama, stream, *, max_bytes=2 * 1024**3, expected_bytes=None):
+    """Simpan media dari uploader tepercaya secara streaming dan atomik."""
+    if not id_sah(camera_id):
+        raise ValueError("camera_id tidak sah.")
+    if jenis == "snapshot" and nama in ("terbaru.jpg", "status.json"):
+        folder = _root() / "snapshot" / camera_id
+    elif (jenis == "frame-replay" and getattr(settings, "DASHBOARD_REPLAY_INPUT_ROOT", None)
+          and re.fullmatch(r"[0-9a-f]{32}\.jpg", nama or "")):
+        folder = _root() / "frame-replay" / camera_id
+    elif jenis == "rekaman" and POLA_MP4.fullmatch(nama or ""):
+        folder = _root() / "rekaman" / camera_id
+    elif jenis == "frame" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.jpg", nama or ""):
+        folder = _root() / "frame" / camera_id
+    elif jenis == "frame-asli" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.png", nama or ""):
+        folder = _root() / "frame-asli" / camera_id
+    else:
+        raise ValueError("Tujuan atau nama berkas media tidak diizinkan.")
+
+    root = _root()
+    tujuan = (folder / nama).resolve()
+    if not tujuan.is_relative_to(root):
+        raise ValueError("Path media keluar dari direktori penyimpanan.")
+    folder.mkdir(parents=True, exist_ok=True)
+    sementara = NamedTemporaryFile(dir=folder, suffix=".uploading", delete=False)
+    path_tmp = Path(sementara.name)
+    total = 0
+    awal = b""
+    try:
+        with sementara:
+            while True:
+                bagian = stream.read(POTONGAN)
+                if not bagian:
+                    break
+                if not isinstance(bagian, (bytes, bytearray)):
+                    raise ValueError("Isi upload bukan data biner.")
+                if not awal:
+                    awal = bytes(bagian[:32])
+                total += len(bagian)
+                if total > max_bytes:
+                    raise ValueError("Berkas media melewati batas ukuran.")
+                sementara.write(bagian)
+            sementara.flush()
+            os.fsync(sementara.fileno())
+        if total == 0:
+            raise ValueError("Berkas media kosong.")
+        if expected_bytes is not None and total != expected_bytes:
+            raise ValueError("Ukuran upload tidak sama dengan Content-Length.")
+        if nama.endswith(".jpg") and not awal.startswith(b"\xff\xd8\xff"):
+            raise ValueError("Gambar JPEG tidak valid.")
+        if nama.endswith(".png") and not awal.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("Frame asli bukan PNG yang valid.")
+        if nama.endswith(".mp4") and b"ftyp" not in awal[:16]:
+            raise ValueError("Rekaman bukan MP4 yang valid.")
+        if nama == "status.json":
+            data = json.loads(path_tmp.read_text(encoding="utf-8"))
+            if (not isinstance(data, dict) or data.get("camera_id") != camera_id
+                    or type(data.get("available")) is not bool):
+                raise ValueError("Metadata snapshot tidak cocok dengan kamera.")
+        path_tmp.replace(tujuan)
+        if jenis == "frame-replay":
+            lama = sorted((p for p in folder.glob("*.jpg") if p != tujuan
+                           and not p.is_symlink() and re.fullmatch(r"[0-9a-f]{32}\.jpg", p.name)),
+                          key=lambda p: p.stat().st_mtime_ns, reverse=True)
+            for p in lama[1:]:
+                try:
+                    p.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        return {"path": str(tujuan), "ukuran_byte": total}
+    finally:
+        path_tmp.unlink(missing_ok=True)
+
 def daftar_rekaman(camera_id):
+    if getattr(settings, 'DASHBOARD_REPLAY_INPUT_ROOT', None):
+        path = path_rekaman(camera_id, f'{camera_id}.mp4')
+        if path is None:
+            return []
+        st = path.stat()
+        return [{'nama': f'{camera_id}.mp4', 'ukuran_byte': st.st_size,
+                 'diubah': iso_waktu(st.st_mtime)}]
     folder = _root() / 'rekaman' / camera_id
     if not id_sah(camera_id) or not folder.is_dir():
         return []

@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 FASE = ('A', 'B', 'C')
 KELAS = ('car', 'motorcycle', 'bus', 'truck')
 SATUAN_K = 'kendaraan/km/lajur'
-LAMPU = ('green', 'yellow', 'all_red', 'config_fault')
+LAMPU = ('green', 'yellow', 'all_red', 'pre_green', 'config_fault')
 FIELD_AMPLOP = ('schema_version', 'message_type', 'example_only', 'event_id', 'event_ts',
                 'controller_id', 'session_id', 'turn_id', 'control_config_version')
 FIELD_MEASUREMENT = ('measurement_id', 'camera_id', 'phase', 'valid', 'reason', 'vehicle_count',

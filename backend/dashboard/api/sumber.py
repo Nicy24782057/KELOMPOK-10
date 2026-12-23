@@ -15,6 +15,8 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 log = logging.getLogger('api')
 
@@ -119,6 +121,32 @@ class InfluxKlien:
                 hasil[cam] = {'measurement_id': mid, 'waktu': r.get('_time') or None}
         return hasil
 
+    def status_lampu(self, controller_id, *, dengan_yolo=False):
+        """Baca durasi timer dan, untuk petugas, permintaan YOLO yang masih terbuka."""
+        flux = (
+            's = from(bucket: ' + _flux_str(self.bucket) + ') |> range(start: -4m)'
+            ' |> filter(fn: (r) => r._measurement == "traffic_events"'
+            ' and r.controller_id == ' + _flux_str(controller_id) + ' and r.message_type == "status")'
+            ' |> filter(fn: (r) => contains(value: r._field, set: ["event", "lamp_state",'
+            ' "remaining_s", "applied_green_s", "mode", "turn_id", "plan_id", "measurement_id"]))'
+            ' |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")\n'
+            's |> group() |> sort(columns: ["_time"], desc: true) |> limit(n: 1) |> yield(name: "status")\n'
+            's |> filter(fn: (r) => exists r.applied_green_s and r.lamp_state == "green")'
+            ' |> group(columns: ["session_id", "phase"]) |> sort(columns: ["_time"], desc: true)'
+            ' |> limit(n: 1) |> yield(name: "hijau")'
+        )
+        if dengan_yolo:
+            flux += (
+                '\nfrom(bucket: ' + _flux_str(self.bucket) + ') |> range(start: -15s)'
+                ' |> filter(fn: (r) => r._measurement == "traffic_events"'
+                ' and r.controller_id == ' + _flux_str(controller_id)
+                + ' and (r.message_type == "trigger" or r.message_type == "measurement" or r.message_type == "plan")'
+                ' and (r._field == "turn_id" or r._field == "remaining_s"))'
+                ' |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")'
+                ' |> group() |> sort(columns: ["_time"], desc: true) |> yield(name: "yolo")'
+            )
+        return bentuk_status_lampu(self._query(flux), dengan_yolo=dengan_yolo)
+
     def ringkasan_measurement(self, measurement_id, camera_id):
         """Field measurement dan plan dari InfluxDB untuk satu measurement_id (cadangan)."""
         if not id_sah(measurement_id) or not id_sah(camera_id):
@@ -139,6 +167,102 @@ def _angka(nilai, jenis=float):
         return jenis(nilai)
     except (TypeError, ValueError):
         return None
+
+
+def bentuk_status_lampu(rows, sekarang=None, *, dengan_yolo=False):
+    """Keadaan aktif berakhir saat timer status habis, termasuk bila pesan berikutnya hilang."""
+    def detik(nilai):
+        angka = _angka(nilai)
+        return int(angka) if angka is not None and angka.is_integer() and angka >= 0 else None
+
+    def detail(row):
+        fase = row.get('phase')
+        return {
+            'phase': fase if fase in ('A', 'B', 'C') else None,
+            'lamp_state': row.get('lamp_state'),
+            'mode': row.get('mode') or None,
+            'waktu': row.get('_time'),
+            'applied_green_s': detik(row.get('applied_green_s')) or None,
+            'controller_id': row.get('controller_id'),
+            'session_id': row.get('session_id'),
+            'turn_id': detik(row.get('turn_id')),
+            'plan_id': row.get('plan_id') or None,
+            'measurement_id': row.get('measurement_id') or None,
+        }
+
+    sekarang = sekarang or datetime.now(timezone.utc)
+    data = {'aktif': None, 'terakhir': {}}
+    if dengan_yolo:
+        data['yolo'] = None
+    terbaru = next((row for row in rows if row.get('result') == 'status'), None)
+    if terbaru is None:
+        return data
+
+    terakhir = {}
+    for row in rows:
+        if (row.get('result') == 'hijau' and row.get('session_id') == terbaru.get('session_id')
+                and row.get('controller_id') == terbaru.get('controller_id')):
+            hijau = detail(row)
+            if hijau['phase'] and hijau['applied_green_s'] and hijau['mode'] in ('adaptive', 'static'):
+                terakhir[hijau['phase']] = hijau
+
+    aktif = detail(terbaru)
+    try:
+        waktu = datetime.fromisoformat(aktif['waktu'])
+        sisa = detik(terbaru.get('remaining_s')) or 0
+        akhir_sinyal = waktu + timedelta(seconds=sisa)
+        masa_berlaku = akhir_sinyal
+        if aktif['lamp_state'] == 'all_red':
+            # Firmware lama melewati kuning-awal tanpa mengirim status.
+            masa_berlaku += timedelta(seconds=3)
+        if waktu <= sekarang < masa_berlaku:
+            aktif['berlaku_ms'] = int((masa_berlaku - sekarang).total_seconds() * 1000)
+            aktif['lampu_berlaku_ms'] = max(0, int((akhir_sinyal - sekarang).total_seconds() * 1000))
+        else:
+            aktif = None
+    except (ValueError, TypeError, OverflowError):
+        aktif = None
+    data.update(aktif=aktif, terakhir=terakhir)
+    if dengan_yolo and aktif and terbaru.get('event') != 'turn_locked':
+        data['yolo'] = permintaan_yolo(rows, aktif, sekarang)
+    return data
+
+
+def permintaan_yolo(rows, aktif, sekarang):
+    """Pemicu giliran berikutnya yang belum memiliki hasil di InfluxDB."""
+    if aktif['lamp_state'] not in ('green', 'yellow') or aktif['turn_id'] is None:
+        return None
+
+    target = {'A': 'B', 'B': 'C', 'C': 'A'}.get(aktif['phase'])
+    if target is None:
+        return None
+    terkait = [
+        row for row in rows
+        if row.get('result') == 'yolo'
+        and row.get('controller_id') == aktif['controller_id']
+        and row.get('session_id') == aktif['session_id']
+        and row.get('phase') == target
+        and _angka(row.get('turn_id')) == aktif['turn_id'] + 1
+    ]
+    if any(row.get('message_type') in ('measurement', 'plan') for row in terkait):
+        return None
+
+    pemicu = next((row for row in terkait if row.get('message_type') == 'trigger'), None)
+    if pemicu is None:
+        return None
+
+    sisa = _angka(pemicu.get('remaining_s'))
+    if sisa is None or not 0 < sisa <= 10:
+        return None
+    try:
+        waktu = datetime.fromisoformat(pemicu['_time'])
+        # Giliran dikunci di akhir interval kuning prototipe tiga detik.
+        berlaku_ms = int((waktu + timedelta(seconds=sisa + 3) - sekarang).total_seconds() * 1000)
+        if waktu <= sekarang and berlaku_ms > 0:
+            return {'phase': target, 'berlaku_ms': berlaku_ms}
+    except (TypeError, ValueError, OverflowError, KeyError):
+        pass
+    return None
 
 
 def detail_dari_influx(per_jenis, measurement_id, camera_id):
@@ -185,6 +309,9 @@ class SumberData:
         self.nodered = nodered
         self.influx = influx
 
+    def status_lampu(self, controller_id, *, dengan_yolo=False):
+        return self.influx.status_lampu(controller_id, dengan_yolo=dengan_yolo)
+
     def indeks_terbaru(self):
         """(indeks, galat) — galat berupa teks bila InfluxDB tidak dapat dibaca."""
         try:
@@ -215,8 +342,53 @@ class SumberData:
         return None, 'tidak_terjangkau' if nodered_galat else 'tidak_ditemukan'
 
 
+class SumberReplayLokal:
+    """Preview saja; hasil lama tidak dianggap pengukuran aktif."""
+    def __init__(self, root, *, sekarang=None):
+        self.data = {}
+        self.galat = 'replay_menunggu_pengukuran'
+        sekarang = sekarang or datetime.now(timezone.utc)
+        try:
+            path = Path(root) / "pengukuran-replay/terbaru.json"
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if raw.get("preview_only") is not True:
+                return
+            for cam, d in raw["kamera"].items():
+                if cam not in ("cctv-A", "cctv-B", "cctv-C"):
+                    continue
+                if d.get("camera_id") != cam or d.get("preview_only") is not True or not id_sah(d.get("measurement_id")):
+                    continue
+                t = datetime.fromisoformat(d["measured_at"])
+                umur = (sekarang - t).total_seconds()
+                if 0 <= umur <= 20:
+                    self.data[cam] = d
+            if self.data:
+                self.galat = None if len(self.data) == 3 else 'replay_pengukuran_tidak_lengkap'
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            self.data = {}
+            return
+
+    def status_lampu(self, controller_id, *, dengan_yolo=False):
+        data = {'aktif': None, 'terakhir': {}}
+        if dengan_yolo:
+            data['yolo'] = None
+        return data
+
+    def indeks_terbaru(self):
+        return {cam: {"measurement_id": d["measurement_id"], "waktu": d["measured_at"]}
+                for cam, d in self.data.items()}, self.galat
+
+    def detail(self, measurement_id, camera_id=None):
+        for cam, d in self.data.items():
+            if (camera_id is None or camera_id == cam) and d["measurement_id"] == measurement_id:
+                return d.copy(), 'replay_lokal'
+        return None, 'tidak_ditemukan'
+
+
 def buat_sumber():
     from django.conf import settings
+    if getattr(settings, "DASHBOARD_REPLAY_DATA", False):
+        return SumberReplayLokal(settings.DASHBOARD_MEDIA_ROOT)
     cfg = settings.DASHBOARD
     timeout = float(cfg.get('batas_waktu_sumber_detik', 3))
     return SumberData(

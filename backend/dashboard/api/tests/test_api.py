@@ -10,6 +10,7 @@ import shutil
 import tempfile
 import time
 import urllib.error
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -247,6 +248,23 @@ class UjiInstansi(DasarUji):
         self.assertEqual(kam['cctv-B']['pengukuran']['failure_reason'], 'frame_age_exceeded')
         self.assertFalse(kam['cctv-C']['snapshot_publik'])
 
+    def test_replay_lokal_hanya_petugas_dan_bukan_data_resmi_publik(self):
+        d = dict(DETAIL_A, preview_only=True, measured_at=datetime.now(timezone.utc).isoformat(),
+                 plan_status='preview_ready')
+        self._tulis('pengukuran-replay/terbaru.json',
+                    json.dumps({'preview_only': True, 'kamera': {'cctv-A': d}}).encode())
+        with override_settings(DASHBOARD_REPLAY_DATA=True), mock.patch(
+                'api.views.ambil_sumber', side_effect=sumber.buat_sumber):
+            kamera = self.c.get('/api/instansi/kamera/').json()['kamera']
+            a = next(k for k in kamera if k['camera_id'] == 'cctv-A')
+            self.assertEqual(a['sumber_detail'], 'replay_lokal')
+            self.assertTrue(a['pengukuran']['preview_only'])
+            self.assertEqual(a['pengukuran']['vehicle_count'], DETAIL_A['vehicle_count'])
+            publik = self.c.get('/api/publik/kamera/').json()['kamera']
+            self.assertIsNone(publik[0]['ringkasan']['rekomendasi_hijau_s'])
+            self.c.logout()
+            self.assertEqual(self.c.get('/api/instansi/kamera/').status_code, 401)
+
     def test_detail_pengukuran(self):
         r = self.c.get('/api/instansi/pengukuran/meas-w11-203/')
         self.assertEqual(r.status_code, 200)
@@ -279,6 +297,43 @@ class UjiInstansi(DasarUji):
         self.assertEqual(len(r), 1)
         self.assertEqual((r[0]['camera_id'], r[0]['nama'], r[0]['ukuran_byte']), ('cctv-A', 'cctv-a-uji.mp4', 1024))
         self.assertEqual(r[0]['url'], '/api/instansi/rekaman/cctv-A/cctv-a-uji.mp4')
+
+    def test_upload_frame_replay_dan_retensi(self):
+        root = self.media / 'input'
+        root.mkdir()
+        with override_settings(DASHBOARD_REPLAY_INPUT_ROOT=root,
+                               DASHBOARD_MEDIA_UPLOAD_TOKEN='x' * 40):
+            for i in range(3):
+                fid = f'{i:032x}'
+                url = f'/api/internal/media/frame-replay/cctv-A/{fid}.jpg/'
+                r = self.c.post(url, JPEG, content_type='image/jpeg', HTTP_X_UPLOAD_TOKEN='x' * 40)
+                self.assertEqual(r.status_code, 200)
+            folder = self.media / 'frame-replay/cctv-A'
+            self.assertEqual(len(list(folder.glob('*.jpg'))), 2)
+            r = self.c.get(f'/api/instansi/frame/cctv-A/{fid}.jpg')
+            self.assertEqual(r.status_code, 200)
+            r.close()
+            self.assertEqual(self.c.get('/api/instansi/frame/cctv-A/' + '0'*32 + '.jpg').status_code, 404)
+            self.assertEqual(self.c.post('/api/internal/media/snapshot/cctv-A/terbaru.jpg/',
+                                         JPEG, content_type='image/jpeg',
+                                         HTTP_X_UPLOAD_TOKEN='x' * 40).status_code, 200)
+
+    def test_replay_menyajikan_hanya_video_asli_dengan_range(self):
+        input_root = self.media / 'input'
+        input_root.mkdir()
+        for kamera in ('cctv-A', 'cctv-B', 'cctv-C'):
+            (input_root / f'{kamera}.mp4').write_bytes(MP4)
+        (input_root / 'lain.mp4').write_bytes(MP4)
+        with override_settings(DASHBOARD_REPLAY_INPUT_ROOT=input_root):
+            daftar = self.c.get('/api/instansi/rekaman/').json()['rekaman']
+            self.assertEqual({r['nama'] for r in daftar},
+                             {'cctv-A.mp4', 'cctv-B.mp4', 'cctv-C.mp4'})
+            r = self.c.get('/api/instansi/rekaman/cctv-A/cctv-A.mp4', HTTP_RANGE='bytes=0-9')
+            self.assertEqual(r.status_code, 206)
+            self.assertEqual(b''.join(r.streaming_content), MP4[:10])
+            r.close()
+            for nama in ('cctv-B.mp4', 'lain.mp4', 'cctv-a-uji.mp4'):
+                self.assertEqual(self.c.get(f'/api/instansi/rekaman/cctv-A/{nama}').status_code, 404)
 
     def test_rekaman_mendukung_range(self):
         url = '/api/instansi/rekaman/cctv-A/cctv-a-uji.mp4'

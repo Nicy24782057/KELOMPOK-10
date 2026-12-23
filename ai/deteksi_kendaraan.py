@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from hashlib import file_digest
 from math import isfinite
 from pathlib import Path
+from threading import Lock
 
 from .penghitungan_roi import KELAS_KENDARAAN
 
@@ -32,6 +33,7 @@ class DetektorKendaraan:
 
         self.settings = settings
         self.model = YOLO(str(weights), task="detect")
+        self._lock = Lock()
         self.labels = {
             int(index): name
             for index, name in self.model.names.items()
@@ -42,17 +44,20 @@ class DetektorKendaraan:
 
     def deteksi(self, frame, *, waktu=None):
         s = self.settings
-        result = self.model.predict(
-            source=frame,
-            classes=list(self.labels),
-            device=s.device,
-            imgsz=s.imgsz,
-            conf=s.conf,
-            iou=s.iou,
-            agnostic_nms=s.agnostic_nms,
-            max_det=s.max_det,
-            verbose=False,
-        )[0]
+        # Model yang sama dapat dipakai worker replay dan pengukuran kendali.
+        # Serialisasi inferensi mencegah dua thread memanggil model/GPU bersamaan.
+        with self._lock:
+            result = self.model.predict(
+                source=frame,
+                classes=list(self.labels),
+                device=s.device,
+                imgsz=s.imgsz,
+                conf=s.conf,
+                iou=s.iou,
+                agnostic_nms=s.agnostic_nms,
+                max_det=s.max_det,
+                verbose=False,
+            )[0]
         if waktu is not None:
             speed = result.speed or {}
             for sumber, tahap in (

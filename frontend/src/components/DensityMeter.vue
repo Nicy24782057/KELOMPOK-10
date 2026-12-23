@@ -1,13 +1,14 @@
 <script setup>
 import { computed } from 'vue'
 const props = defineProps({ kategori: { type: String, default: null } })
-const tingkat = computed(() => ({ rendah: 1, sedang: 2, tinggi: 3 })[props.kategori] || 0)
+const tingkat = computed(() => ({ singkat: 1, rendah: 1, sedang: 2, tinggi: 3 })[props.kategori] || 0)
 const warna = ['#22c55e', '#f59e0b', '#ef4444']
+const warnaAktif = computed(() => props.kategori === 'singkat' ? '#38bdf8' : warna[tingkat.value - 1])
 </script>
 
 <template>
-  <div class="meter" :aria-label="`Tingkat kepadatan ${tingkat} dari 3`">
-    <span v-for="i in 3" :key="i" :style="{ background: i <= tingkat ? warna[tingkat - 1] : undefined }" :class="{ nyala: i <= tingkat }" />
+  <div class="meter" :aria-label="kategori === 'singkat' ? 'Antrean singkat' : `Tingkat kepadatan ${tingkat} dari 3`">
+    <span v-for="i in 3" :key="i" :style="{ background: i <= tingkat ? warnaAktif : undefined }" :class="{ nyala: i <= tingkat }" />
   </div>
 </template>
 

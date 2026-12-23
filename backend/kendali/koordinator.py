@@ -281,7 +281,8 @@ class KoordinatorGiliran:
                                 'session_id': sesi, 'ditutup': ditutup,
                                 'event': data['event'], 'server_ts': waktu_iso(self._jam())})
             log.info('Sesi aktif %s (event %s); sesi ditutup: %s', sesi, data['event'], ditutup)
-        if self._giliran_aktif is None or data['turn_id'] > self._giliran_aktif:
+        if data['lamp_state'] != 'pre_green' and (
+                self._giliran_aktif is None or data['turn_id'] > self._giliran_aktif):
             self._giliran_aktif = data['turn_id']
         if (sesi, data['event_id']) in self._status_event:
             return Hasil('status_duplikat')
@@ -399,7 +400,7 @@ class KoordinatorGiliran:
             measurement.update(valid=False, reason=alasan, vehicle_count=None,
                                class_counts=None, density_k=None)
             return measurement, None, alasan
-        hasil = p.hitung(measurement['density_k'])
+        hasil = p.hitung(measurement['density_k'], vehicle_count=measurement['vehicle_count'])
         sesi, giliran = trigger['session_id'], trigger['turn_id']
         plan = {**self._amplop(trigger, 'plan'),
                 'plan_id': f'plan-{sesi}-{giliran}',

@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     # Publik (tanpa akun, hanya-baca)
+    path('publik/status-lampu/', views.publik_status_lampu, name='publik-status-lampu'),
     path('publik/kamera/', views.publik_kamera, name='publik-kamera'),
     path('publik/kamera/<str:camera_id>/snapshot.jpg', views.publik_snapshot, name='publik-snapshot'),
     # Autentikasi petugas (sesi + CSRF)
@@ -11,7 +12,10 @@ urlpatterns = [
     path('auth/login/', views.auth_login, name='auth-login'),
     path('auth/logout/', views.auth_logout, name='auth-logout'),
     path('auth/saya/', views.auth_saya, name='auth-saya'),
+    # Upload media internal (token rahasia; dipakai backend AI laptop melalui SSH tunnel)
+    path('internal/media/<str:jenis>/<str:camera_id>/<str:nama>/', views.media_upload, name='media-upload'),
     # Instansi (login petugas)
+    path('instansi/status-lampu/', views.instansi_status_lampu, name='instansi-status-lampu'),
     path('instansi/kamera/', views.instansi_kamera, name='instansi-kamera'),
     path('instansi/kamera/<str:camera_id>/snapshot.jpg', views.instansi_snapshot, name='instansi-snapshot'),
     path('instansi/pengukuran/<str:measurement_id>/', views.instansi_pengukuran, name='instansi-pengukuran'),

@@ -18,6 +18,7 @@ _ALASAN_FRAME = {
     "gagal_membaca_atau_mendekode": "decode_failed",
     "dimensi_frame_berubah": "frame_dimension_mismatch",
     "umur_frame_di_luar_batas": "frame_stale",
+    "video_selesai": "video_selesai",
 }
 
 
@@ -137,6 +138,11 @@ class PengukuranAI:
             frame_selected_ts=datetime.now(timezone.utc).isoformat(),
             source_age_known=frame.source_at is not None,
         )
+        if frame.replay_offset_ms is not None:
+            hasil['replay_position'] = {
+                'offset_ms': frame.replay_offset_ms,
+                'loop': frame.replay_loop_index,
+            }
         if frame.image.shape[:2] != (tinggi, lebar):
             return dict(hasil, reason="frame_dimension_mismatch")
 

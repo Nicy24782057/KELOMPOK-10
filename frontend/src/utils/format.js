@@ -8,6 +8,7 @@ export const LOKASI = {
 export const lokasi = (id) => LOKASI[id] || { kode: id?.slice(-1) || '?', lokasi: id, detail: '', arah: '-' }
 
 export const KATEGORI = {
+  singkat: { label: 'Antrean singkat', sub: '0-5 kendaraan', warna: 'info', ikon: 'mdi-car' },
   rendah: { label: 'Lancar', sub: 'Kepadatan rendah', warna: 'success', ikon: 'mdi-car' },
   sedang: { label: 'Sedang', sub: 'Kepadatan sedang', warna: 'warning', ikon: 'mdi-car-multiple' },
   tinggi: { label: 'Padat', sub: 'Kepadatan tinggi', warna: 'error', ikon: 'mdi-car-brake-alert' },
@@ -37,12 +38,16 @@ export const STATUS_UKUR = {
 export const statusUkur = (s) => STATUS_UKUR[s] || { label: s || 'Tidak diketahui', warna: 'netral', ikon: 'mdi-help-circle-outline' }
 
 export const STATUS_RENCANA = {
+  preview_ready: { label: 'Usulan uji lokal', warna: 'info' },
   plan_ready: { label: 'Rencana siap', warna: 'success' },
   plan_not_available: { label: 'Durasi belum tersedia', warna: 'netral' },
 }
 export const statusRencana = (s) => STATUS_RENCANA[s] || { label: s || '-', warna: 'netral' }
 
 export const SUMBER_DETAIL = {
+  replay_lokal: 'YOLO replay lokal (uji, tanpa ESP32)',
+  replay_menunggu_pengukuran: 'Menunggu YOLO replay lokal',
+  replay_pengukuran_tidak_lengkap: 'Sebagian hasil replay belum segar',
   nodered: 'Node-RED (lengkap)',
   influxdb_cadangan: 'InfluxDB (cadangan)',
   tidak_terjangkau: 'Sumber tidak terjangkau',

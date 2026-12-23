@@ -1,0 +1,24 @@
+22:28:28.201 -> [MQTT] -> traffic/esp32-01/status (810 B, id=39273) evt-status-boot-ee13583fbe84-52-turn_locked
+22:28:28.201 -> [LOCK] Giliran 53 fase B: plan-boot-ee13583fbe84-53
+22:28:28.201 -> [1392316 ms] Giliran 52 Fase B | SEMUA_MERAH | target=1 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-52
+22:28:28.246 -> [MQTT] -> traffic/esp32-01/status (700 B, id=61441) evt-status-boot-ee13583fbe84-52-all_red_started
+22:28:29.195 -> [1393317 ms] Giliran 52 Fase B | KUNING SIAP | target=3 dtk | mode=TRANSISI | plan=-
+22:28:32.240 -> [1396318 ms] Giliran 53 Fase B | HIJAU | target=17 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-53
+22:28:32.240 -> [MQTT] -> traffic/esp32-01/status (695 B, id=38019) evt-status-boot-ee13583fbe84-53-green_started
+22:28:48.245 -> [MQTT] -> traffic/esp32-01/trigger (376 B, id=57915) evt-trigger-boot-ee13583fbe84-54
+22:28:49.208 -> [1413319 ms] Giliran 53 Fase B | KUNING | target=3 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-53
+22:28:49.208 -> [MQTT] -> traffic/esp32-01/status (697 B, id=20121) evt-status-boot-ee13583fbe84-53-yellow_started
+22:28:49.332 -> [MQTT] -> traffic/esp32-01/ack (450 B, id=16948) evt-ack-plan-boot-ee13583fbe84-54
+22:28:49.372 -> [PLAN] plan-boot-ee13583fbe84-54 turn=54 -> DITERIMA (accepted_candidate) response=1131 ms
+22:28:52.202 -> [MQTT] -> traffic/esp32-01/status (810 B, id=46836) evt-status-boot-ee13583fbe84-53-turn_locked
+22:28:52.239 -> [LOCK] Giliran 54 fase C: plan-boot-ee13583fbe84-54
+22:28:52.239 -> [1416332 ms] Giliran 53 Fase C | SEMUA_MERAH | target=1 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-53
+22:28:52.239 -> [MQTT] -> traffic/esp32-01/status (700 B, id=55371) evt-status-boot-ee13583fbe84-53-all_red_started
+22:28:53.232 -> [1417333 ms] Giliran 53 Fase C | KUNING SIAP | target=3 dtk | mode=TRANSISI | plan=-
+22:28:56.214 -> [1420334 ms] Giliran 54 Fase C | HIJAU | target=16 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-54
+22:28:56.258 -> [MQTT] -> traffic/esp32-01/status (690 B, id=64299) evt-status-boot-ee13583fbe84-54-green_started
+22:29:11.254 -> [MQTT] -> traffic/esp32-01/trigger (376 B, id=12239) evt-trigger-boot-ee13583fbe84-55
+22:29:12.218 -> [1436335 ms] Giliran 54 Fase C | KUNING | target=3 dtk | mode=ADAPTIF | plan=plan-boot-ee13583fbe84-54
+22:29:12.250 -> [MQTT] -> traffic/esp32-01/status (692 B, id=52728) evt-status-boot-ee13583fbe84-54-yellow_started
+22:29:12.250 -> [MQTT] -> traffic/esp32-01/ack (450 B, id=51872) evt-ack-plan-boot-ee13583fbe84-55
+22:29:12.293 -> [PLAN] plan-boot-ee13583fbe84-55 turn=55 -> DITERIMA (accepted_candidate) response=1034 ms
