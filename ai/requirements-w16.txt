@@ -1,0 +1,7 @@
+# Dependensi inti W16. Install torch dan torchvision sesuai CPU/CUDA terlebih dahulu.
+# ai/requirements.txt adalah snapshot lingkungan CPU S02.
+ultralytics==8.4.189
+opencv-python==5.1.0.95
+paho-mqtt==2.2.0
+requests==2.34.2
+certifi==2026.11.20

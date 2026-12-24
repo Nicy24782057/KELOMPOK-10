@@ -1,0 +1,32 @@
+{
+  "waktu_utc": "2026-12-24T08:19:02.378215+00:00",
+  "commit_repo": null,
+  "sistem": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "dependensi": {
+    "torch": "2.7.1+cpu",
+    "torchvision": "0.22.1+cpu",
+    "ultralytics": "8.4.189",
+    "paho-mqtt": "2.2.0"
+  },
+  "opencv": "5.1.0",
+  "cuda_build": null,
+  "cuda_tersedia": false,
+  "gpu": [],
+  "konfigurasi_backend": "backend.s07-w15-t02-kandidat.json",
+  "konfigurasi_backend_sha256": "89da1bf531332639a672a743ae5e7a0d5430f7ef220b1f3d01e537b0a9560b27",
+  "versi_konfigurasi_kamera": "s04-roi-maps-v2-w06-uji-buffer",
+  "konfigurasi_kamera_sha256": "79d7e6b56289865c1bb10cf2091eb2983c4c47fc8d072e49c7b9f959ff66eb67",
+  "versi_inferensi": "infer-s07-w15-t02-conf015",
+  "inferensi": {
+    "device": "cpu",
+    "imgsz": 1280,
+    "conf": 0.15,
+    "iou": 0.5,
+    "agnostic_nms": true,
+    "max_det": 300
+  },
+  "bobot": "yolo11s.pt",
+  "bobot_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "bobot_cocok": true
+}

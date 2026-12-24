@@ -149,9 +149,12 @@ def main(argv=None):
     parser.add_argument("--weights-sha256")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--imgsz", type=int, default=1280)
+    parser.add_argument("--conf", type=float, default=0.25, help="Ambang confidence YOLO, antara 0 dan 1.")
     parser.add_argument("--class-aware-nms", action="store_true")
     parser.add_argument("--repeat", type=int, default=1)
     args = parser.parse_args(argv)
+    if not 0 <= args.conf <= 1:
+        parser.error("--conf harus berada di antara 0 dan 1.")
     configuration = baca_konfigurasi(args.config)
     cameras = configuration["cameras"]
     if args.check_config:
@@ -182,7 +185,7 @@ def main(argv=None):
         images[phase] = path
     args.output.mkdir(parents=True, exist_ok=False)
     settings = KonfigurasiInferensi(
-        device=args.device, imgsz=args.imgsz, agnostic_nms=not args.class_aware_nms
+        device=args.device, imgsz=args.imgsz, conf=args.conf, agnostic_nms=not args.class_aware_nms
     )
     model = DetektorKendaraan(args.weights, settings, expected_sha256=args.weights_sha256)
     measurements = []

@@ -1,0 +1,3 @@
+A cctv-A [1280, 720] roi-A-20261202T104410Z-f7f0e6f6-maps-v2
+B cctv-B [1280, 720] roi-B-20261202T105008Z-b3c1937b-maps-v1
+C cctv-C [1920, 1080] roi-C-20261202T105057Z-bb303b4e-maps-v1

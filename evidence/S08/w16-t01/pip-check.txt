@@ -1,0 +1,3 @@
+Using Python 3.12.16 environment at: /tmp/s08-mulai/venv
+Checked 42 packages in 0.84ms
+All installed packages are compatible

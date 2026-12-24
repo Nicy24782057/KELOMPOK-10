@@ -1,0 +1,4 @@
+﻿kasus,fase,confidence_diminta,valid,jumlah,k,alasan,ukuran_input,sha256_input
+acuan,C,0.25,True,0,0.0,,1920x1080,ef8cbf892331aedee57d6316ca18445b8311b3a362e159e61e24c814529d04f8
+kandidat,C,0.15,True,0,0.0,,1920x1080,ef8cbf892331aedee57d6316ca18445b8311b3a362e159e61e24c814529d04f8
+dimensi-asal,C,0.15,False,,,dimensi_frame_berbeda_dari_roi,1280x720,8551f0838759b3adc36f9a623974f660b2d05dc28f3457bdd718ea542008c3de

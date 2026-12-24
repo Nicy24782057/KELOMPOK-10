@@ -1,0 +1,18 @@
+test_file_replay_menghasilkan_status_selesai_saat_eof (test_cctv_reader.UjiPembacaVideoReplay.test_file_replay_menghasilkan_status_selesai_saat_eof) ... ok
+test_posisi_frame_tetap_setelah_buffer_diperbarui (test_cctv_reader.UjiPembacaVideoReplay.test_posisi_frame_tetap_setelah_buffer_diperbarui) ... ok
+test_replay_loop_mengulang_hanya_di_eof (test_cctv_reader.UjiPembacaVideoReplay.test_replay_loop_mengulang_hanya_di_eof) ... ok
+test_replay_loop_tidak_menyamarkan_gagal_dekode_di_tengah (test_cctv_reader.UjiPembacaVideoReplay.test_replay_loop_tidak_menyamarkan_gagal_dekode_di_tengah) ... ok
+test_frame_resmi_tetap_cocok_setelah_snapshot_berganti (test_media_cctv.UjiMediaCCTV.test_frame_resmi_tetap_cocok_setelah_snapshot_berganti) ... ok
+test_gagal_dekode_menandai_snapshot_tanpa_membuat_arsip (test_media_cctv.UjiMediaCCTV.test_gagal_dekode_menandai_snapshot_tanpa_membuat_arsip) ... ok
+test_gagal_menyimpan_media_tidak_membatalkan_pengukuran (test_media_cctv.UjiMediaCCTV.test_gagal_menyimpan_media_tidak_membatalkan_pengukuran) ... ok
+test_root_media_mengikuti_variabel_dashboard (test_media_cctv.UjiMediaCCTV.test_root_media_mengikuti_variabel_dashboard) ... ok
+test_worker_memperbarui_snapshot_tanpa_panggilan_ukur (test_media_cctv.UjiMediaCCTV.test_worker_memperbarui_snapshot_tanpa_panggilan_ukur) ... ok
+test_worker_replay_menghasilkan_snapshot_anotasi_dan_menutup_video (test_media_cctv.UjiMediaCCTV.test_worker_replay_menghasilkan_snapshot_anotasi_dan_menutup_video) ... ok
+test_token_pendek_ditolak (test_media_sync.UjiPengunggahMediaHTTP.test_token_pendek_ditolak) ... ok
+test_upload_mengirim_file_ke_endpoint_dan_token (test_media_sync.UjiPengunggahMediaHTTP.test_upload_mengirim_file_ke_endpoint_dan_token) ... ok
+test_url_upload_wajib_tunnel_localhost (test_media_sync.UjiPengunggahMediaHTTP.test_url_upload_wajib_tunnel_localhost) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.210s
+
+OK
