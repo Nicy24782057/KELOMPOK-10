@@ -1,0 +1,11 @@
+﻿profil,session_id,turn_id,fase,measurement_id,frame_id,plan_id,influx_trigger,influx_measurement,influx_plan,influx_ack,influx_green_started,influx_yellow_started,cek_waktu_ai,rantai_adaptif_lengkap,hasil_telusur,sumber_verifikasi_green_started
+acuan,boot-43af8d24fc14,104,B,,,,False,False,False,False,True,True,False,False,statis_cadangan,rekap_asli
+acuan,boot-43af8d24fc14,105,C,2e8e5a227be3440f87e87a7ac4e3f664,13fd3b211095493baab9dbb6caef46ba,plan-boot-43af8d24fc14-105,True,True,True,True,True,True,True,True,adaptif_sesuai_plan,rekap_asli
+acuan,boot-43af8d24fc14,106,A,e62a308199b04767a7a87f36436e820b,9424dbbd617f471e9044137e4a94836d,plan-boot-43af8d24fc14-106,True,True,True,True,True,True,True,True,adaptif_sesuai_plan,rekap_asli
+acuan,boot-43af8d24fc14,107,B,03deeb42bb4a43058cd6691495b1b137,dabcefa5e0e94cd6bf61ba989e3bb93f,plan-boot-43af8d24fc14-107,True,True,True,True,True,True,True,True,adaptif_sesuai_plan,rekap_asli
+acuan,boot-43af8d24fc14,108,C,36988a3aa7174a2b8b311a419970ec2f,bfec3e1ba1ab4021a77a7451f1e40b19,plan-boot-43af8d24fc14-108,True,True,True,True,False,False,True,False,belum_terlaksana,rekap_asli
+kandidat,boot-43af8d24fc14,112,A,,,,True,False,False,False,False,True,False,False,statis_cadangan,rekap_asli
+kandidat,boot-43af8d24fc14,113,B,7e1fda506a264f70b67eaca355a6f90c,3eb054d3ebd84d77a10f1354b1a77d04,plan-boot-43af8d24fc14-113,True,True,True,True,True,True,True,True,adaptif_sesuai_plan,rekap_asli
+kandidat,boot-43af8d24fc14,114,C,350799c4aa0648e28c3fa5339ad96224,f1a1d7b10bb8474caaf90bd0dde97b96,plan-boot-43af8d24fc14-114,True,True,True,True,True,True,True,True,adaptif_sesuai_plan,rekap_asli
+kandidat,boot-43af8d24fc14,115,A,973c861792bc4c9a81cd491d36a27827,66c94634f00f471fbd20b2926916985f,plan-boot-43af8d24fc14-115,True,True,True,True,True,True,True,True,adaptif_sesuai_plan,field_mentah_tanpa_pivot
+kandidat,boot-43af8d24fc14,116,B,96452ec028ce46dcb9c93e35fa113dfc,4dc4e9e8153a4f41beea0222b0468db1,plan-boot-43af8d24fc14-116,True,True,True,True,False,False,True,False,belum_terlaksana,rekap_asli

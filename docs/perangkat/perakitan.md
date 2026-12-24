@@ -51,50 +51,37 @@ GPIO pada tabel tidak tumpang tindih. Jalur flash, UART pemrograman, dan pin inp
 6. Firmware mengatur semua keluaran padam sebelum menetapkan merah ketiga fase. Keadaan pin selama reset/sebelum firmware berjalan belum menjamin merah menyala; uji fisik mencatat perilakunya.
 7. Lakukan uji satu LED per pin, pemindaian/tampilan OLED, urutan transisi, dan daya. Catat hasil pemeriksaan dan rujukan bukti aktual di bagian 8.
 
-## 4. Tabel keluaran lampu
+## 4. Keluaran lampu pada konfigurasi demo W16
 
-M = merah, K = kuning, H = hijau. Setiap sel berisi `(M,K,H)`.
+| Kondisi | Fase yang berubah | Lampu fase lain | Durasi |
+| --- | --- | --- | --- |
+| Startup | Ketiga fase merah | Merah | 1 detik setelah inisialisasi |
+| Prahijau | Fase tujuan kuning | Merah | 3 detik |
+| Hijau | Fase aktif hijau | Merah | Durasi terkunci |
+| Kuning keluar | Fase aktif kuning | Merah | 3 detik |
+| Merah bersama | Ketiga fase merah | Merah | 1 detik, lalu prahijau fase berikutnya |
+| Fault konfigurasi | Ketiga fase merah setelah GPIO siap | Merah | Sampai penanganan |
 
-| Keadaan | A | B | C | Durasi / peralihan |
-|---|---|---|---|---|
-| STARTUP_ALL_RED | (1,0,0) | (1,0,0) | (1,0,0) | 1 detik nominal setelah inisialisasi; lanjut A hanya dengan statis lokal sah |
-| GREEN_A | (0,0,1) | (1,0,0) | (1,0,0) | g_A terkunci; pemicu B saat sisa 1 detik |
-| YELLOW_A | (0,1,0) | (1,0,0) | (1,0,0) | 3 detik; kunci B sebelum merah bersama |
-| ALL_RED_TO_B | (1,0,0) | (1,0,0) | (1,0,0) | 1 detik; lanjut GREEN_B |
-| GREEN_B | (1,0,0) | (0,0,1) | (1,0,0) | g_B terkunci; pemicu C saat sisa 1 detik |
-| YELLOW_B | (1,0,0) | (0,1,0) | (1,0,0) | 3 detik; kunci C |
-| ALL_RED_TO_C | (1,0,0) | (1,0,0) | (1,0,0) | 1 detik; lanjut GREEN_C |
-| GREEN_C | (1,0,0) | (1,0,0) | (0,0,1) | g_C terkunci; pemicu A saat sisa 1 detik |
-| YELLOW_C | (1,0,0) | (1,0,0) | (0,1,0) | 3 detik; kunci A |
-| ALL_RED_TO_A | (1,0,0) | (1,0,0) | (1,0,0) | 1 detik; lanjut GREEN_A |
-| CONFIG_FAULT | (1,0,0) | (1,0,0) | (1,0,0) | Tetap merah setelah GPIO siap; alasan ditampilkan jika OLED tersedia |
+Urutan fase A → B → C → A. Panjang putaran normal nominal adalah jumlah ketiga hijau ditambah 21 detik. Tim memasangkan urutan ini dengan prototipe meja, menggunakan [firmware ESP32](../../firmware/esp32/traffic_light_esp32/traffic_light_esp32.ino) dan [parameter kendali demo](../../configs/control.json).
 
-Startup 1 detik dan CONFIG_FAULT adalah pilihan LLD; tidak mengganti kuning/merah bersama pada siklus normal. Operasi membutuhkan statis lokal yang sah dan telah diverifikasi. Nominal satu putaran = g_A + g_B + g_C + 12 detik. Satu detik sisa hijau pemicu sudah termasuk g fase aktif.
+## 5. Pemicu, lock, dan timer
 
-## 5. Mesin keadaan, timer, dan lock
+| Waktu relatif terhadap pemicu | Kejadian nominal |
+| --- | --- |
+| 0 detik | Pemicu dikirim ketika hijau aktif tersisa 5 detik |
+| ≤3 detik | Target trigger hingga ACK kandidat |
+| 5 detik | Kuning keluar dimulai |
+| Sekitar 8 detik | Kandidat dikunci sebelum merah bersama |
+| Sekitar 9 detik | Kuning prahijau fase tujuan |
+| Sekitar 12 detik | Fase tujuan hijau, status `green_started` |
 
-Gunakan timer monotonic lokal dan deadline absolut; komunikasi, render OLED, serta penulisan log tidak boleh memblokir pergantian. `remaining_s = ceil(max(0, deadline_ms − now_ms)/1000)`. Kirim tepat satu pemicu saat timer melintasi sisa 1000 ms untuk giliran berikutnya; tandai sudah dikirim. Jika loop melewati batas, catat keterlambatan dan jangan mengirim dua pemicu. Penanganan wrap/reset timer harus didukung implementasi.
+ESP32 memakai timer monotonic lokal. Identitas sesi, giliran, fase dan versi plan diperiksa sebelum kandidat diterima. Rencana yang melewati target respons dicatat sesuai hasil ukur. Batas penerimaan kandidat mengikuti lock aktual.
 
-Saat hijau berakhir, padamkan hijau sebelum menyalakan kuning. Saat kuning berakhir, jalankan lock secara atomik sebelum mengubah keluaran ke semua merah. Callback MQTT dan lock memakai antrian/critical section yang sama: penerimaan pada/sesudah lock tidak masuk kandidat. Saat merah bersama selesai, padamkan keluaran fase tujuan lalu terapkan hijau dengan fase lain merah. Invarian: maksimal satu hijau dan satu lampu menyala per fase pada keadaan normal; perpindahan boleh sesaat padam, tidak menimbulkan dua hijau.
+## 6. Cadangan, pemulihan, dan OLED
 
-| Relatif terhadap pemicu | Kejadian nominal |
-|---|---|
-| 0 ms | Pemicu dikirim, hijau aktif tersisa 1 detik |
-| 1000 ms | Kuning mulai |
-| ≤3000 ms | Target penerimaan plan valid |
-| <4000 ms, sebelum lock aktual | Plan valid masih boleh menjadi kandidat; bila >3000 ms target respons gagal |
-| Sekitar 4000 ms | Lock lalu merah bersama mulai |
-| Sekitar 5000 ms | Hijau fase berikutnya mulai |
-
-Lock memakai keadaan dan waktu lokal aktual, bukan penjumlahan timestamp server. Toleransi timing belum ditetapkan; Ramdhani/Ikrom mencatat metode/resolusi alat serta toleransi sebelum uji, tanpa mengubah target respons 3000 ms. Rincian identitas dan validasi mengikuti `KELOMPOK-10/docs/operasional/konfigurasi-backend-dan-mqtt.md`.
-
-## 6. Statis, pemulihan, sesi, dan OLED
-
-- Pada lock, gunakan kandidat adaptif valid yang telah diterima. Jika tidak ada, gunakan durasi statis lokal fase tujuan yang sah; kegagalan jaringan/server tidak menghentikan timer selama ESP32/daya tetap hidup.
-- Jika durasi statis lokal belum sah, jangan mulai giliran hijau; setelah GPIO siap masuk CONFIG_FAULT. Angka statis 15 detik dalam contoh konfigurasi hanya demonstrasi, belum diverifikasi.
-- Plan identik memakai kembali ACK awal tanpa mereset kandidat/timer. Plan baru setelah lock ditolak. Pemulihan adaptif berlaku pada giliran sah berikutnya, tanpa memotong hijau aktif.
-- Setiap boot menghasilkan `session_id` baru; `turn_id` naik pada setiap hijau aktif, tidak diulang dalam sesi. Giliran pertama berjalan statis, lalu pemicu mengacu giliran berikutnya. Reboot tidak melanjutkan timer lama dan menolak pesan sesi sebelumnya.
-- OLED menampilkan fase/lampu aktual, sisa detik dan mode, N, k, kategori, serta satuan `kend/km/lajur`. Data N/k/kategori terkait **plan yang digunakan** pada giliran aktif, bukan kandidat berikutnya. Saat statis tanpa data, tampilkan `--`; nol hanya untuk pengukuran valid. Pada semua merah, tampilkan keadaan transisi dan fase sebelumnya/tujuan dengan label jelas.
+- Cadangan lokal prototipe adalah 30 detik per fase saat lock belum memiliki kandidat sah. Antrean singkat valid 0–5 kendaraan menggunakan rencana adaptif 8 detik pada konfigurasi demo.
+- OLED mengikuti timer dan mode perangkat. Saat statis tanpa pengukuran sah, tampilan mencatat mode statis. Pemulihan adaptif berlaku pada giliran yang memperoleh kandidat sah sebelum lock.
+- Reboot menghasilkan sesi baru. Cocokkan `session_id` dan `turn_id` pada log serial dan status MQTT sebelum membandingkan OLED dan dashboard.
 
 ## 7. Pemeriksaan berikutnya dan rekam perubahan
 

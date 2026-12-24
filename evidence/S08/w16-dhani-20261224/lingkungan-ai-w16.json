@@ -1,0 +1,27 @@
+{
+  "sistem": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.6",
+  "dependensi": {
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "ultralytics": "8.4.189",
+    "paho-mqtt": "2.2.0"
+  },
+  "opencv": "5.1.0",
+  "cuda_build": "12.6",
+  "cuda_tersedia": true,
+  "gpu": [
+    "NVIDIA GeForce RTX 2050"
+  ],
+  "model": "YOLO11s",
+  "model_version_dilaporkan": null,
+  "bobot_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "profil_kamera_sha256": "60b0c04b6b8cf3f5437300c13af51ac875a232c452ef09076f145fa8c9df6b52",
+  "inferensi": {
+    "conf": 0.25,
+    "inference_version": "infer-s05-v1",
+    "imgsz": 1280,
+    "device": "0",
+    "agnostic_nms": true
+  }
+}

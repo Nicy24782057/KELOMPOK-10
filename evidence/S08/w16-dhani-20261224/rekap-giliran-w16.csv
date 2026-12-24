@@ -1,0 +1,10 @@
+﻿tahap,session_id,turn_id,fase,mulai_hijau_wib,plan_id,measurement_id,durasi_rencana_s,durasi_aktual_s,trigger_ke_ack_ms,rantai_influx_lengkap
+Adaptif awal,boot-43af8d24fc14,105,C,2026-12-24T20:59:12.404+07:00,plan-boot-43af8d24fc14-105,2e8e5a227be3440f87e87a7ac4e3f664,15,15.001,1337,True
+Adaptif awal,boot-43af8d24fc14,106,A,2026-12-24T20:59:34.420+07:00,plan-boot-43af8d24fc14-106,e62a308199b04767a7a87f36436e820b,14,14.001,625,True
+Adaptif awal,boot-43af8d24fc14,107,B,2026-12-24T20:59:55.436+07:00,plan-boot-43af8d24fc14-107,03deeb42bb4a43058cd6691495b1b137,17,17.001,550,True
+Cadangan,boot-43af8d24fc14,109,A,2026-12-24T21:00:41.468+07:00,,,30,30.001,,
+Cadangan,boot-43af8d24fc14,110,B,2026-12-24T21:01:18.483+07:00,,,30,30.001,,
+Cadangan,boot-43af8d24fc14,111,C,2026-12-24T21:01:55.498+07:00,,,30,30.001,,
+Adaptif pulih,boot-43af8d24fc14,113,B,2026-12-24T21:03:09.529+07:00,plan-boot-43af8d24fc14-113,7e1fda506a264f70b67eaca355a6f90c,17,17.001,1066,True
+Adaptif pulih,boot-43af8d24fc14,114,C,2026-12-24T21:03:33.545+07:00,plan-boot-43af8d24fc14-114,350799c4aa0648e28c3fa5339ad96224,15,15.001,774,True
+Adaptif pulih,boot-43af8d24fc14,115,A,2026-12-24T21:03:55.561+07:00,plan-boot-43af8d24fc14-115,973c861792bc4c9a81cd491d36a27827,14,14.001,288,True

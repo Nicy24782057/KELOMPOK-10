@@ -1,0 +1,20 @@
+VPS_COMMIT=8ced1a117eaea4afe4fb3d41271564d2d3fa325f
+VPS_TRACKED_CHANGES=41
+nginx=active
+smarttraffic-dashboard=active
+kelompok10-mosquitto=true
+kelompok10-nodered=true
+kelompok10-influxdb=true
+HTTPS=200
+infra/mosquitto/config/aclfile: Permission denied
+infra/mosquitto/config/mosquitto.conf: Permission denied
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN = smarttrafficiot.my.id
+Hash used: SHA256
+Signature type: ECDSA
+Verification: OK
+Verified peername: mqtt.smarttrafficiot.my.id
+Server Temp Key: X25519, 253 bits
+DONE

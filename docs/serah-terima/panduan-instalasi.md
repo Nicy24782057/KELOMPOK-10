@@ -42,3 +42,21 @@ $hasil = ".\data\outputs\lingkungan-ai-w16-$(Get-Date -Format yyyyMMdd-HHmmss).j
 ```
 
 Sesuaikan kedua path dengan konfigurasi dan bobot yang digunakan. Untuk uji CPU terpisah, gunakan `configs/mqtt/backend.json` dan `models/yolo11s.pt`. Simpan laporan ini bersama bukti demo. [Panduan operasi](panduan-operasi.md)
+
+## Server — VPS Ubuntu
+
+**PIC W16-T02** Putu Radit Ardika. VPS menjalankan Mosquitto, Node-RED, InfluxDB, Django/Gunicorn, dan Nginx. Backend kendali dan inferensi YOLO berjalan di Windows. Untuk replay, MP4 sumber inferensi disimpan di laptop Dhani. Jalur unggah gambar memakai SSH forward lokal ke Django.
+
+1. Siapkan Ubuntu, Docker Engine dengan Compose v2, dan akses SSH akun operator. Pada instalasi baru, ikuti [lingkungan server](../../infra/lingkungan-server.md) untuk direktori, `.env`, akun MQTT per layanan, CA, dan volume persisten. Pakai `.env.example` sebagai daftar variabel dan simpan nilai aktual di host.
+2. Di VPS proyek, gunakan root `~/KELOMPOK-10-vps` dan override Compose aktif. Simpan salinan konfigurasi, flow dan volume sesuai [panduan maintenance](panduan-maintenance.md). Cocokkan commit, direktori kerja unit systemd, dan bind mount dengan instalasi aktif sebelum menerapkan perubahan. Periksa konfigurasi memakai `docker compose ... config --quiet`.
+3. Pada instance Node-RED baru, instal modul InfluxDB dan jalankan `python3 infra/deploy-nodered.py` sesuai panduan server. Pada instance berjalan, ekspor flow aktif dan bandingkan dahulu. Skrip tersebut mengganti seluruh flow, sehingga impor untuk instance berjalan perlu memakai flow hasil penggabungan yang sudah diperiksa.
+4. Pasang Django/Gunicorn sesuai [panduan dashboard](../operasional/dashboard-lokal.md) dan jalankan melalui unit `smarttraffic-dashboard` pada loopback. Gunakan Nginx untuk HTTPS. Cocokkan path media yang digunakan Gunicorn dengan pengaturan upload, lalu periksa `sudo nginx -t`. Catat commit frontend yang dibangun, sumber konfigurasi unit, dan proxy yang diuji.
+5. Di Cloudflare, cocokkan DNS `smarttrafficiot.my.id` dan `mqtt.smarttrafficiot.my.id` dengan VPS. Untuk TLS MQTT langsung, gunakan record MQTT DNS-only dan pastikan 8883 diteruskan oleh panel VPS. Catat status proxy web yang benar-benar dipakai. Cek dari laptop operasi dengan `Test-NetConnection mqtt.smarttrafficiot.my.id -Port 8883`. Admin Node-RED dan InfluxDB menggunakan SSH forward ke loopback.
+
+Akun backend menerbitkan measurement dan plan serta membaca trigger, ACK dan status. Akun ESP32 menerbitkan trigger, ACK dan status serta membaca plan. Pencatatan berlangganan `traffic/+/+`. Gunakan akun terpisah sesuai ACL, verifikasi hostname TLS, dan sertakan hanya status konfigurasinya pada bukti. [Kontrak MQTT](../operasional/konfigurasi-backend-dan-mqtt.md)
+
+## Perangkat — ESP32 dan OLED
+
+**PIC W16-T03** Ahmad Ramdhani. Rakit prototipe saat tanpa daya mengikuti [skema dan tabel pin](../perangkat/perakitan.md). Firmware ada di `firmware/esp32/traffic_light_esp32/traffic_light_esp32.ino`. Gunakan versi board Arduino-ESP32 dari lingkungan Dhani yang sudah berjalan, dengan Adafruit GFX dan Adafruit SSD1306. Catat versi board, library, dan commit atau hash sketch saat flash.
+
+Lengkapi `rahasia.h` yang disediakan operator pada folder sketch, memakai akun ESP32, Wi-Fi, CA, dan broker TLS demo. Periksa sertifikat dan penyelarasan waktu perangkat. Firmware menyediakan mode statis lokal jika `rahasia.h` tidak ada. Gunakan sumber USB tunggal. Pilih port ESP32 dan periksa Serial Monitor 115200 setelah upload. Catat boot ID sebelum menguji dengan backend.

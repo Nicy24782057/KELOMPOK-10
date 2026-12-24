@@ -1,0 +1,109 @@
+{
+  "mulai_utc": "2026-12-24T13:58:11.133+00:00",
+  "repo_commit": "308f8bb0b94da7d3feeb6d269d81b04268f91b06",
+  "runtime_config_sha256": "6231c05e65ab00ab9eca3ca6706bf181a46bb16307f2503a45f68f4ecea259a0",
+  "versi_kendali": "s05-replay-draft-v4",
+  "kendali_sha256": "80fbf02a7d1ff9f7c18ec928a8ba40c0e270cca2b9a8f301a96dafc4e72b222b",
+  "profil_kamera_sha256": "60b0c04b6b8cf3f5437300c13af51ac875a232c452ef09076f145fa8c9df6b52",
+  "penyedia_sha256": "bd5e99301d2f42ed880941158e4ebe9884e70797335869c337b18216010b657c",
+  "bobot_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "controller_id": "esp32-01",
+  "firmware_terpasang_laporan_operator": "traffic_light_esp32 | basis commit 308f8bb | modified | SHA256 E6679299BF0857AD662D0BC64D81A2E6985EC08A18041F99E246117BD3532487",
+  "firmware_checkout_sha256": "e6679299bf0857ad662d0bc64d81a2e6985ec08a18041f99e246117bd3532487",
+  "target_respons_ms": 3000,
+  "toleransi_durasi_ms": null,
+  "statis_per_fase": {
+    "A": 30,
+    "B": 30,
+    "C": 30
+  },
+  "sumber": "mp4_lokal",
+  "video": {
+    "A": {
+      "nama": "cctv-A.mp4",
+      "ukuran_video": [
+        1912,
+        1080
+      ],
+      "ukuran_yolo": [
+        1280,
+        720
+      ],
+      "bytes": 733096509,
+      "fps": 30.0
+    },
+    "B": {
+      "nama": "cctv-B.mp4",
+      "ukuran_video": [
+        1920,
+        1080
+      ],
+      "ukuran_yolo": [
+        1280,
+        720
+      ],
+      "bytes": 730458337,
+      "fps": 30.0
+    },
+    "C": {
+      "nama": "cctv-C.mp4",
+      "ukuran_video": [
+        1920,
+        1080
+      ],
+      "ukuran_yolo": [
+        1920,
+        1080
+      ],
+      "bytes": 754650562,
+      "fps": 30.0
+    }
+  },
+  "tahap": {
+    "acuan": "adaptif_awal",
+    "kandidat": "adaptif_pulih_profil_sama"
+  },
+  "upload_dashboard": true,
+  "profil": {
+    "acuan": {
+      "mulai_utc": "2026-12-24T13:58:25.870+00:00",
+      "confidence": 0.25,
+      "versi_inferensi": "infer-s05-v1",
+      "config_sha256": "342aee28c66aaf50e93e9bb62118656b2e2da49fa71a11d1729e8c33aae205c3",
+      "target_per_fase": 1,
+      "folder": "acuan",
+      "sesi_lengkap": "boot-43af8d24fc14",
+      "selesai_utc": "2026-12-24T14:00:13.052+00:00",
+      "target_giliran_terpenuhi": true,
+      "adaptif_lengkap_per_fase": {
+        "C": 1,
+        "A": 1,
+        "B": 1
+      }
+    },
+    "kandidat": {
+      "mulai_utc": "2026-12-24T14:01:58.265+00:00",
+      "confidence": 0.25,
+      "versi_inferensi": "infer-s05-v1",
+      "config_sha256": "dc3033b1499f253d87a6265dc04a0fdfa5fefcabe0653358c7465f739362b95a",
+      "target_per_fase": 1,
+      "folder": "kandidat",
+      "sesi_lengkap": "boot-43af8d24fc14",
+      "selesai_utc": "2026-12-24T14:04:10.480+00:00",
+      "target_giliran_terpenuhi": true,
+      "adaptif_lengkap_per_fase": {
+        "B": 1,
+        "C": 1,
+        "A": 1
+      }
+    }
+  },
+  "jeda_backend": {
+    "mulai_utc": "2026-12-24T14:00:13.054+00:00",
+    "sesi_sebelum_jeda": [
+      "boot-43af8d24fc14"
+    ],
+    "selesai_utc": "2026-12-24T14:01:58.053+00:00"
+  },
+  "selesai_utc": "2026-12-24T14:04:10.482+00:00"
+}
