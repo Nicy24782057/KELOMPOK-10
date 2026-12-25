@@ -1,6 +1,6 @@
 # Indeks paket serah terima SmartTraffic
 
-Sprint 08 · Minggu 16 · Disusun 24 Desember 2026. Acuan kode [main 54317cc](https://github.com/Nicy24782057/KELOMPOK-10/commit/54317cc88b7de70f1d4b11c37c07ee93d927918a). Commit acuan menjelaskan versi berkas di repo. Versi yang aktif di VPS, laptop dan ESP32 tercatat pada [bukti demo W16](../../evidence/S08/w16-dhani-20261224/README.md). Status paket teknis T01–T05 siap ditinjau.
+Sprint 08 · Minggu 16 · Disusun 24 Desember 2026. Acuan kode [main 54317cc](https://github.com/Nicy24782057/KELOMPOK-10/commit/54317cc88b7de70f1d4b11c37c07ee93d927918a). Commit acuan menjelaskan versi berkas di repo. Versi yang aktif di VPS, laptop dan ESP32 tercatat pada [bukti demo W16](../../evidence/S08/w16-dhani-20261224/README.md). Hasil review teknis T01–T05 siap untuk pengesahan PM.
 
 | Tugas | PIC | Hasil tersedia | Bukti sesi akhir W16 |
 | --- | --- | --- | --- |
@@ -31,3 +31,24 @@ SHA-256 berikut berasal dari berkas di GitHub. Pada Windows, konversi CRLF dapat
 | `configs/control.json` | `af51b848aa6e4af45ecb5e51cfce8479ca971321c70af7d4dd87d25d122040c1` |
 | `configs/cameras.s05-integrasi.json` | `79d7e6b56289865c1bb10cf2091eb2983c4c47fc8d072e49c7b9f959ff66eb67` |
 | `firmware/esp32/traffic_light_esp32/traffic_light_esp32.ino` | `b97902694291250ebcab8a971df1e677ad4d1676da51ce5b0b24e596d3ccfa12` |
+
+## Checklist penerimaan PM — W16-T06
+
+**PIC pemeriksaan** Nicy Putra Pratama  
+**Commit paket teknis yang diperiksa** [`bed69a8`](https://github.com/Nicy24782057/KELOMPOK-10/commit/bed69a8b6708c6dff134559dd7a68e30b95811e6)
+
+### Hasil pemeriksaan teknis
+
+- [x] T01 — Modul AI, manifest, panduan, dan profil aktual Windows/GPU tersedia.
+- [x] T02 — Panduan server, pemeriksaan MQTT/TLS, prosedur pencadangan dan pemulihan, serta bukti layanan sesi demo tersedia.
+- [x] T03 — Firmware, panduan perangkat, foto, dan demonstrasi mode adaptif, cadangan, serta pemulihan tersedia.
+- [x] T04 — Laporan akhir, rekap pengujian, panduan gabungan, README repositori, dan indeks paket tersedia.
+- [x] T05 — Panduan maintenance 12 bulan dan format log pemeriksaan tersedia.
+- [x] Laporan dan bukti sesuai dengan alur yang diuji pada laptop Windows, VPS Ubuntu, dan ESP32. Status parameter prototipe dan keterbatasan akurasi tercatat.
+
+### Pengesahan dan serah terima
+
+- [ ] Nicy mengesahkan hasil pemeriksaan dan rekomendasi Done T01–T05. [Review PM W16](../../evidence/S08/README.md)
+- [ ] Penerima telah diberi penjelasan tentang batas penggunaan prototipe, cakupan maintenance, dan alur penanganan gangguan.
+- [ ] Tanggal, pihak yang hadir, serta keputusan penerimaan aktual sudah dicatat pada [berita acara](berita-acara.md).
+- [ ] URL commit pelaporan W16 sudah dicatat pada [kartu W16-T06 #46](https://github.com/Nicy24782057/KELOMPOK-10/issues/46).
