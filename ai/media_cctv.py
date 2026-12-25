@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import Condition, Thread
 from uuid import uuid4
 from tempfile import NamedTemporaryFile
 
@@ -256,7 +257,7 @@ class PenyimpananMediaCCTV:
         self._tulis_snapshot_metadata(path, metadata)
         self._unggah(path, f"snapshot/{_identitas(camera_id)}/status.json", "application/json")
 
-    def simpan_frame_pengukuran(self, frame, kamera, hitungan, kepadatan, deteksi):
+    def simpan_frame_pengukuran(self, frame, kamera, hitungan, kepadatan, deteksi, *, metadata=None):
         camera_id = _identitas(frame.camera_id)
         frame_id = _identitas(frame.frame_id)
         if self.replay_ringan:
@@ -289,6 +290,10 @@ class PenyimpananMediaCCTV:
             _tulis_atomik(tampil, _kodekan_gambar(gambar, ".jpg"), sekali=True)
         self._unggah(asli, f"frame-asli/{camera_id}/{frame_id}.png", "image/png")
         self._unggah(tampil, f"frame/{camera_id}/{frame_id}.jpg", "image/jpeg")
+        if metadata is not None:
+            rincian = self.root / "frame-deteksi" / camera_id / f"{frame_id}.json"
+            _tulis_atomik(rincian, json.dumps(metadata, allow_nan=False).encode("utf-8"), sekali=True)
+            self._unggah(rincian, f"frame-deteksi/{camera_id}/{frame_id}.json", "application/json")
 
     def tutup(self):
         if self.uploader is not None:
@@ -309,3 +314,39 @@ class PenyimpananMediaCCTV:
         metadata["status_checked_ts"] = datetime.now(timezone.utc).isoformat()
         isi = json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         _tulis_atomik(path, isi.encode("utf-8"))
+
+
+class PekerjaArsipPengukuran:
+    """Simpan arsip live di luar jalur keputusan. Antrean memegang frame terbaru per kamera."""
+
+    def __init__(self, storage):
+        self.storage = storage
+        self._condition = Condition()
+        self._pending = {}
+        self._closed = False
+        self._thread = Thread(target=self._jalan, name="arsip-pengukuran", daemon=True)
+        self._thread.start()
+
+    def simpan_frame_pengukuran(self, *, frame, **arsip):
+        with self._condition:
+            if not self._closed:
+                self._pending[frame.camera_id] = dict(arsip, frame=frame)
+                self._condition.notify()
+
+    def _jalan(self):
+        while True:
+            with self._condition:
+                self._condition.wait_for(lambda: self._pending or self._closed)
+                if self._closed and not self._pending:
+                    return
+                arsip = self._pending.pop(next(iter(self._pending)))
+            try:
+                self.storage.simpan_frame_pengukuran(**arsip)
+            except (OSError, ValueError):
+                log.exception("Gagal menyimpan arsip pengukuran %s.", arsip["frame"].camera_id)
+
+    def tutup(self):
+        with self._condition:
+            self._closed = True
+            self._condition.notify()
+        self._thread.join()

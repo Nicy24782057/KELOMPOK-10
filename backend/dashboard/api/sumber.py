@@ -113,6 +113,20 @@ class InfluxKlien:
         except ValueError as e:
             raise SumberTidakTerjangkau(f'InfluxDB: {e}') from e
 
+    def peristiwa_siklus(self, controller_id, rentang):
+        if not POLA_RENTANG.fullmatch(rentang):
+            raise ValueError('Rentang tidak sah.')
+        flux = (
+            'from(bucket: ' + _flux_str(self.bucket) + ') |> range(start: ' + rentang + ')'
+            ' |> filter(fn: (r) => r._measurement == "traffic_events"'
+            ' and r.controller_id == ' + _flux_str(controller_id)
+            + ' and (r.message_type == "status" or r.message_type == "measurement"))'
+            ' |> filter(fn: (r) => contains(value: r._field, set: ["turn_id", "event_id",'
+            ' "event", "lamp_state", "mode", "esp_monotonic_ms", "measurement_id",'
+            ' "vehicle_count", "valid"]))'
+        )
+        return self._query_peristiwa(flux)
+
     def status_lampu(self, controller_id, *, dengan_yolo=False):
         """Baca status dan permintaan YOLO dengan identitas setiap point tetap utuh."""
         flux = (
@@ -167,7 +181,10 @@ def _waktu_point(row):
 
 def pilih_status_lampu(rows):
     """Ambil status terakhir dan awal hijau terakhir per fase pada sesi yang sama."""
-    urut = sorted(rows, key=_waktu_point, reverse=True)
+    urutan_event = {'turn_locked': 0, 'pre_green_started': 2, 'green_started': 2,
+                    'yellow_started': 2, 'all_red_started': 2}
+    urut = sorted(rows, key=lambda row: (_waktu_point(row), urutan_event.get(row.get('event'), 1)),
+                  reverse=True)
     status = [row for row in urut if row.get('message_type') == 'status']
     if not status:
         return []
@@ -211,7 +228,7 @@ def bentuk_status_lampu(rows, sekarang=None, *, dengan_yolo=False):
         }
 
     sekarang = sekarang or datetime.now(timezone.utc)
-    data = {'aktif': None, 'terakhir': {}}
+    data = {'aktif': None, 'terakhir': {}, 'terakhir_diterima': None}
     if dengan_yolo:
         data['yolo'] = None
     terbaru = next((row for row in rows if row.get('result') == 'status'), None)
@@ -227,6 +244,7 @@ def bentuk_status_lampu(rows, sekarang=None, *, dengan_yolo=False):
                 terakhir[hijau['phase']] = hijau
 
     aktif = detail(terbaru)
+    data['terakhir_diterima'] = aktif['waktu']
     try:
         waktu = datetime.fromisoformat(aktif['waktu'])
         sisa = detik(terbaru.get('remaining_s')) or 0

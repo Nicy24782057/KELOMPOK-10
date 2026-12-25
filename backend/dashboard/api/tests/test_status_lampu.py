@@ -64,7 +64,7 @@ class UjiBentukStatus(SimpleTestCase):
         data = bentuk_status_lampu(
             [baris(), baris('hijau', phase='B', session_id='boot-lama')], WAKTU + timedelta(seconds=8),
         )
-        self.assertEqual(data, {'aktif': None, 'terakhir': {}})
+        self.assertEqual(data, {'aktif': None, 'terakhir': {}, 'terakhir_diterima': WAKTU.isoformat()})
 
     def test_firmware_lama_tidak_menyamakan_sisa_dengan_durasi_timer(self):
         data = bentuk_status_lampu([baris(applied_green_s='', remaining_s='8')], WAKTU)
@@ -119,7 +119,7 @@ class UjiBentukStatus(SimpleTestCase):
     def test_kueri_terbatas_pada_status_kendali(self):
         klien = InfluxKlien('http://127.0.0.1:8086', 'uji', 'org', 'traffic', '-24h', 2)
         with patch.object(klien, '_query', return_value=[]) as query:
-            self.assertEqual(klien.status_lampu('esp32-01'), {'aktif': None, 'terakhir': {}})
+            self.assertEqual(klien.status_lampu('esp32-01'), {'aktif': None, 'terakhir': {}, 'terakhir_diterima': None})
         flux = query.call_args.args[0]
         self.assertIn('r.controller_id == "esp32-01"', flux)
         self.assertIn('r.message_type == "status"', flux)

@@ -169,7 +169,13 @@ class PengukuranAI:
             return dict(hasil, reason="non_finite_result")
         if arsip is not None:
             arsip.update(frame=frame, kamera=kamera, hitungan=hitungan,
-                         kepadatan=kepadatan, deteksi=diperiksa)
+                         kepadatan=kepadatan, deteksi=diperiksa, metadata={
+                             "camera_id": camera_id, "frame_id": frame.frame_id,
+                             "width": lebar, "height": tinggi, "roi": kamera["roi"],
+                             "roi_version": kamera.get("roi_version"), "detections": diperiksa,
+                             "class_counts": hitungan, "vehicle_count": jumlah,
+                             "model_version": self._model_version,
+                         })
         return dict(
             hasil, valid=True, reason=None, vehicle_count=jumlah,
             class_counts=hitungan, density_k=kepadatan,

@@ -4,7 +4,7 @@ import csv
 import io
 
 KUNCI_POINT = ('_time', '_measurement', 'controller_id', 'session_id', 'camera_id',
-               'phase', 'message_type', 'result')
+               'phase', 'message_type', 'status_event', 'result')
 
 
 def urai_csv_flux(teks):

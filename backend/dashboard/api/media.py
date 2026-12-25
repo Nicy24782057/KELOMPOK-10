@@ -11,6 +11,7 @@ import mimetypes
 import os
 import re
 from datetime import datetime, timezone
+from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -41,8 +42,8 @@ def path_snapshot(camera_id):
     return _dalam_root('snapshot', camera_id, 'terbaru.jpg') if id_sah(camera_id) else None
 
 
-def status_snapshot(camera_id):
-    """Ketersediaan sumber terakhir, atau None bila metadata tidak tersedia."""
+def metadata_snapshot(camera_id):
+    """Metadata snapshot terakhir yang diterbitkan pembaca."""
     if not id_sah(camera_id):
         return None
     path = _dalam_root('snapshot', camera_id, 'status.json')
@@ -53,9 +54,8 @@ def status_snapshot(camera_id):
     except (OSError, ValueError):
         return None
     if isinstance(data, dict) and data.get('camera_id') == camera_id:
-        tersedia = data.get('available')
-        if type(tersedia) is bool:
-            return tersedia
+        if type(data.get('available')) is bool:
+            return data
     return None
 
 
@@ -65,6 +65,53 @@ def path_frame(camera_id, frame_id):
     if getattr(settings, 'DASHBOARD_REPLAY_INPUT_ROOT', None):
         return _dalam_root('frame-replay', camera_id, f'{frame_id}.jpg')
     return _dalam_root('frame', camera_id, f'{frame_id}.jpg')
+
+
+def path_frame_asli(camera_id, frame_id):
+    if id_sah(camera_id) and id_sah(frame_id):
+        return _dalam_root('frame-asli', camera_id, f'{frame_id}.png')
+    return None
+
+
+def path_deteksi(camera_id, frame_id):
+    if id_sah(camera_id) and id_sah(frame_id):
+        return _dalam_root('frame-deteksi', camera_id, f'{frame_id}.json')
+    return None
+
+
+def baca_deteksi(camera_id, frame_id):
+    path = path_deteksi(camera_id, frame_id)
+    if path is None:
+        return None
+    try:
+        if path.stat().st_size > 1024 * 1024:
+            return None
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (ValueError, OSError):
+        return None
+    return data if deteksi_sah(data, camera_id, frame_id) else None
+
+
+def deteksi_sah(data, camera_id, frame_id):
+    def point(value, size):
+        return isinstance(value, list) and len(value) == size and all(
+            type(item) in (int, float) and abs(item) <= 100000 and isfinite(item) for item in value
+        )
+
+    if not isinstance(data, dict) or (data.get('camera_id'), data.get('frame_id')) != (camera_id, frame_id):
+        return False
+    roi, detections = data.get('roi'), data.get('detections')
+    return (
+        all(type(data.get(key)) is int and 0 < data[key] <= 16000 for key in ('width', 'height'))
+        and isinstance(roi, list) and 3 <= len(roi) <= 512 and all(point(item, 2) for item in roi)
+        and isinstance(detections, list) and len(detections) <= 1000
+        and all(isinstance(item, dict) and point(item.get('bbox_xyxy'), 4)
+                and type(item.get('counted')) is bool
+                and item.get('class_name') in ('car', 'motorcycle', 'truck', 'bus')
+                and (item.get('confidence') is None or
+                     (type(item['confidence']) in (int, float) and 0 <= item['confidence'] <= 1))
+                for item in detections)
+    )
 
 
 def path_rekaman(camera_id, nama):
@@ -96,6 +143,9 @@ def simpan_upload(jenis, camera_id, nama, stream, *, max_bytes=2 * 1024**3, expe
         folder = _root() / "frame" / camera_id
     elif jenis == "frame-asli" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.png", nama or ""):
         folder = _root() / "frame-asli" / camera_id
+    elif jenis == "frame-deteksi" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.json", nama or ""):
+        folder = _root() / "frame-deteksi" / camera_id
+        max_bytes = min(max_bytes, 1024 * 1024)
     else:
         raise ValueError("Tujuan atau nama berkas media tidak diizinkan.")
 
@@ -134,7 +184,11 @@ def simpan_upload(jenis, camera_id, nama, stream, *, max_bytes=2 * 1024**3, expe
             raise ValueError("Frame asli bukan PNG yang valid.")
         if nama.endswith(".mp4") and b"ftyp" not in awal[:16]:
             raise ValueError("Rekaman bukan MP4 yang valid.")
-        if nama == "status.json":
+        if jenis == "frame-deteksi" and not deteksi_sah(
+            json.loads(path_tmp.read_text(encoding="utf-8")), camera_id, Path(nama).stem
+        ):
+            raise ValueError("Metadata deteksi tidak sesuai dengan frame.")
+        if nama == "status.json" and jenis == "snapshot":
             data = json.loads(path_tmp.read_text(encoding="utf-8"))
             if (not isinstance(data, dict) or data.get("camera_id") != camera_id
                     or type(data.get("available")) is not bool):
@@ -190,7 +244,7 @@ def _header_privat(resp, privat):
 
 
 def respons_gambar(path, privat):
-    resp = FileResponse(open(path, 'rb'), content_type='image/jpeg')
+    resp = FileResponse(open(path, 'rb'), content_type='image/png' if path.suffix == '.png' else 'image/jpeg')
     return _header_privat(resp, privat)
 
 
