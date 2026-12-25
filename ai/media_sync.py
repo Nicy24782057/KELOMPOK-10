@@ -35,7 +35,7 @@ class PengunggahMediaHTTP:
     def unggah_data(self, data, relatif, content_type, *, timeout_gambar=45):
         bagian = Path(relatif).parts
         if len(bagian) != 3 or bagian[0] not in (
-            "snapshot", "frame", "frame-asli", "rekaman", "frame-replay", "replay"
+            "snapshot", "frame", "frame-asli", "frame-deteksi", "rekaman", "frame-replay", "replay"
         ):
             raise ValueError("Tujuan upload media tidak sah.")
         jenis, camera_id, nama = bagian

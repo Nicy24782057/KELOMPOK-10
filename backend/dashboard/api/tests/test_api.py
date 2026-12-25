@@ -220,6 +220,7 @@ class UjiAutentikasi(DasarUji):
     def test_login_input_tidak_sah(self):
         self.assertEqual(self.c.post('/api/auth/login/', 'bukan json', content_type='application/json').status_code, 400)
         self.assertEqual(self.c.post('/api/auth/login/', '{}', content_type='application/json').status_code, 400)
+        self.assertEqual(self.c.post('/api/auth/login/', '[]', content_type='application/json').status_code, 400)
         self.assertEqual(self.c.get('/api/auth/login/').status_code, 405)
 
     def test_saya_bukan_petugas(self):

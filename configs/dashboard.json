@@ -7,8 +7,8 @@
   "batas_waktu_sumber_detik": 3,
   "grup_petugas": "petugas_instansi",
   "kamera": [
-    {"camera_id": "cctv-A", "phase": "A", "nama": "Kamera A", "snapshot_publik": true},
-    {"camera_id": "cctv-B", "phase": "B", "nama": "Kamera B", "snapshot_publik": true},
-    {"camera_id": "cctv-C", "phase": "C", "nama": "Kamera C", "snapshot_publik": true}
+    {"camera_id": "cctv-A", "phase": "A", "nama": "Kamera A", "arah": "Barat Daya", "snapshot_publik": true},
+    {"camera_id": "cctv-B", "phase": "B", "nama": "Kamera B", "arah": "Utara", "snapshot_publik": true},
+    {"camera_id": "cctv-C", "phase": "C", "nama": "Kamera C", "arah": "Timur", "snapshot_publik": true}
   ]
 }

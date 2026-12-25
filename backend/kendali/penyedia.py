@@ -211,13 +211,14 @@ class PenyediaAI:
     """Membungkus ai.pengukuran.PengukuranAI beserta pekerja CCTV per kamera."""
 
     def __init__(self, pengukuran, pembaca, berhenti, pekerja, *, pencatat_waktu=None,
-                 media=None, sinkronisasi_replay=None):
+                 media=None, sinkronisasi_replay=None, arsip_pengukuran=None):
         self._pengukuran = pengukuran
         self._pembaca = pembaca
         self._berhenti = berhenti
         self._pekerja = pekerja
         self._pencatat_waktu = pencatat_waktu
         self._media = media
+        self._arsip_pengukuran = arsip_pengukuran
         self._sinkronisasi_replay = sinkronisasi_replay
 
     def ukur(self, *, phase):
@@ -241,6 +242,8 @@ class PenyediaAI:
         for pekerja in self._pekerja:
             # Worker replay menutup MP4 dan menyelesaikan upload sebelum keluar.
             pekerja.join()
+        if self._arsip_pengukuran is not None:
+            self._arsip_pengukuran.tutup()
         if self._media is not None:
             self._media.tutup()
 
@@ -265,7 +268,7 @@ def buat_penyedia_ai(cfg_ai, kamera):
     """Muat YOLO sekali; pilih CCTV live atau MP4 lokal dari variabel lingkungan."""
     from ai.cctv_reader import PembacaCCTV
     from ai.deteksi_kendaraan import DetektorKendaraan, KonfigurasiInferensi
-    from ai.media_cctv import PenyimpananMediaCCTV
+    from ai.media_cctv import PekerjaArsipPengukuran, PenyimpananMediaCCTV
     from ai.pengukuran import PengukuranAI
     from ai.waktu_pengukuran import PencatatWaktuAI
 
@@ -318,9 +321,6 @@ def buat_penyedia_ai(cfg_ai, kamera):
 
     berhenti = threading.Event()
     pembaca, pekerja, sumber_replay = {}, [], {}
-    pengukuran = PengukuranAI(kamera, pembaca, detektor, model_version=model_version,
-                              inference_version=cfg_ai['inference_version'],
-                              media=media)
     for camera_id in kamera_lokal:
         _status_tidak_tersedia(media, camera_id, 'source_starting')
     try:
@@ -345,6 +345,10 @@ def buat_penyedia_ai(cfg_ai, kamera):
             uploader_replay.tutup()
         raise
 
+    arsip_pengukuran = None if replay_mode else PekerjaArsipPengukuran(media)
+    pengukuran = PengukuranAI(kamera, pembaca, detektor, model_version=model_version,
+                              inference_version=cfg_ai['inference_version'],
+                              media=arsip_pengukuran or media)
     for camera_id, p in pembaca.items():
         # Replay ringan juga memakai buffer terbaru; inferensi hanya saat ukur().
         target = _putar_pembaca
@@ -365,4 +369,4 @@ def buat_penyedia_ai(cfg_ai, kamera):
         )
     return PenyediaAI(pengukuran, pembaca, berhenti, pekerja,
                       pencatat_waktu=pencatat, media=media,
-                      sinkronisasi_replay=sinkronisasi_replay)
+                      sinkronisasi_replay=sinkronisasi_replay, arsip_pengukuran=arsip_pengukuran)

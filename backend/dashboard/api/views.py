@@ -8,8 +8,10 @@ import json
 import secrets
 import time
 from functools import wraps
+from datetime import datetime
 
 from django.conf import settings
+from django.db.models import Q
 from django.contrib.auth import authenticate, login, logout
 from django.http import Http404, JsonResponse
 from django.middleware.csrf import get_token
@@ -18,6 +20,7 @@ from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from . import media, sumber
+from .models import Siklus
 
 # --- utilitas ---------------------------------------------------------------
 
@@ -72,14 +75,25 @@ def _info_snapshot(camera_id, url_name):
     info = media.info_berkas(media.path_snapshot(camera_id))
     if info is None:
         return {'tersedia': False, 'status_sumber': 'tidak_tersedia', 'waktu': None, 'url': None}
-    umur = time.time() - info['diubah_epoch']
-    sumber_tersedia = media.status_snapshot(camera_id)
-    segar = sumber_tersedia is not False and umur <= float(_cfg().get('snapshot_segar_detik', 120))
+    metadata = media.metadata_snapshot(camera_id) or {}
+    waktu = info['diubah_epoch']
+    try:
+        diterima = datetime.fromisoformat(metadata.get('frame_received_ts'))
+        if diterima.utcoffset() is not None:
+            waktu = min(waktu, diterima.timestamp())
+    except (ValueError, TypeError, OverflowError, OSError):
+        pass
+    umur = time.time() - waktu
+    segar_detik = float(_cfg().get('snapshot_segar_detik', 120))
+    koneksi = metadata.get('available')
+    segar = koneksi is not False and umur <= segar_detik
     return {
         'tersedia': True,
         'status_sumber': 'aktif' if segar else 'terlambat',
-        'waktu': info['diubah'],
+        'waktu': media.iso_waktu(waktu),
         'umur_detik': round(max(umur, 0), 1),
+        'segar_detik': segar_detik,
+        'sumber_tersedia': koneksi,
         'url': reverse(url_name, args=[camera_id]),
     }
 
@@ -116,6 +130,11 @@ def _dengan_frame(detail):
         'tersedia': ada,
         'url': reverse('instansi-frame', args=[cam, fid]) if ada else None,
     }
+    if cam in _kamera() and fid and not detail.get('preview_only'):
+        if media.path_frame_asli(cam, fid):
+            detail['frame']['asli_url'] = reverse('instansi-frame-asli', args=[cam, fid])
+        if media.path_deteksi(cam, fid):
+            detail['frame']['deteksi_url'] = reverse('instansi-frame-deteksi', args=[cam, fid])
     return detail
 
 
@@ -127,7 +146,7 @@ def media_upload(request, jenis, camera_id, nama):
     supplied = request.headers.get("X-Upload-Token", "")
     if not token:
         return _galat("upload_media_belum_dikonfigurasi", 503, privat=True)
-    if not supplied or not secrets.compare_digest(supplied, token):
+    if not supplied or not secrets.compare_digest(supplied.encode('utf-8'), token.encode('utf-8')):
         return _galat("token_upload_tidak_valid", 403, privat=True)
     _kamera_atau_404(camera_id)
 
@@ -138,6 +157,7 @@ def media_upload(request, jenis, camera_id, nama):
         ("frame", nama): "image/jpeg",
         ("frame-replay", nama): "image/jpeg",
         ("frame-asli", nama): "image/png",
+        ("frame-deteksi", nama): "application/json",
     }
     tipe = tipe_diharapkan.get((jenis, nama))
     if tipe is None or request.headers.get("Content-Type", "").split(";", 1)[0].lower() != tipe:
@@ -157,10 +177,31 @@ def media_upload(request, jenis, camera_id, nama):
         hasil = media.simpan_upload(
             jenis, camera_id, nama, request, max_bytes=batas, expected_bytes=ukuran
         )
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
-        return _json({"ok": False, "error": "upload_gagal", "detail": str(exc)},
-                     status=400, privat=True)
+    except ValueError:
+        return _galat("upload_gagal", 400, privat=True)
+    except OSError:
+        return _galat("penyimpanan_media_tidak_tersedia", 503, privat=True)
     return _json({"ok": True, "media": hasil}, privat=True)
+
+
+@require_GET
+@butuh_petugas
+def instansi_frame_asli(request, camera_id, frame_id):
+    _kamera_atau_404(camera_id)
+    path = media.path_frame_asli(camera_id, frame_id)
+    if path is None:
+        raise Http404
+    return media.respons_gambar(path, privat=True)
+
+
+@require_GET
+@butuh_petugas
+def instansi_frame_deteksi(request, camera_id, frame_id):
+    _kamera_atau_404(camera_id)
+    data = media.baca_deteksi(camera_id, frame_id)
+    if data is None:
+        raise Http404
+    return _json({**data, 'ok': True}, privat=True)
 
 
 def _respons_status_lampu(publik):
@@ -173,11 +214,13 @@ def _respons_status_lampu(publik):
 
     if publik:
         fase_publik = {k['phase'] for k in _cfg()['kamera'] if k.get('snapshot_publik')}
-        kunci_publik = ('phase', 'lamp_state', 'mode', 'waktu', 'applied_green_s', 'berlaku_ms')
+        kunci_publik = ('phase', 'lamp_state', 'mode', 'waktu', 'applied_green_s',
+                       'berlaku_ms', 'lampu_berlaku_ms')
         aktif = data['aktif']
         data = {
             'aktif': ({k: aktif[k] for k in kunci_publik if k in aktif}
                       if aktif and (aktif['phase'] in fase_publik or aktif['phase'] is None) else None),
+            'terakhir_diterima': data.get('terakhir_diterima') if aktif and (aktif['phase'] in fase_publik or aktif['phase'] is None) else None,
             'terakhir': {fase: {k: status[k] for k in kunci_publik if k in status}
                          for fase, status in data['terakhir'].items() if fase in fase_publik},
         }
@@ -213,6 +256,7 @@ def publik_kamera(request):
             'camera_id': k['camera_id'],
             'phase': k['phase'],
             'nama': k['nama'],
+            'arah': k.get('arah'),
             'snapshot': _info_snapshot(k['camera_id'], 'publik-snapshot'),
             # Ringkasan yang diizinkan untuk umum: tanpa ID internal, frame resmi, atau angka mentah.
             'ringkasan': {
@@ -256,6 +300,8 @@ def auth_login(request):
         body = json.loads(request.body or b'{}')
     except (ValueError, UnicodeDecodeError):
         return _galat('json_tidak_sah', 400, privat=True)
+    if not isinstance(body, dict):
+        return _galat('json_tidak_sah', 400, privat=True)
     username, password = body.get('username'), body.get('password')
     if not isinstance(username, str) or not isinstance(password, str) or not username or not password:
         return _galat('username_dan_password_wajib', 400, privat=True)
@@ -277,6 +323,37 @@ def auth_saya(request):
     return _json({'ok': True, **_info_pengguna(request.user)}, privat=True)
 
 
+@require_GET
+@butuh_petugas
+def instansi_siklus(request):
+    try:
+        batas = int(request.GET.get('limit', '30'))
+        sebelum = int(request.GET['before']) if 'before' in request.GET else None
+    except (ValueError, TypeError):
+        return _galat('paginasi_tidak_sah', 400, privat=True)
+    if not 1 <= batas <= 100 or (sebelum is not None and not 1 <= sebelum <= 2**63 - 1):
+        return _galat('paginasi_tidak_sah', 400, privat=True)
+
+    records = Siklus.objects.filter(controller_id=_cfg().get('controller_id', 'esp32-01'))
+    if sebelum is not None:
+        anchor = records.filter(pk=sebelum).first()
+        if anchor is None:
+            return _galat('paginasi_tidak_sah', 400, privat=True)
+        records = records.filter(Q(selesai__lt=anchor.selesai) | Q(selesai=anchor.selesai, pk__lt=anchor.pk))
+    page = list(records.order_by('-selesai', '-pk')[:batas + 1])
+    hasil = []
+    for item in page[:batas]:
+        hitungan = [fase['vehicle_count'] for fase in item.fase.values() if fase['vehicle_count'] is not None]
+        hasil.append({
+            'id': item.pk, 'session_id': item.session_id, 'controller_id': item.controller_id,
+            'turn_id_awal': item.turn_id_awal, 'mulai': item.mulai, 'selesai': item.selesai,
+            'durasi_ms': item.durasi_ms, 'fase': item.fase,
+            'total_terukur': sum(hitungan) if hitungan else None, 'lajur_terukur': len(hitungan),
+        })
+    return _json({'ok': True, 'siklus': hasil, 'before': page[batas - 1].pk if len(page) > batas else None},
+                 privat=True)
+
+
 # --- instansi ----------------------------------------------------------------
 
 
@@ -292,6 +369,7 @@ def instansi_kamera(request):
             'camera_id': k['camera_id'],
             'phase': k['phase'],
             'nama': k['nama'],
+            'arah': k.get('arah'),
             'snapshot_publik': bool(k.get('snapshot_publik')),
             'snapshot': _info_snapshot(k['camera_id'], 'instansi-snapshot'),
             'sumber_detail': sumber_detail,
