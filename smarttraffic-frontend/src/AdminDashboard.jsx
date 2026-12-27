@@ -1,3 +1,4 @@
+import DeltaReplay from './DeltaReplay.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AdminIcon from './AdminIcon.jsx';
 import DeltaLogo from './DeltaLogo.jsx';
@@ -72,10 +73,10 @@ function Sidebar({ section, go, onExit, night, toggleTheme, onPublic }) {
     <div className="ad-side-label">Workspace admin</div>
     <nav className="ad-nav-list" aria-label="Navigasi admin">
       {menu.map(([id,icon,label]) => (
-        <button key={id} type="button" className={`ad-nav-item${section===id?' ad-active':''}`} onClick={() => go(id)}
+        <a key={id} href={id==='overview'?'#admin':`#admin/${id}`} className={`ad-nav-item${section===id?' ad-active':''}`} style={{textDecoration:'none'}}
           title={label} aria-label={label} aria-current={section===id?'page':undefined}>
           <I name={icon}/><span>{label}</span>{section===id && <I name="chevron" size={16}/>}
-        </button>
+        </a>
       ))}
     </nav>
     <div className="ad-side-bottom">
@@ -278,6 +279,10 @@ function CameraFeed({ lane, options, onExpand, detailed = false, detail }) {
   const src = snapshot && Number.isFinite(time) ? `${url}?v=${time}` : url;
   const visible = src && failed !== src;
   return <div className={`camera-img${detailed?' live-view':''}`} role="group" aria-label={`CCTV ${lane.name}`}>
+        {!options.yolo && !overlay && (
+          <DeltaReplay phase={lane.phase} />
+        )}
+
     {visible ? <div className="camera-media">
       <img src={src} alt={`${source} ${lane.name}`} onError={()=>setFailed(src)}/>
       {overlay && <svg className="camera-overlay" viewBox={`0 0 ${detail.width} ${detail.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -522,6 +527,15 @@ export default function AdminDashboard({ night, toggleTheme, onPublic, onExit, o
     history: (history?.data?.siklus ?? []).map(cycleRecord).reverse(),
     historyBefore: history?.data?.before,
   };
+
+  // DELTA_PHASE_LABELS
+  model.lanes = model.lanes.map(lane => ({
+    ...lane,
+    name: ['A','B','C'].includes(lane.phase)
+      ? `Fase ${lane.phase}`
+      : lane.name
+  }));
+
   const setOptions=(id,patch)=>setOptionsByLane(old=>({...old,[id]:{...(old[id]||defaultOptions),...patch}}));
   const go=(section,lane=null)=>{
     const hash=section==='overview'?'#admin':`#admin/${section}${lane?'/'+lane:''}`;
