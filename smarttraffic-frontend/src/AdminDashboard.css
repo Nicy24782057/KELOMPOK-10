@@ -770,6 +770,219 @@
 .ad-page .cam-head .lane-name>div>.ad-camera-status{flex-wrap:wrap;line-height:1.3}
 .ad-page.ad-detail-page .cam-label .ad-phase-location{display:block;white-space:normal;margin-bottom:3px;overflow-wrap:anywhere}
 
+/* Mobile admin only — shared icon navigation and the approved Ikhtisar layout. */
+@media (max-width:640px) {
+  .ad-page .ad-side {
+    position:sticky; top:0; z-index:30;
+    flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:space-between;
+    height:auto; min-height:0; overflow:visible; gap:8px;
+    padding:calc(9px + env(safe-area-inset-top,0px)) 16px 9px;
+    border:0; border-bottom:1px solid var(--border);
+    background:var(--sidebar);
+  }
+  .ad-page .ad-side .ad-brand {
+    flex:0 1 auto; min-width:0; margin:0 auto 0 0;
+  }
+  .ad-page .ad-side .ad-brand .delta-logo {
+    width:clamp(104px,32vw,140px); max-width:100%; height:auto;
+    aspect-ratio:766/286;
+  }
+  .ad-page .ad-side-label, .ad-page .ad-side-bottom { display:none; }
+  .ad-page .ad-mobile-actions {
+    flex:0 0 auto; gap:4px; align-items:center;
+  }
+  .ad-page .ad-side .ad-mobile-actions .ad-toggle,
+  .ad-page .ad-side .ad-mobile-actions .ad-public {
+    display:flex; align-items:center; justify-content:center; flex:0 0 40px;
+    width:40px; min-height:40px; padding:0; gap:0;
+    background:transparent; border:0; border-radius:10px;
+    font-size:0; box-shadow:none;
+  }
+  .ad-page .ad-mobile-actions .ad-public span { display:none; }
+  .ad-page .ad-mobile-actions .ad-theme-icon { display:grid; place-items:center; }
+  .ad-page .ad-mobile-actions button svg { width:21px; height:21px; }
+  .ad-page .ad-side .ad-mobile-actions .ad-toggle svg { width:22px; height:22px; }
+
+  .ad-page .ad-nav-list {
+    position:fixed; inset:auto 0 0; z-index:31;
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center;
+    width:100%; gap:8px; overflow:visible; scrollbar-width:none;
+    padding:9px max(16px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+    background:var(--sidebar); border:1px solid var(--border); border-bottom:0;
+    border-radius:18px 18px 0 0; box-shadow:0 -5px 20px #15151b09;
+  }
+  .ad-page .ad-nav-list button.ad-nav-item {
+    display:flex; justify-content:center; align-items:center;
+    width:100%; max-width:106px; min-width:0; min-height:46px;
+    margin-inline:auto; padding:10px; gap:0; border-radius:13px;
+    color:var(--muted); cursor:pointer;
+  }
+  .ad-page .ad-nav-list button.ad-nav-item.ad-active {
+    color:var(--orange); background:var(--orange-bg);
+  }
+  .ad-page .ad-nav-list .ad-nav-item span,
+  .ad-page .ad-nav-list .ad-nav-item>svg:not(:first-child),
+  .ad-page .ad-nav-list .ad-nav-item.ad-active:before { display:none; }
+  .ad-page .ad-nav-list .ad-nav-item>svg:first-child {
+    width:25px; height:25px; margin:0;
+  }
+  .ad-page .ad-nav-list .ad-nav-item:focus-visible,
+  .ad-page .ad-mobile-actions button:focus-visible {
+    outline:2px solid var(--orange); outline-offset:2px;
+  }
+  /* Keep the footer/content and controls above the fixed navigation on every admin tab. */
+  .ad-page .ad-workspace { padding-bottom:calc(91px + env(safe-area-inset-bottom,0px)); }
+
+  /* Overview-only composition: no changes to desktop or other admin page content. */
+  .ad-page.ad-overview-page { --bg:#f6f5f4; }
+  .ad-page.ad-overview-page.ad-night {
+    --bg:#191b1f; --sidebar:#212429; --card:#272b30; --sub:#2e3339;
+    --border:#3c4148; --grid:#42464d; --muted:#b4b7be; --track:#454a52;
+    --shadow:0 4px 15px #00000012;
+  }
+  .ad-page.ad-overview-page .ad-topbar { display:none; }
+  .ad-page.ad-overview-page .ad-workspace { padding-inline:16px; }
+  .ad-page.ad-overview-page .ad-intro { padding:20px 0 17px; }
+  .ad-page.ad-overview-page .ad-intro h1 {
+    font-size:clamp(27px,7.6vw,34px); letter-spacing:-.05em; line-height:1.14; margin-bottom:5px;
+  }
+  .ad-page.ad-overview-page .ad-intro p { font-size:13px; line-height:1.45; }
+  .ad-page.ad-overview-page .ad-meta { margin-top:8px; font-size:11px; }
+  .ad-page.ad-overview-page .ad-meta:has(>span:empty) { display:none; }
+
+  .ad-page.ad-overview-page .ad-kpis {
+    grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr;
+    gap:10px; margin-bottom:22px;
+  }
+  .ad-page.ad-overview-page .ad-kpi {
+    display:flex; flex-direction:column; min-width:0; padding:12px;
+    border-radius:15px; box-shadow:none;
+  }
+  .ad-page.ad-overview-page .ad-kpi-top {
+    min-height:32px; gap:7px; font-size:12px; line-height:1.3;
+  }
+  .ad-page.ad-overview-page .ad-kpi-icon {
+    width:29px; height:29px; flex-basis:29px; border-radius:9px;
+  }
+  .ad-page.ad-overview-page .ad-kpi-val {
+    margin:8px 0 5px; font-size:clamp(26px,7.4vw,34px);
+    white-space:normal; overflow-wrap:anywhere; line-height:1.15;
+  }
+  .ad-page.ad-overview-page .ad-kpi-val span { font-size:15px; }
+  .ad-page.ad-overview-page .ad-kpi:last-child .ad-kpi-val {
+    font-size:clamp(17px,4.8vw,22px); letter-spacing:-.035em; line-height:1.2;
+  }
+  .ad-page.ad-overview-page .ad-kpi-note {
+    margin-top:auto; font-size:11px; line-height:1.35; white-space:normal; overflow-wrap:anywhere;
+  }
+
+  .ad-page.ad-overview-page .phase-panel {
+    padding:0; border:0; border-radius:0; background:none; box-shadow:none; margin-bottom:18px;
+  }
+  .ad-page.ad-overview-page .phase-panel .ad-section-head {
+    align-items:center; gap:9px; margin:0 0 12px;
+  }
+  .ad-page.ad-overview-page .phase-panel .ad-section-head p { display:none; }
+  .ad-page.ad-overview-page .ad-section-head h2 {
+    font-size:18px; line-height:1.25; letter-spacing:-.035em;
+  }
+  .ad-page.ad-overview-page .phase-panel .ad-mode-pill {
+    flex:0 1 auto; max-width:43%; white-space:normal; font-size:10px; line-height:1.3;
+  }
+  .ad-page.ad-overview-page .phase-grid {
+    display:block; padding:0 12px; border:1px solid var(--border);
+    border-radius:16px; background:var(--card);
+  }
+  .ad-page.ad-overview-page .phase-unit {
+    display:grid; grid-template-columns:minmax(0,1fr);
+    gap:9px; padding:13px 0; background:none; border:0; border-radius:0;
+  }
+  .ad-page.ad-overview-page .phase-unit+.phase-unit { border-top:1px solid var(--border); }
+  .ad-page.ad-overview-page .phase-top {
+    grid-column:1; align-items:center; gap:8px;
+  }
+  .ad-page.ad-overview-page .phase-top .lane-name { gap:9px; flex:1; }
+  .ad-page.ad-overview-page .phase-top .ad-initial {
+    width:33px; height:33px; flex-basis:33px; font-size:14px;
+  }
+  .ad-page.ad-overview-page .phase-top .ad-phase-heading b { font-size:15px; }
+  .ad-page.ad-overview-page .ad-phase-heading small { font-size:11px; }
+  .ad-page.ad-overview-page .phase-top .ad-state-pill {
+    flex:0 1 auto; max-width:44%; font-size:11px; line-height:1.2; white-space:normal;
+  }
+  .ad-page.ad-overview-page .phase-middle {
+    grid-column:1; grid-row:auto; display:grid;
+    grid-template-columns:30px minmax(0,1fr) minmax(0,1fr); align-items:center;
+    gap:10px; margin:0;
+  }
+  .ad-page.ad-overview-page .phase-unit .ad-mini-signal {
+    width:29px; flex-basis:29px; padding:4px; gap:3px; border-radius:8px;
+  }
+  .ad-page.ad-overview-page .phase-unit .ad-mini-signal i { width:14px; height:14px; }
+  .ad-page.ad-overview-page .phase-middle>div:not(.ad-mini-signal) { min-width:0; }
+  .ad-page.ad-overview-page .phase-middle>div:not(.ad-mini-signal)>span {
+    font-size:11px; margin-bottom:4px; line-height:1.25;
+  }
+  .ad-page.ad-overview-page .phase-middle strong {
+    font-size:25px; white-space:normal; line-height:1.1;
+  }
+  .ad-page.ad-overview-page .phase-middle small { font-size:11px; }
+  .ad-page.ad-overview-page .phase-next {
+    margin-left:0; padding-left:12px; text-align:left;
+  }
+  .ad-page.ad-overview-page .phase-next b { font-size:22px; white-space:normal; }
+  .ad-page.ad-overview-page .phase-base {
+    grid-column:1; justify-content:flex-start; gap:6px; flex-wrap:wrap;
+    border:0; padding:0 0 0 40px; font-size:11px; line-height:1.35;
+  }
+  .ad-page.ad-overview-page .phase-base .ad-state-pill {
+    background:none; padding:0; color:var(--ink); white-space:normal;
+    font-size:11px; line-height:1.35;
+  }
+  .ad-page.ad-overview-page .phase-base .ad-state-pill i { display:none; }
+  .ad-page.ad-overview-page .phase-base .ad-state-pill:before { content:'·'; color:var(--muted); }
+
+  /* The existing seven-cycle chart and density summary remain below the phase panel. */
+  .ad-page.ad-overview-page .overview-lower { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .ad-page.ad-overview-page .overview-lower .ad-card { padding:15px; border-radius:16px; box-shadow:none; }
+  .ad-page.ad-overview-page .overview-lower .ad-section-head {
+    align-items:flex-start; gap:7px; margin-bottom:14px;
+  }
+  .ad-page.ad-overview-page .overview-lower .ad-section-head>div { min-width:0; }
+  .ad-page.ad-overview-page .overview-lower .ad-section-head p { font-size:11px; line-height:1.4; }
+  .ad-page.ad-overview-page .trend-card .ad-section-head>.muted-text {
+    font-size:10px; white-space:normal; text-align:right; max-width:35%;
+  }
+  .ad-page.ad-overview-page .trend-frame { height:190px; }
+  .ad-page.ad-overview-page .ad-legend { flex-wrap:wrap; gap:10px 15px; font-size:11px; margin-top:8px; }
+  .ad-page.ad-overview-page .link-line { margin-top:14px; padding-top:11px; }
+  .ad-page.ad-overview-page .density-line { padding:12px 0 10px; }
+  .ad-page.ad-overview-page .density-line:last-child { padding-bottom:0; }
+  .ad-page.ad-overview-page .density-label { gap:9px; }
+  .ad-page.ad-overview-page .density-label .ad-initial { width:31px; height:31px; flex-basis:31px; }
+  .ad-page.ad-overview-page .density-label b { font-size:14px; }
+  .ad-page.ad-overview-page .density-label small { font-size:11px; margin-top:3px; }
+  .ad-page.ad-overview-page .density-label .ad-state-pill {
+    flex:0 1 auto; max-width:42%; white-space:normal; line-height:1.2; font-size:10px;
+  }
+  .ad-page.ad-overview-page .density-track { height:6px; margin:10px 0 6px; background:var(--track); }
+  .ad-page.ad-overview-page .density-foot { gap:8px; font-size:11px; }
+  .ad-page.ad-overview-page .density-foot b { text-align:right; }
+  .ad-page.ad-overview-page .ad-footer { margin-top:16px; }
+}
+@media (max-width:365px) {
+  .ad-page .ad-side { padding-inline:12px; }
+  .ad-page .ad-side .ad-mobile-actions .ad-toggle,
+  .ad-page .ad-side .ad-mobile-actions .ad-public { flex-basis:36px; width:36px; }
+  .ad-page.ad-overview-page .ad-workspace { padding-inline:11px; }
+  .ad-page.ad-overview-page .ad-kpis { gap:8px; }
+  .ad-page.ad-overview-page .ad-kpi { padding:10px; }
+  .ad-page.ad-overview-page .ad-kpi-top { font-size:11px; gap:6px; }
+  .ad-page.ad-overview-page .ad-kpi-note { font-size:10px; }
+  .ad-page.ad-overview-page .phase-grid { padding-inline:10px; }
+  .ad-page.ad-overview-page .overview-lower .ad-card { padding:12px; }
+}
+
 /* Keep KPI boxes inside each camera card regardless of numeric precision or viewport width. */
 .ad-page .cam-card{min-width:0}
 .ad-page .cam-stats{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
