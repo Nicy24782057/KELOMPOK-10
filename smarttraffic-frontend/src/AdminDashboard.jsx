@@ -324,24 +324,26 @@ function DensityStatus({ lane }) {
     <div className="ad-density-labels">{['Rendah','Sedang','Tinggi'].map((label,i)=><span key={label} className={i+1===level?'current':''}>{label}</span>)}</div>
   </div>;
 }
-function CameraCard({ lane, options, change, onDetail, onDenied }) {
+function CameraCard({ lane, options, change, onDenied }) {
+  const [expanded,setExpanded]=useState(false);
   const detail = useFrameDetails(lane, onDenied);
   return <article className="ad-card cam-card" data-lane={lane.id} data-signal-state={lane.state}>
     <div className="cam-head"><CameraName lane={lane}/><Pill tone={detail?"green":"neutral"}>{detail ? "ROI tersedia" : "Metadata ROI belum ada"}</Pill></div>
     <CameraToolbar lane={lane} options={options} change={change} detail={detail}/>
-    <CameraFeed lane={lane} options={options} onExpand={()=>onDetail(lane.id)} detail={detail}/>
+    <CameraFeed lane={lane} options={options} onExpand={()=>setExpanded(true)} detail={detail}/>
     <div className="cam-stats"><div><span>Kendaraan dalam ROI</span><strong>{show(lane.count)} <small>kend.</small></strong></div><div><span>Kepadatan (K)</span><strong>{showDensity(lane.densityK)} <small>kend/km/lajur</small></strong></div></div>
     <DensityStatus lane={lane}/>
     <div className="signal-divider"/>
     <div className="cam-signal-head"><b>Status lampu lalu lintas</b><Pill tone={lane.state}>{signalLabels[lane.state]}</Pill></div>
     <Countdown lane={lane} compact/>
-    <div className="cam-detail-foot"><span>{modeLabel(lane.mode)}</span><button type="button" className="detail-link" aria-label={`Lihat detail lajur ${lane.name}`} onClick={()=>onDetail(lane.id)}>Lihat detail <Arrow/></button></div>
+    <div className="cam-detail-foot"><span>{modeLabel(lane.mode)}</span><a className="detail-link" href={`#admin/cctv/${lane.id}`} aria-label={`Lihat detail lajur ${lane.name}`}>Lihat detail <Arrow/></a></div>
+    {expanded && <FullscreenCamera lane={lane} options={options} change={change} detail={detail} onClose={()=>setExpanded(false)}/>}
   </article>;
 }
-function Monitoring({ model, optionsByLane, setOptions, go, onDenied }) {
+function Monitoring({ model, optionsByLane, setOptions, onDenied }) {
   return <>
     <div className="monitor-bar"><div><ModePill mode={model.mode}/><span className="online-summary"><Dot/> {show(model.activeCameras)} snapshot segar</span></div><span className="ad-current-cycle">{model.espStatus}</span></div>
-    <section className="cam-grid" aria-label="Tiga kamera dan status lampu">{model.lanes.map(lane=><CameraCard key={lane.id} lane={lane} options={optionsByLane[lane.id]||defaultOptions} change={patch=>setOptions(lane.id,patch)} onDetail={id=>go('cctv',id)} onDenied={onDenied}/>)}</section>
+    <section className="cam-grid" aria-label="Tiga kamera dan status lampu">{model.lanes.map(lane=><CameraCard key={lane.id} lane={lane} options={optionsByLane[lane.id]||defaultOptions} change={patch=>setOptions(lane.id,patch)} onDenied={onDenied}/>)}</section>
     <div className="monitor-bottom"><div><I name="info" size={18}/><span>Pilih <b>Lihat detail</b> untuk memperbesar CCTV dan meninjau confidence setiap deteksi.</span></div></div>
   </>;
 }
@@ -546,7 +548,10 @@ export default function AdminDashboard({ night, toggleTheme, onPublic, onExit, o
   const setOptions=(id,patch)=>setOptionsByLane(old=>({...old,[id]:{...(old[id]||defaultOptions),...patch}}));
   const go=(section,lane=null)=>{
     const hash=section==='overview'?'#admin':`#admin/${section}${lane?'/'+lane:''}`;
-    if(location.hash!==hash) history.pushState(null,'',hash);
+    if(location.hash!==hash) {
+      if(section==='cctv') location.hash=hash;
+      else history.pushState(null,'',hash);
+    }
     setRoute({section,lane});window.scrollTo({top:0,behavior:'instant'});
   };
   useEffect(()=>{
