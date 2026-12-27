@@ -1,4 +1,5 @@
 import DeltaReplay from './DeltaReplay.jsx';
+import './DeltaShortQueue.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AdminIcon from './AdminIcon.jsx';
 import DeltaLogo from './DeltaLogo.jsx';
@@ -11,6 +12,7 @@ import './AdminDashboard.css';
 
 const cx = name => 'ad-' + name;
 const I = AdminIcon;
+const shortQueueLabel = { text: 'Antrean Pendek', tone: 'neutral' };
 const densityLabels = {
   low: { text: 'Rendah', tone: 'green' },
   medium: { text: 'Sedang', tone: 'amber' },
@@ -49,6 +51,11 @@ function Pill({ tone, children }) {
   return <span className={`ad-state-pill ${cx(tone)}`}><i aria-hidden="true"/>{children}</span>;
 }
 function DensityPill({ lane }) {
+  if (lane.shortQueue) return (
+    <span className="ad-short-queue-pill">
+      <Pill tone="neutral">Antrean Pendek</Pill>
+    </span>
+  );
   const item = densityLabels[lane.density] ?? { ...unknownDensity, text: lane.measurementStatus };
   return <Pill tone={item.tone}>{item.text}</Pill>;
 }
@@ -309,9 +316,9 @@ function CameraName({ lane, detail = false }) {
   </div></div>;
 }
 function DensityStatus({ lane }) {
-  const info=densityLabels[lane.density] ?? { ...unknownDensity, text: lane.measurementStatus };
+  const info=lane.shortQueue ? shortQueueLabel : (densityLabels[lane.density] ?? { ...unknownDensity, text: lane.measurementStatus });
   const level={low:1,medium:2,high:3}[lane.density];
-  return <div className={`ad-density-status ${cx(info.tone)}`} data-density={lane.density}>
+  return <div className={`ad-density-status ${cx(info.tone)}`} data-density={lane.shortQueue ? 'short' : lane.density}>
     <div className="ad-density-top"><div><span>Status kepadatan</span><strong>{info.text}</strong></div></div>
     <div className="ad-density-scale" aria-hidden="true">{[1,2,3].map(n=><i key={n} className={n<=level?'on':''}/>)}</div>
     <div className="ad-density-labels">{['Rendah','Sedang','Tinggi'].map((label,i)=><span key={label} className={i+1===level?'current':''}>{label}</span>)}</div>

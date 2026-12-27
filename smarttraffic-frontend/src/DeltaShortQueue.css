@@ -1,0 +1,24 @@
+
+/* Styling khusus antrean pendek, bukan kategori K-means baru. */
+
+.ad-density-status[data-density="short"] {
+    background: #20394e !important;
+    border-color: #365a78 !important;
+    color: #93c5fd !important;
+}
+
+.ad-density-status[data-density="short"] .ad-density-top span,
+.ad-density-status[data-density="short"] .ad-density-top strong {
+    color: #93c5fd !important;
+}
+
+.ad-short-queue-pill {
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.ad-short-queue-pill > * {
+    background: #20394e !important;
+    border-color: #365a78 !important;
+    color: #93c5fd !important;
+}
