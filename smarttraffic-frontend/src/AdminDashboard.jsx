@@ -4,6 +4,7 @@ import DeltaLogo from './DeltaLogo.jsx';
 import { formatTime, formatDate, formatTimestamp, formatDuration, cycleLabel, classInfo } from './adminTraffic.js';
 import { request } from './api/client.js';
 import { feedStatus, useTraffic } from './api/traffic.js';
+import { phaseTitle, phaseLocation } from './phaseLabels.js';
 import { usePolling } from './api/usePolling.js';
 import './AdminDashboard.css';
 
@@ -40,6 +41,8 @@ const subtitles = {
 };
 const defaultOptions = {yolo:true,roi:true};
 const numberID = n => Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(n);
+const densityFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+const showDensity = value => Number.isFinite(value) ? densityFormatter.format(value) : '—';
 
 function Pill({ tone, children }) {
   return <span className={`ad-state-pill ${cx(tone)}`}><i aria-hidden="true"/>{children}</span>;
@@ -101,7 +104,7 @@ function Topbar({ section, lane, night, toggleTheme, onPublic, onExit, username 
     };
   }, []);
   return <header className="ad-topbar">
-    <div className="ad-crumb">Admin <I name="chevron" size={14}/> <b>{titleBySection[section]}</b>{lane && <><I name="chevron" size={14}/><b>Lajur {lane.name}</b></>}</div>
+    <div className="ad-crumb">Admin <I name="chevron" size={14}/> <b>{titleBySection[section]}</b>{lane && <><I name="chevron" size={14}/><b>{phaseTitle(lane)} · {phaseLocation(lane)}</b></>}</div>
     <div className="ad-top-actions">
       <button className="ad-public" onClick={onPublic}><I name="public" size={17}/> Halaman publik</button>
       <ModeButton night={night} toggleTheme={toggleTheme}/>
@@ -151,7 +154,7 @@ function SignalStatus({ model }) {
   return <section className="ad-card phase-panel">
     <Head title="Status lampu lalu lintas" desc="Fase aktif dan rekomendasi hijau untuk setiap lajur."><ModePill mode={model.mode}/></Head>
     <div className="phase-grid">{model.lanes.map(lane=><article className={`phase-unit ${cx(lane.state)}`} data-lane={lane.id} data-state={lane.state} key={lane.id}>
-      <div className="phase-top"><div className="lane-name"><span className="ad-initial" aria-hidden="true">{lane.cameraId}</span><b>Lajur {lane.name}</b></div><Pill tone={lane.state}>{signalLabels[lane.state]}</Pill></div>
+      <div className="phase-top"><div className="lane-name"><span className="ad-initial" aria-hidden="true">{lane.cameraId}</span><div className="ad-phase-heading"><b>{phaseTitle(lane)}</b><small>{phaseLocation(lane)}</small></div></div><Pill tone={lane.state}>{signalLabels[lane.state]}</Pill></div>
       <Countdown lane={lane}/>
       <div className="phase-base"><span>Kepadatan</span><DensityPill lane={lane}/></div>
     </article>)}</div>
@@ -162,7 +165,7 @@ function DensitySummary({ lanes }) {
   return <section className="ad-card density-card">
     <Head title="Kepadatan per lajur" desc="Perbandingan kepadatan saat ini"/>
     {lanes.map(lane=><div className="density-line" key={lane.id}>
-      <div className="density-label"><span className="ad-initial">{lane.cameraId}</span><div><b>Lajur {lane.name}</b><small>{show(lane.densityK)} kend/km/lajur</small></div><DensityPill lane={lane}/></div>
+      <div className="density-label"><span className="ad-initial">{lane.cameraId}</span><div className="ad-phase-heading"><b>{phaseTitle(lane)}</b><small className="ad-phase-location">{phaseLocation(lane)}</small><small>{showDensity(lane.densityK)} kend/km/lajur</small></div><DensityPill lane={lane}/></div>
       <div className={`density-track ${cx((densityLabels[lane.density] ?? unknownDensity).tone)}`} aria-label={lane.densityK == null ? lane.measurementStatus : `Kepadatan relatif ${lane.name}: ${Math.round(lane.densityK/max*100)} persen dari nilai tertinggi`}><i style={{width:lane.densityK/max*100+'%'}}/></div>
       <div className="density-foot"><span>Kendaraan dalam ROI</span><b>{show(lane.count)} kendaraan</b></div>
     </div>)}
@@ -295,8 +298,9 @@ function confidence(box) {
 }
 function CameraName({ lane, detail = false }) {
   return <div className="lane-name"><span className="ad-initial">{lane.cameraId}</span><div>
-    <h2>{detail?`CCTV ${lane.cameraId} · Lajur ${lane.name}`:`Lajur ${lane.name}`}</h2>
-    <span>Kamera {lane.cameraId} · <Dot/> {lane.cameraStatus}</span>
+    <h2>{detail?`CCTV ${lane.cameraId} · ${phaseTitle(lane)}`:phaseTitle(lane)}</h2>
+    <span className="ad-phase-location">{phaseLocation(lane)}</span>
+    <span className="ad-camera-status">Kamera {lane.cameraId} · <Dot/> {lane.cameraStatus}</span>
   </div></div>;
 }
 function DensityStatus({ lane }) {
@@ -314,7 +318,7 @@ function CameraCard({ lane, options, change, onDetail, onDenied }) {
     <div className="cam-head"><CameraName lane={lane}/><Pill tone={detail?"green":"neutral"}>{detail ? "ROI tersedia" : "Metadata ROI belum ada"}</Pill></div>
     <CameraToolbar lane={lane} options={options} change={change} detail={detail}/>
     <CameraFeed lane={lane} options={options} onExpand={()=>onDetail(lane.id)} detail={detail}/>
-    <div className="cam-stats"><div><span>Kendaraan dalam ROI</span><strong>{show(lane.count)} <small>kend.</small></strong></div><div><span>Kepadatan (K)</span><strong>{show(lane.densityK)} <small>kend/km/lajur</small></strong></div></div>
+    <div className="cam-stats"><div><span>Kendaraan dalam ROI</span><strong>{show(lane.count)} <small>kend.</small></strong></div><div><span>Kepadatan (K)</span><strong>{showDensity(lane.densityK)} <small>kend/km/lajur</small></strong></div></div>
     <DensityStatus lane={lane}/>
     <div className="signal-divider"/>
     <div className="cam-signal-head"><b>Status lampu lalu lintas</b><Pill tone={lane.state}>{signalLabels[lane.state]}</Pill></div>
@@ -344,7 +348,7 @@ function FullscreenCamera({ lane, options, change, onClose, detail }) {
     return ()=>{document.body.style.overflow=prev;};
   },[]);
   return <dialog className="ad-full-camera-dialog" ref={ref} aria-label={`Layar penuh CCTV ${lane.name}`} onCancel={e=>{e.preventDefault();onClose();}}>
-    <div className="fullscreen-head"><h2>CCTV {lane.cameraId} · Lajur {lane.name}</h2><button type="button" onClick={onClose} className="ad-close" aria-label="Tutup layar penuh" autoFocus><I name="close"/></button></div>
+    <div className="fullscreen-head"><h2>{phaseTitle(lane)} · {phaseLocation(lane)}</h2><button type="button" onClick={onClose} className="ad-close" aria-label="Tutup layar penuh" autoFocus><I name="close"/></button></div>
     <CameraToolbar lane={lane} options={options} change={change} detail={detail}/>
     <CameraFeed lane={lane} options={options} detailed detail={detail}/>
   </dialog>;
@@ -377,12 +381,12 @@ function CameraDetail({ lane, model, options, change, go, onDenied }) {
   ]);
   return <>
     <div className="cam-choices" aria-label="Pilih lajur CCTV">{model.lanes.map(item=><button key={item.id} type="button" className={`cam-choice${item.id===lane.id?' selected':''}`} aria-pressed={item.id===lane.id} onClick={()=>go('cctv',item.id)}>
-      <span className="ad-initial">{item.phase}</span><span className="cam-label"><b>Lajur {item.name}</b><span>Kamera {item.cameraId} · {show(item.count)} kendaraan</span></span><DensityPill lane={item}/><I name="chevron" size={16}/>
+      <span className="ad-initial">{item.phase}</span><span className="cam-label"><b>{phaseTitle(item)}</b><span className="ad-phase-location">{phaseLocation(item)}</span><span>Kamera {item.cameraId} · {show(item.count)} kendaraan</span></span><DensityPill lane={item}/><I name="chevron" size={16}/>
     </button>)}</div>
     <div className="detail-grid">
       <div className="main-detail">
         <section className="ad-card camera-card">
-          <div className="camera-head"><div className="ad-camera-name"><span className="ad-initial">{lane.cameraId}</span><div><h2>CCTV {lane.cameraId} · Lajur {lane.name}</h2><p>{lane.label ?? 'Kamera ' + lane.cameraId}</p></div></div>
+          <div className="camera-head"><div className="ad-camera-name"><span className="ad-initial">{lane.cameraId}</span><div><h2>{phaseTitle(lane)}</h2><p>{phaseLocation(lane)}</p></div></div>
             <CameraToolbar lane={lane} options={options} change={change} onExpand={()=>setExpanded(true)} detail={detail}/>
           </div>
           <CameraFeed lane={lane} options={options} detailed detail={detail}/>

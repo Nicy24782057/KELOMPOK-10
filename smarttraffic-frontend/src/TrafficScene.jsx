@@ -413,7 +413,7 @@ export default function TrafficScene({ runtime, onStatus, playing, night, embedd
           <span className="vehicle-label">{v.type}</span>
         </div>)}
         {simulation.signals.map((signal,index) => <div key={signal.key} ref={node => signals.current[index] = node} className="signal-label" data-state="red" style={{left:signal.x/19.2+'%', top:(signal.y-FRAME_UP)/10.8+'%'}}>
-          <span className="micro-dot"/>{signal.label}<b className="signal-time"/>
+          <span className="micro-dot"/>{{ B: 'Fase A', T: 'Fase C', S: 'Fase B' }[signal.key] ?? signal.label}<b className="signal-time"/>
         </div>)}
       </div>
     </div>

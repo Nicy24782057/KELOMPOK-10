@@ -758,3 +758,22 @@
 .ad-page .ad-recording{display:block;width:100%;background:#20262d;border-radius:12px}
 .ad-page .ad-neutral,.ad-page .ad-null{--tone:var(--muted);color:var(--muted)}
 .ad-page button:disabled{opacity:.55;cursor:default}
+
+/* Location subtitle beneath the phase title; inherit the active theme. */
+.ad-page .ad-phase-heading{min-width:0;white-space:normal}
+.ad-page .ad-phase-heading small{display:block;color:var(--muted);font-size:10px;line-height:1.3;font-weight:500;margin-top:3px;overflow-wrap:anywhere}
+.ad-page .density-label .ad-phase-location{margin-top:2px}
+.ad-page .phase-top .lane-name{min-width:0;white-space:normal}
+.ad-page .cam-head .lane-name{min-width:0;white-space:normal}
+.ad-page .cam-head .lane-name>div{min-width:0}
+.ad-page .cam-head .lane-name>div>.ad-phase-location{display:block;color:var(--muted);font-size:12px;line-height:1.3;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+.ad-page .cam-head .lane-name>div>.ad-camera-status{flex-wrap:wrap;line-height:1.3}
+.ad-page.ad-detail-page .cam-label .ad-phase-location{display:block;white-space:normal;margin-bottom:3px;overflow-wrap:anywhere}
+
+/* Keep KPI boxes inside each camera card regardless of numeric precision or viewport width. */
+.ad-page .cam-card{min-width:0}
+.ad-page .cam-stats{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+.ad-page .cam-stats>div{min-width:0;max-width:100%}
+.ad-page .cam-stats span{overflow-wrap:anywhere}
+.ad-page .cam-stats strong{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.12}
+.ad-page .cam-stats>div:last-child strong small{display:block;margin-top:4px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}

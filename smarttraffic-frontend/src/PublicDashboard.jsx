@@ -1,4 +1,5 @@
 import { feedStatus, useTraffic } from './api/traffic.js';
+import { phaseTitle, phaseLocation } from './phaseLabels.js';
 
 const states = { green: 'Hijau', yellow: 'Kuning', red: 'Merah' };
 const densities = { low: 'Rendah', medium: 'Sedang', high: 'Tinggi' };
@@ -12,8 +13,11 @@ function TrafficCard({ lane }) {
   return (
     <article className={`pd-card pd-${lane.state}`} aria-labelledby={`pd-title-${lane.id}`}>
       <div className="pd-card-head">
-        <span className="pd-direction" aria-hidden="true">{lane.name[0]}</span>
-        <h3 id={`pd-title-${lane.id}`}>Lajur {lane.name}</h3>
+        <span className="pd-direction" aria-hidden="true">{lane.phase}</span>
+        <div className="pd-phase-heading">
+          <h3 id={`pd-title-${lane.id}`}>{phaseTitle(lane)}</h3>
+          <p>{phaseLocation(lane)}</p>
+        </div>
       </div>
       <div className="pd-signal">
         <div className="pd-signal-top">

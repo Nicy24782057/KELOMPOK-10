@@ -174,3 +174,7 @@
 
 .pd-null .pd-signal{--sig:#817a75;--label:#55504b;--tint:#efede9;--edge:#e3dfda}
 .app.night .pd-null .pd-signal{--sig:#9b9590;--label:#ddd8d4;--tint:#363332;--edge:#494441}
+    
+/* Phase title and intersection name, shared by day and night themes. */
+.pd-phase-heading{min-width:0}
+.public-dashboard .pd-phase-heading p{margin:3px 0 0;font-size:13px;line-height:1.3;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
