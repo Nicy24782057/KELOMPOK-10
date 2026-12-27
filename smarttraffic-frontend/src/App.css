@@ -170,3 +170,66 @@ dialog .primary-button{font-size:15px}
   }
   .night .scene-wash::after {opacity:1}
 }
+
+/* Public mobile header: one row and a compact disclosure menu.
+   Desktop, login and admin navigation use their existing layouts. */
+.app.one-page .topbar .mobile-menu-button { display:none; }
+@media (max-width:849px) {
+  .app.one-page .topbar {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center; height:auto;
+    padding:10px clamp(12px,4vw,24px); gap:8px;
+  }
+  .app.one-page .topbar .brand {
+    grid-column:1; grid-row:1; width:clamp(94px,31vw,130px); max-width:100%; min-width:0;
+  }
+  .app.one-page .topbar .header-actions {
+    grid-column:2; grid-row:1; gap:6px;
+  }
+  .app.one-page .topbar .theme-button {
+    width:36px; min-height:36px; height:36px; padding:7px; flex:0 0 36px;
+  }
+  .app.one-page .topbar .theme-button span { display:none; }
+  .app.one-page .topbar .theme-button svg { width:17px; height:17px; }
+  .app.one-page .topbar .login-button {
+    padding:7px 11px; min-height:36px; font-size:12px; gap:5px;
+  }
+  .app.one-page .topbar .login-symbol { font-size:18px; }
+  .app.one-page .topbar .mobile-menu-button {
+    display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px;
+    border:1px solid #ffffffde; border-radius:11px; color:var(--ink);
+    background:#fffffff2; box-shadow:0 3px 12px #1717280d; padding:0;
+  }
+  .app.one-page .topbar .mobile-menu-button svg { width:22px; height:22px; }
+  .app.one-page.night .topbar .mobile-menu-button {
+    background:#292f3d; border-color:#ffffff25;
+  }
+  .app.one-page .topbar .nav-pill {
+    display:none; position:absolute;
+    inset:calc(100% + 4px) clamp(12px,4vw,24px) auto auto;
+    width:min(204px,calc(100vw - 24px)); flex-direction:column; align-items:stretch;
+    gap:4px; padding:7px; grid-column:auto; grid-row:auto;
+    border:1px solid #fff; border-radius:15px; background:#fdfcfd;
+    box-shadow:0 10px 24px #1b1a2929; z-index:40; backdrop-filter:none;
+  }
+  .app.one-page .topbar .nav-pill.nav-open {
+    display:flex; animation:delta-public-menu-in .14s ease-out both;
+  }
+  .app.one-page .topbar .nav-pill a {
+    padding:12px 14px; border-radius:9px; font-size:14px; line-height:1.25; white-space:normal;
+  }
+  .app.one-page .topbar .nav-pill a.current:hover { background:var(--orange); color:#fff; }
+  .app.one-page .topbar .nav-pill a:not(.current):hover { background:#f1edeb; }
+  .app.one-page.night .topbar .nav-pill {
+    background:#232a39; border-color:#ffffff26; box-shadow:0 10px 24px #0005;
+  }
+  .app.one-page.night .topbar .nav-pill a:not(.current):hover { background:#ffffff12; }
+  .app.one-page .composition { min-height:calc(100svh - var(--header-height,60px)); }
+  @keyframes delta-public-menu-in {
+    from { opacity:0; transform:translateY(-4px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app.one-page .topbar .nav-pill.nav-open { animation:none; }
+}

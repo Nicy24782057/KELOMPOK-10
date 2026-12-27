@@ -266,43 +266,42 @@ function CameraToolbar({ lane, options, change, onExpand, detail }) {
       <button type="button" className={options.yolo?'selected':''} aria-pressed={options.yolo} onClick={()=>change({yolo:true})}>YOLO</button>
       <button type="button" className={!options.yolo?'selected':''} aria-pressed={!options.yolo} onClick={()=>change({yolo:false})}>Asli</button>
     </div>
-    <div className="cam-actions"><button className={`small-button roi-button${options.roi?'':' inactive'}`} type="button" disabled={!detail || !lane.frame?.asli_url} aria-label={`Tampilkan ROI ${lane.name}`} aria-pressed={options.roi} onClick={()=>change({roi:!options.roi})}><I name="box" size={14}/> ROI</button>
+    <div className="cam-actions"><button className={`small-button roi-button${options.yolo && options.roi?'':' inactive'}`} type="button" disabled={!options.yolo || !detail || !lane.frame?.asli_url} aria-label={`Tampilkan ROI ${lane.name}`} aria-pressed={options.yolo && options.roi} onClick={()=>change({roi:!options.roi})}><I name="box" size={14}/> ROI</button>
       {onExpand && <button type="button" className="small-button" onClick={onExpand} aria-label={`Layar penuh CCTV ${lane.name}`} title="Layar penuh"><I name="expand" size={17}/></button>}
     </div>
   </div>;
 }
 
-function CameraFeed({ lane, options, onExpand, detailed = false, detail }) {
+function CameraFeed({ lane, options, onExpand, detailed = false, detail, active = true }) {
   const [failed, setFailed] = useState(null);
+  // Asli must always be the recorded source, never an ROI snapshot or external live HLS.
+  if (!options.yolo) {
+    return <div className={`camera-img${detailed?' live-view':''}`} role="group" aria-label={`Rekaman CCTV ${lane.name}`}>
+      <div className="camera-empty" role="status">Menyiapkan rekaman CCTV…</div>
+      {active && <DeltaReplay phase={lane.phase}/>}
+      {onExpand && <button className="expand" type="button" aria-label={`Perbesar CCTV ${lane.name}`} onClick={onExpand}><I name="expand" size={17}/></button>}
+    </div>;
+  }
   const paired = safeMedia(lane.frame?.asli_url);
-  const overlay = Boolean(detail && paired && (options.yolo || options.roi));
-  const annotated = options.yolo && !overlay;
-  const original = !annotated ? paired : undefined;
-  const snapshot = !options.yolo && !original ? safeMedia(lane.snapshot?.url) : undefined;
-  const url = overlay ? paired : annotated ? safeMedia(lane.frame?.url) : original || snapshot;
-  const source = overlay || original ? 'Frame pengukuran' : annotated ? 'Frame YOLO' : 'Snapshot CCTV';
-  const time = snapshot ? Date.parse(lane.snapshot?.waktu) : lane.measuredAt;
-  const timeLabel = Number.isFinite(time) ? formatTimestamp(time) : '';
-  const src = snapshot && Number.isFinite(time) ? `${url}?v=${time}` : url;
+  const overlay = Boolean(detail && paired);
+  const source = 'Frame YOLO';
+  const timeLabel = Number.isFinite(lane.measuredAt) ? formatTimestamp(lane.measuredAt) : '';
+  const src = overlay ? paired : safeMedia(lane.frame?.url);
   const visible = src && failed !== src;
   return <div className={`camera-img${detailed?' live-view':''}`} role="group" aria-label={`CCTV ${lane.name}`}>
-        {!options.yolo && !overlay && (
-          <DeltaReplay phase={lane.phase} />
-        )}
-
     {visible ? <div className="camera-media">
       <img src={src} alt={`${source} ${lane.name}`} onError={()=>setFailed(src)}/>
       {overlay && <svg className="camera-overlay" viewBox={`0 0 ${detail.width} ${detail.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        {options.roi && <polygon points={detail.roi.map(point => point.join(',')).join(' ')} fill="#f45c1322" stroke="#ffb23e" strokeWidth="3"/>}
+        {Array.isArray(detail.roi) && <polygon className={options.roi ? undefined : 'ad-roi-mobile-only'} points={detail.roi.map(point => point.join(',')).join(' ')} fill="#f45c1322" stroke="#ffb23e" strokeWidth="3"/>}
         {options.yolo && detail.detections.filter(box => box.counted).map((box, i) => {
           const [x, y, x2, y2] = box.bbox_xyxy;
           return <g key={i} fill="#b8ff7b"><rect x={x} y={y} width={x2-x} height={y2-y} fill="none" stroke="currentColor" color="#b8ff7b" strokeWidth="3"/><text x={x} y={Math.max(20, y-4)} fontSize="20">{box.class_name} {confidence(box)}</text></g>;
         })}
       </svg>}
-    </div> : <div className="camera-empty">{src ? 'Media tidak dapat dimuat' : options.yolo ? 'Frame YOLO belum tersedia' : 'Frame asli belum tersedia'}</div>}
+    </div> : <div className="camera-empty">{src ? 'Media tidak dapat dimuat' : 'Frame YOLO belum tersedia'}</div>}
     {visible && <span className="feed-tag">CCTV {lane.cameraId} · {source}</span>}
     {onExpand && <button className="expand" type="button" aria-label={`Perbesar CCTV ${lane.name}`} onClick={onExpand}><I name="expand" size={17}/></button>}
-    {visible && <span className="sample-tag">{snapshot && !lane.cameraOnline ? 'Terlambat · ' : ''}{timeLabel}</span>}
+    {visible && <span className="sample-tag">{timeLabel}</span>}
   </div>;
 }
 function confidence(box) {
@@ -330,7 +329,7 @@ function CameraCard({ lane, options, change, onDenied }) {
   return <article className="ad-card cam-card" data-lane={lane.id} data-signal-state={lane.state}>
     <div className="cam-head"><CameraName lane={lane}/><Pill tone={detail?"green":"neutral"}>{detail ? "ROI tersedia" : "Metadata ROI belum ada"}</Pill></div>
     <CameraToolbar lane={lane} options={options} change={change} detail={detail}/>
-    <CameraFeed lane={lane} options={options} onExpand={()=>setExpanded(true)} detail={detail}/>
+    <CameraFeed lane={lane} options={options} onExpand={()=>setExpanded(true)} detail={detail} active={!expanded}/>
     <div className="cam-stats"><div><span>Kendaraan dalam ROI</span><strong>{show(lane.count)} <small>kend.</small></strong></div><div><span>Kepadatan (K)</span><strong>{showDensity(lane.densityK)} <small>kend/km/lajur</small></strong></div></div>
     <DensityStatus lane={lane}/>
     <div className="signal-divider"/>
@@ -372,6 +371,10 @@ function DetectionSummary({ lane, detail }) {
   const avg = detections.length ? detections.reduce((sum, box) => sum + box.confidence, 0) / detections.length : null;
   return <section className="ad-card summary-card">
     <div className="card-head"><div><h2>Hasil deteksi YOLO</h2><p>Rekap kendaraan dalam area ROI</p></div><DensityPill lane={lane}/></div>
+    <div className="ad-detail-mobile-only ad-detail-metrics">
+      <div><span>Kendaraan dalam ROI</span><strong>{show(detail?.vehicle_count ?? lane.count)}</strong></div>
+      <div><span>Kepadatan (K)</span><strong>{showDensity(lane.densityK)}</strong><small>kend/km/lajur</small></div>
+    </div>
     <div className="total"><div><div className="total-number"><strong>{show(detail?.vehicle_count ?? lane.count)}</strong><small>kendaraan</small></div><p>Total pada lajur {lane.name}</p></div><span className="ad-kpi-icon ad-orange"><I name="car" size={24}/></span></div>
     <div className="class-lines">{classInfo.map(({id,label,key})=>{
       const count = detail?.class_counts?.[key];
@@ -395,17 +398,18 @@ function CameraDetail({ lane, model, options, change, go, onDenied }) {
   ]);
   return <>
     <div className="cam-choices" aria-label="Pilih lajur CCTV">{model.lanes.map(item=><button key={item.id} type="button" className={`cam-choice${item.id===lane.id?' selected':''}`} aria-pressed={item.id===lane.id} onClick={()=>go('cctv',item.id)}>
-      <span className="ad-initial">{item.phase}</span><span className="cam-label"><b>{phaseTitle(item)}</b><span className="ad-phase-location">{phaseLocation(item)}</span><span>Kamera {item.cameraId} · {show(item.count)} kendaraan</span></span><DensityPill lane={item}/><I name="chevron" size={16}/>
+      <span className="ad-initial">{item.phase}</span><span className="cam-label"><b>{phaseTitle(item)}</b><span className="ad-phase-location">{phaseLocation(item)}</span><span className="ad-detail-phase-count"><span className="ad-detail-camera-prefix">Kamera {item.cameraId} · </span>{show(item.count)} kendaraan</span></span><DensityPill lane={item}/><I name="chevron" size={16}/>
     </button>)}</div>
     <div className="detail-grid">
       <div className="main-detail">
         <section className="ad-card camera-card">
           <div className="camera-head"><div className="ad-camera-name"><span className="ad-initial">{lane.cameraId}</span><div><h2>{phaseTitle(lane)}</h2><p>{phaseLocation(lane)}</p></div></div>
+            <div className="ad-detail-mobile-only ad-detail-roi-status"><Pill tone={detail?'green':'neutral'}>{detail?'ROI tersedia':'Metadata ROI belum ada'}</Pill></div>
             <CameraToolbar lane={lane} options={options} change={change} onExpand={()=>setExpanded(true)} detail={detail}/>
           </div>
-          <CameraFeed lane={lane} options={options} detailed detail={detail}/>
+          <CameraFeed lane={lane} options={options} detailed detail={detail} active={!expanded}/>
           <div className="camera-foot"><div><Dot/><b>{detail ? 'ROI tersedia' : 'Metadata ROI belum tersedia'}</b><span>{detail && `· ${detections.length} deteksi`}</span></div></div>
-          {recordings.length > 0 && <div className="camera-foot"><label>Rekaman CCTV <select value={recording} onChange={event=>setRecording(event.target.value)}>
+          {recordings.length > 0 && <div className="camera-foot ad-detail-recording-picker"><label>Rekaman CCTV <select value={recording} onChange={event=>setRecording(event.target.value)}>
             <option value="">Pilih rekaman MP4</option>{recordings.map(item=><option key={item.url} value={item.url}>{item.nama}</option>)}
           </select></label></div>}
           {activeRecording && <video className="ad-recording" controls preload="metadata" src={activeRecording.url} aria-label={`Rekaman CCTV ${lane.name}`}/>}
@@ -568,7 +572,7 @@ export default function AdminDashboard({ night, toggleTheme, onPublic, onExit, o
       <div className="ad-workspace">
         <Topbar section={section} lane={lane} night={night} toggleTheme={toggleTheme} onPublic={onPublic} onExit={onExit} username={username}/>
         <section className="ad-intro">
-          <div className={lane?'heading-pack':undefined}>{lane&&<button type="button" className="back" aria-label="Kembali ke semua CCTV" onClick={()=>go('cctv')}><I name="back"/></button>}<div><h1>{title}</h1><p>{lane?'Pilih lajur untuk melihat kamera dan hasil deteksi YOLO secara detail.':subtitles[section]}</p></div></div>
+          <div className={lane?'heading-pack':undefined}>{lane&&<button type="button" className="back" aria-label="Kembali ke semua CCTV" onClick={()=>go('cctv')}><I name="back"/></button>}{lane&&<span className="ad-detail-mobile-only ad-detail-context">Monitoring &amp; Lampu</span>}<div><h1>{title}</h1><p>{lane?<><span className="ad-detail-desktop-copy">Pilih lajur untuk melihat kamera dan hasil deteksi YOLO secara detail.</span><span className="ad-detail-mobile-only ad-detail-mobile-copy">Pilih fase untuk melihat hasil deteksi YOLO.</span></>:subtitles[section]}</p></div></div>
           <div className="ad-meta"><span role="status">{message || cameraError || (cameras?.data?.galat_indeks ? "Pengukuran belum terjangkau" : signalError) || (history?.error ? feedStatus(history) : null)}</span></div>
         </section>
         {section==='overview'&&<Overview model={model} go={go}/>}

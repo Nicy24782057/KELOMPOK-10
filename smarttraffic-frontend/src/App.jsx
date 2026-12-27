@@ -49,11 +49,13 @@ function App() {
   const isPublic = page === 'public';
   const [view, setView] = useState(initialView);
   const [navIdle, setNavIdle] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(() => initialView() === 'dashboard');
   const [sceneVisible, setSceneVisible] = useState(() => routeFromHash() === 'home');
   const [sceneStarted, setSceneStarted] = useState(() => routeFromHash() === 'home');
   const [loginVisible, setLoginVisible] = useState(false);
   const headerRef = useRef(null);
+  const menuButtonRef = useRef(null);
   const heroRef = useRef(null);
   const appRef = useRef(null);
   const [night, setNight] = useState(() => {
@@ -76,7 +78,7 @@ function App() {
   // the page resets the timer, without interfering with scrolling or WebGL.
   useEffect(() => {
     setNavIdle(false);
-    if (!isPublic || view !== 'dashboard') return;
+    if (!isPublic || view !== 'dashboard' || mobileMenuOpen) return;
     let timer;
     const arm = () => {
       window.clearTimeout(timer);
@@ -103,7 +105,38 @@ function App() {
       events.forEach(type => window.removeEventListener(type, wake));
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [view, isPublic]);
+  }, [view, isPublic, mobileMenuOpen]);
+
+  // The menu overlays the public page; opening it does not change header height.
+  useEffect(() => {
+    if (!mobileMenuOpen || !isPublic) return;
+    const desktop = window.matchMedia('(min-width: 850px)');
+    if (desktop.matches) {
+      setMobileMenuOpen(false);
+      return;
+    }
+    headerRef.current?.querySelector('.nav-open a')?.focus({ preventScroll: true });
+    const closeOutside = event => {
+      if (!headerRef.current?.contains(event.target)) setMobileMenuOpen(false);
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
+      }
+    };
+    const onBreakpoint = event => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', onKeyDown);
+    desktop.addEventListener('change', onBreakpoint);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', onKeyDown);
+      desktop.removeEventListener('change', onBreakpoint);
+    };
+  }, [mobileMenuOpen, isPublic]);
 
   const scrollToSection = (target, behavior = 'smooth') => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,6 +196,7 @@ function App() {
   // Support direct URLs, browser Back/Forward and external hash navigation.
   useEffect(() => {
     const onHash = () => {
+      setMobileMenuOpen(false);
       const target = routeFromHash();
       const nextPage = surfaceOf(target);
       if (page === 'admin' && nextPage !== 'admin') {
@@ -188,6 +222,7 @@ function App() {
   const navigate = (target, event) => {
     if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey || event?.button > 0) return;
     event?.preventDefault();
+    setMobileMenuOpen(false);
     const hash = '#' + target;
     if (location.hash !== hash) history.pushState(null, '', hash);
     const nextPage = surfaceOf(target);
@@ -253,13 +288,21 @@ function App() {
       <a href="#home" className="brand" onClick={event => navigate('home', event)} aria-label="DELTA — Home">
         <DeltaLogo night={night}/>
       </a>
-      <nav className="nav-pill" aria-label="Navigasi utama">
+      <nav id="delta-main-navigation" className={`nav-pill${isPublic && mobileMenuOpen ? ' nav-open' : ''}`} aria-label="Navigasi utama">
         <a className={!isLogin && view==='home' ? 'current' : ''} href="#home" onClick={event => navigate('home', event)} aria-current={!isLogin && view==='home'?'location':undefined}>Home</a>
         <a className={!isLogin && view==='dashboard' ? 'current' : ''} href="#dashboard" onClick={event => navigate('dashboard', event)} aria-current={!isLogin && view==='dashboard'?'location':undefined}>Dashboard</a>
       </nav>
       <div className="header-actions">
         <button className="theme-button" aria-label={night ? 'Aktifkan mode siang' : 'Aktifkan mode malam'} aria-pressed={night} title={night ? 'Aktifkan mode siang' : 'Aktifkan mode malam'} onClick={toggleTheme}><ThemeIcon night={night}/><span>{night ? 'Malam' : 'Siang'}</span></button>
         <button className={`login-button${isLogin ? ' login-current' : ''}`} aria-current={isLogin ? 'page' : undefined} onClick={() => navigate('login')}><span className="login-symbol" aria-hidden="true">⇥</span> Login</button>
+        {isPublic && <button type="button" className="mobile-menu-button" ref={menuButtonRef}
+          aria-label={mobileMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+          aria-expanded={mobileMenuOpen} aria-controls="delta-main-navigation"
+          onClick={() => setMobileMenuOpen(open => !open)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {mobileMenuOpen ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}
+          </svg>
+        </button>}
       </div>
     </header>
 

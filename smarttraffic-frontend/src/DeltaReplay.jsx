@@ -23,6 +23,7 @@ async function pollReplay() {
     () => controller.abort(), 2500
   );
 
+  let received = false;
   try {
     const response = await fetch('/api/instansi/replay/', {
       credentials: 'same-origin',
@@ -35,6 +36,7 @@ async function pollReplay() {
     const data = await response.json();
 
     if (!data.ok || !data.kamera) return;
+    received = true;
 
     store = {
       kamera: data.kamera,
@@ -43,8 +45,12 @@ async function pollReplay() {
 
     listeners.forEach(fn => fn());
   } catch {
-    // Snapshot tetap tersedia sebagai fallback.
+    // If synchronization is unavailable, use the existing recorded MP4 instead.
   } finally {
+    if (!received && performance.now() - store.receivedAt > 2500 && Object.keys(store.kamera).length) {
+      store = { kamera: {}, receivedAt: 0 };
+      listeners.forEach(fn => fn());
+    }
     clearTimeout(timeout);
     pending = null;
   }
@@ -96,6 +102,7 @@ function validUrl(raw, cameraId) {
 function Player({ cameraId, src }) {
   const video = useRef(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -195,7 +202,7 @@ function Player({ cameraId, src }) {
   }, [cameraId, src]);
 
   return (
-    <div className={`delta-replay${ready ? ' is-playing' : ''}`}>
+    <div className={`delta-replay${ready || failed ? ' is-playing' : ''}`}>
       <video
         ref={video}
         src={src}
@@ -204,8 +211,9 @@ function Player({ cameraId, src }) {
         preload="auto"
         disablePictureInPicture
         aria-label={`Replay ${cameraId}`}
-        onError={() => setReady(false)}
+        onError={() => { setReady(false); setFailed(true); }}
       />
+      {failed && <div className="delta-recording-status" role="status">Rekaman CCTV tidak dapat diputar.</div>}
       {ready && (
         <span className="delta-replay-label">
           {cameraId.toUpperCase()} · Replay sinkron
@@ -213,6 +221,71 @@ function Player({ cameraId, src }) {
       )}
     </div>
   );
+}
+
+function recordingFromCatalog(items, cameraId) {
+  const base = `/api/instansi/rekaman/${cameraId}/`;
+  const candidates = (Array.isArray(items) ? items : []).flatMap(item => {
+    if (item?.camera_id !== cameraId || typeof item.nama !== 'string' ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]*\.mp4$/i.test(item.nama) ||
+        typeof item.url !== 'string') return [];
+    try {
+      const url = new URL(item.url, window.location.origin);
+      if (url.origin !== window.location.origin ||
+          url.pathname !== base + encodeURIComponent(item.nama)) return [];
+      return [{ name:item.nama, src:url.pathname + url.search,
+        modified:Date.parse(item.diubah) || 0 }];
+    } catch {
+      return [];
+    }
+  });
+  return candidates.find(item => item.name === `${cameraId}.mp4`) ??
+    candidates.sort((a,b) => b.modified - a.modified)[0] ?? null;
+}
+
+function RecordingFallback({ cameraId }) {
+  const [media, setMedia] = useState({ status:'loading', src:null });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let active = true;
+    async function load() {
+      try {
+        const response = await fetch('/api/instansi/rekaman/', {
+          credentials:'same-origin', cache:'no-store', signal:controller.signal
+        });
+        if (!response.ok) throw new Error('Rekaman belum tersedia');
+        const data = await response.json();
+        const item = data.ok ? recordingFromCatalog(data.rekaman, cameraId) : null;
+        if (active) setMedia(item ? {status:'ready',src:item.src} : {status:'missing',src:null});
+      } catch {
+        if (active) setMedia({status:'error',src:null});
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    load();
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [cameraId, attempt]);
+
+  const retry = () => {
+    setMedia({status:'loading',src:null});
+    setAttempt(n => n + 1);
+  };
+  return <div className="delta-replay is-playing delta-recording">
+    {media.status === 'ready' ? <>
+      <video key={media.src} src={media.src} autoPlay muted loop playsInline controls preload="metadata"
+        aria-label={`Rekaman ${cameraId}`}
+        onError={() => setMedia({status:'error',src:null})}/>
+      <span className="delta-replay-label">{cameraId.toUpperCase()} · Rekaman (tidak sinkron)</span>
+    </> : <div className="delta-recording-status" role="status">
+      <span>{media.status === 'loading' ? 'Memuat rekaman CCTV…' : media.status === 'missing' ?
+        'Rekaman CCTV belum tersedia.' : 'Rekaman CCTV tidak dapat diputar.'}</span>
+      {media.status !== 'loading' && <button type="button" onClick={retry}>Coba lagi</button>}
+    </div>}
+  </div>;
 }
 
 export default function DeltaReplay({ phase }) {
@@ -226,8 +299,12 @@ export default function DeltaReplay({ phase }) {
   const replay = data.kamera[cameraId];
   const src = validUrl(replay?.url, cameraId);
 
-  if (!src || replay?.status !== 'tersedia') {
-    return null;
+  // Prioritize the teammate's original synchronized replay whenever it is fresh.
+  const age = replay?.playhead
+    ? replay.playhead.age_ms + performance.now() - data.receivedAt
+    : Infinity;
+  if (!src || replay?.status !== 'tersedia' || !Number.isFinite(age) || age > 2500) {
+    return <RecordingFallback key={cameraId} cameraId={cameraId}/>;
   }
 
   return (
