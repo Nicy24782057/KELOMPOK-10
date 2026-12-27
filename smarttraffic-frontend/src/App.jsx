@@ -273,8 +273,8 @@ function App() {
         <div className="scene-wash" />
       </div>
       <div className="hero-copy">
-        <h1>Pantau lalu lintas<br className="desktop-break"/> dengan <em>lebih cerdas.</em></h1>
-        <p>Pemantauan kepadatan kendaraan berbasis YOLO dan IoT untuk rekomendasi durasi lampu hijau adaptif.</p>
+        <h1>Kepadatan diestimasi,<br className="desktop-break"/> <em>durasi hijau teralokasi.</em></h1>
+        <p>Pantau hasil estimasi kepadatan kendaraan melalui CCTV serta alokasi durasi lampu hijau secara adaptif dalam satu dashboard terintegrasi.</p>
         <button className="primary-button" onClick={() => navigate('dashboard')}>Lihat Pantauan <Arrow /></button>
       </div>
       <div className="scene-footer">

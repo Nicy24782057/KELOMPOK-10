@@ -63,6 +63,7 @@ export default function LoginPage({ Scene, runtime, playing, night, onVisibility
 
   return (
     <section className="lp-main" aria-labelledby="login-heading">
+      <a className="lp-mobile-back" href="#home" aria-label="Kembali ke halaman utama"><span aria-hidden="true">‹</span> Kembali</a>
       <div className="lp-shell">
         <div className="lp-form-zone">
           <div className="lp-form-content">

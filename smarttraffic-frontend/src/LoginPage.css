@@ -140,3 +140,216 @@
 .lp-demo button{background:none;border:0;color:var(--lp-accent);font-weight:700;padding:5px;display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px}
 .lp-demo button:hover{text-decoration:underline}
 .admin-loading{min-height:100svh;display:grid;place-items:center;color:var(--ink);font-size:15px}
+
+
+/* ===== DELTA MOBILE LOGIN ===== */
+
+/* Tidak ditampilkan pada desktop. */
+.lp-mobile-back {
+    display: none;
+}
+
+@media (max-width: 849px) {
+
+    .app.login-page {
+        min-height: 100svh;
+        background: var(--lp-panel);
+        position: relative;
+    }
+
+    /* Header khusus login mobile. */
+    .app.login-page .topbar {
+        position: absolute !important;
+        inset: 0 0 auto 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 64px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: none !important;
+        visibility: hidden !important;
+        pointer-events: none;
+        overflow: visible;
+        z-index: 30;
+    }
+
+    .app.login-page .header-actions {
+        overflow: visible;
+    }
+
+    .app.login-page .topbar .theme-button {
+        position: absolute !important;
+        top: 12px;
+        right: 16px;
+        width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        visibility: visible !important;
+        pointer-events: auto;
+        font-size: 0 !important;
+        border-radius: 50%;
+        justify-content: center;
+        padding: 10px !important;
+    }
+
+    .app.login-page .theme-button svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .app.login-page .lp-mobile-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        position: absolute;
+        top: 12px;
+        left: 16px;
+        min-height: 42px;
+        padding: 0 12px;
+        border-radius: 22px;
+        background: var(--lp-panel);
+        color: var(--lp-ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        z-index: 40;
+    }
+
+    .app.login-page .lp-mobile-back span {
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    /* Layout login vertikal. */
+    .app.login-page .lp-main {
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 100svh;
+        background: var(--lp-panel);
+    }
+
+    .app.login-page .lp-shell {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 100svh;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible;
+    }
+
+    /* Animasi persimpangan di bagian atas. */
+    .app.login-page .lp-visual {
+        display: block !important;
+        order: -1;
+        flex: 0 0 auto;
+        width: 100%;
+        height: clamp(180px, 29svh, 240px);
+        min-height: 0 !important;
+        border-radius: 0 !important;
+        position: relative;
+    }
+
+    .app.login-page .lp-visual .scene-viewport {
+        border-radius: 0 !important;
+    }
+
+    /* Panel form login. */
+    .app.login-page .lp-form-zone {
+        position: relative;
+        z-index: 5;
+        flex: 1;
+        width: 100%;
+        margin-top: -30px;
+        padding: 20px 20px 20px !important;
+        border-radius: 28px 28px 0 0;
+        background: var(--lp-panel);
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    .app.login-page .lp-form-content {
+        width: 100%;
+        max-width: 420px;
+        min-width: 0;
+    }
+
+    .app.login-page .lp-operator {
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    .app.login-page #login-heading {
+        text-align: center;
+        font-size: clamp(23px, 6.4vw, 30px);
+        line-height: 1.15;
+        margin: 12px 0;
+    }
+
+    .app.login-page .lp-intro {
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    .app.login-page .lp-form {
+        gap: 16px;
+    }
+
+    .app.login-page .lp-field-group {
+        gap: 7px;
+    }
+
+    .app.login-page .lp-form label {
+        font-size: 13px;
+    }
+
+    .app.login-page .lp-field {
+        height: 48px !important;
+        min-height: 48px;
+        padding: 0 12px;
+    }
+
+    .app.login-page .lp-field input {
+        font-size: 16px;
+        min-width: 0;
+    }
+
+    .app.login-page .lp-submit {
+        height: 49px !important;
+        min-height: 49px !important;
+        width: 100%;
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .app.login-page .lp-support {
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.5;
+        margin-top: 18px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .app.login-page .lp-form-zone {
+        padding: 22px 20px !important;
+    }
+
+    .app.login-page .lp-visual {
+        height: clamp(200px, 34svh, 260px);
+    }
+
+    .app.login-page .lp-form {
+        gap: 13px;
+    }
+}
+
+/* ===== END DELTA MOBILE LOGIN ===== */

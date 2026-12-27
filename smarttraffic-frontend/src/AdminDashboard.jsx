@@ -1,3 +1,5 @@
+import DeltaReplay from './DeltaReplay.jsx';
+import './DeltaShortQueue.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AdminIcon from './AdminIcon.jsx';
 import DeltaLogo from './DeltaLogo.jsx';
@@ -10,6 +12,7 @@ import './AdminDashboard.css';
 
 const cx = name => 'ad-' + name;
 const I = AdminIcon;
+const shortQueueLabel = { text: 'Antrean Pendek', tone: 'neutral' };
 const densityLabels = {
   low: { text: 'Rendah', tone: 'green' },
   medium: { text: 'Sedang', tone: 'amber' },
@@ -48,6 +51,11 @@ function Pill({ tone, children }) {
   return <span className={`ad-state-pill ${cx(tone)}`}><i aria-hidden="true"/>{children}</span>;
 }
 function DensityPill({ lane }) {
+  if (lane.shortQueue) return (
+    <span className="ad-short-queue-pill">
+      <Pill tone="neutral">Antrean Pendek</Pill>
+    </span>
+  );
   const item = densityLabels[lane.density] ?? { ...unknownDensity, text: lane.measurementStatus };
   return <Pill tone={item.tone}>{item.text}</Pill>;
 }
@@ -72,10 +80,10 @@ function Sidebar({ section, go, onExit, night, toggleTheme, onPublic }) {
     <div className="ad-side-label">Workspace admin</div>
     <nav className="ad-nav-list" aria-label="Navigasi admin">
       {menu.map(([id,icon,label]) => (
-        <button key={id} type="button" className={`ad-nav-item${section===id?' ad-active':''}`} onClick={() => go(id)}
+        <a key={id} href={id==='overview'?'#admin':`#admin/${id}`} className={`ad-nav-item${section===id?' ad-active':''}`} style={{textDecoration:'none'}}
           title={label} aria-label={label} aria-current={section===id?'page':undefined}>
           <I name={icon}/><span>{label}</span>{section===id && <I name="chevron" size={16}/>}
-        </button>
+        </a>
       ))}
     </nav>
     <div className="ad-side-bottom">
@@ -278,6 +286,10 @@ function CameraFeed({ lane, options, onExpand, detailed = false, detail }) {
   const src = snapshot && Number.isFinite(time) ? `${url}?v=${time}` : url;
   const visible = src && failed !== src;
   return <div className={`camera-img${detailed?' live-view':''}`} role="group" aria-label={`CCTV ${lane.name}`}>
+        {!options.yolo && !overlay && (
+          <DeltaReplay phase={lane.phase} />
+        )}
+
     {visible ? <div className="camera-media">
       <img src={src} alt={`${source} ${lane.name}`} onError={()=>setFailed(src)}/>
       {overlay && <svg className="camera-overlay" viewBox={`0 0 ${detail.width} ${detail.height}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -304,32 +316,34 @@ function CameraName({ lane, detail = false }) {
   </div></div>;
 }
 function DensityStatus({ lane }) {
-  const info=densityLabels[lane.density] ?? { ...unknownDensity, text: lane.measurementStatus };
+  const info=lane.shortQueue ? shortQueueLabel : (densityLabels[lane.density] ?? { ...unknownDensity, text: lane.measurementStatus });
   const level={low:1,medium:2,high:3}[lane.density];
-  return <div className={`ad-density-status ${cx(info.tone)}`} data-density={lane.density}>
+  return <div className={`ad-density-status ${cx(info.tone)}`} data-density={lane.shortQueue ? 'short' : lane.density}>
     <div className="ad-density-top"><div><span>Status kepadatan</span><strong>{info.text}</strong></div></div>
     <div className="ad-density-scale" aria-hidden="true">{[1,2,3].map(n=><i key={n} className={n<=level?'on':''}/>)}</div>
     <div className="ad-density-labels">{['Rendah','Sedang','Tinggi'].map((label,i)=><span key={label} className={i+1===level?'current':''}>{label}</span>)}</div>
   </div>;
 }
-function CameraCard({ lane, options, change, onDetail, onDenied }) {
+function CameraCard({ lane, options, change, onDenied }) {
+  const [expanded,setExpanded]=useState(false);
   const detail = useFrameDetails(lane, onDenied);
   return <article className="ad-card cam-card" data-lane={lane.id} data-signal-state={lane.state}>
     <div className="cam-head"><CameraName lane={lane}/><Pill tone={detail?"green":"neutral"}>{detail ? "ROI tersedia" : "Metadata ROI belum ada"}</Pill></div>
     <CameraToolbar lane={lane} options={options} change={change} detail={detail}/>
-    <CameraFeed lane={lane} options={options} onExpand={()=>onDetail(lane.id)} detail={detail}/>
+    <CameraFeed lane={lane} options={options} onExpand={()=>setExpanded(true)} detail={detail}/>
     <div className="cam-stats"><div><span>Kendaraan dalam ROI</span><strong>{show(lane.count)} <small>kend.</small></strong></div><div><span>Kepadatan (K)</span><strong>{showDensity(lane.densityK)} <small>kend/km/lajur</small></strong></div></div>
     <DensityStatus lane={lane}/>
     <div className="signal-divider"/>
     <div className="cam-signal-head"><b>Status lampu lalu lintas</b><Pill tone={lane.state}>{signalLabels[lane.state]}</Pill></div>
     <Countdown lane={lane} compact/>
-    <div className="cam-detail-foot"><span>{modeLabel(lane.mode)}</span><button type="button" className="detail-link" aria-label={`Lihat detail lajur ${lane.name}`} onClick={()=>onDetail(lane.id)}>Lihat detail <Arrow/></button></div>
+    <div className="cam-detail-foot"><span>{modeLabel(lane.mode)}</span><a className="detail-link" href={`#admin/cctv/${lane.id}`} aria-label={`Lihat detail lajur ${lane.name}`}>Lihat detail <Arrow/></a></div>
+    {expanded && <FullscreenCamera lane={lane} options={options} change={change} detail={detail} onClose={()=>setExpanded(false)}/>}
   </article>;
 }
-function Monitoring({ model, optionsByLane, setOptions, go, onDenied }) {
+function Monitoring({ model, optionsByLane, setOptions, onDenied }) {
   return <>
     <div className="monitor-bar"><div><ModePill mode={model.mode}/><span className="online-summary"><Dot/> {show(model.activeCameras)} snapshot segar</span></div><span className="ad-current-cycle">{model.espStatus}</span></div>
-    <section className="cam-grid" aria-label="Tiga kamera dan status lampu">{model.lanes.map(lane=><CameraCard key={lane.id} lane={lane} options={optionsByLane[lane.id]||defaultOptions} change={patch=>setOptions(lane.id,patch)} onDetail={id=>go('cctv',id)} onDenied={onDenied}/>)}</section>
+    <section className="cam-grid" aria-label="Tiga kamera dan status lampu">{model.lanes.map(lane=><CameraCard key={lane.id} lane={lane} options={optionsByLane[lane.id]||defaultOptions} change={patch=>setOptions(lane.id,patch)} onDenied={onDenied}/>)}</section>
     <div className="monitor-bottom"><div><I name="info" size={18}/><span>Pilih <b>Lihat detail</b> untuk memperbesar CCTV dan meninjau confidence setiap deteksi.</span></div></div>
   </>;
 }
@@ -522,10 +536,22 @@ export default function AdminDashboard({ night, toggleTheme, onPublic, onExit, o
     history: (history?.data?.siklus ?? []).map(cycleRecord).reverse(),
     historyBefore: history?.data?.before,
   };
+
+  // DELTA_PHASE_LABELS
+  model.lanes = model.lanes.map(lane => ({
+    ...lane,
+    name: ['A','B','C'].includes(lane.phase)
+      ? `Fase ${lane.phase}`
+      : lane.name
+  }));
+
   const setOptions=(id,patch)=>setOptionsByLane(old=>({...old,[id]:{...(old[id]||defaultOptions),...patch}}));
   const go=(section,lane=null)=>{
     const hash=section==='overview'?'#admin':`#admin/${section}${lane?'/'+lane:''}`;
-    if(location.hash!==hash) history.pushState(null,'',hash);
+    if(location.hash!==hash) {
+      if(section==='cctv') location.hash=hash;
+      else history.pushState(null,'',hash);
+    }
     setRoute({section,lane});window.scrollTo({top:0,behavior:'instant'});
   };
   useEffect(()=>{

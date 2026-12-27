@@ -34,6 +34,7 @@ export function buildLanes(cameras, signal, now, { wallTime = Date.now(), instan
       label: camera?.nama, color: colors[index], state, remainingSeconds,
       phaseDurationSeconds: state === 'green' ? running.applied_green_s : null,
       density: fresh ? densities[category] ?? null : null,
+      shortQueue: valid && fresh && category === 'singkat',
       measurementStatus: Number.isFinite(measuredAt) && !fresh ? 'Pengukuran terlambat' :
         data?.measurement_valid === false || summary?.kondisi === 'pengukuran_gagal' ? 'Pengukuran gagal' : 'Belum ada data',
       count: valid && fresh ? data.vehicle_count : null,
