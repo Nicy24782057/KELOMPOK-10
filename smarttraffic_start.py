@@ -6,8 +6,9 @@ Simpan di root repo D:\\KELOMPOK-10, lalu jalankan:
 
 Mengikuti SOP Operasional SmartTraffic v2.0.
 Parameter draft hanya untuk uji integrasi/prototipe meja, bukan operasi lalu lintas nyata.
-ESP32 tetap harus dinyalakan dan tersambung Wi-Fi. Passphrase SSH dan password MQTT
-tetap diminta secara interaktif; tidak disimpan di file.
+ESP32 tetap harus dinyalakan dan tersambung Wi-Fi. Passphrase SSH, password MQTT, dan token media bila diperlukan tetap diminta
+secara interaktif; kredensial tidak disimpan dalam launcher.
+Mode MP4 otomatis mengaktifkan dashboard dan tunnel upload JPEG.
 """
 from __future__ import annotations
 
@@ -234,14 +235,9 @@ def start_cctv_tunnel():
         )
 
 
-def optional_dashboard():
-    print("\n[3/6] DASHBOARD OPSIONAL")
-    answer = input(
-        "Aktifkan Node-RED + InfluxDB + Django dan tunnel Node-RED? [y/N]: "
-    ).strip().lower()
-    if answer not in ("y", "yes", "ya", "iya"):
-        say("INFO", "Dashboard dilewati. Media hasil replay hanya tersimpan di laptop.")
-        return False
+def ensure_dashboard():
+    print("\n[3/6] DASHBOARD OTOMATIS")
+    say("INFO", "Memastikan InfluxDB, Node-RED dan Django aktif di VPS.")
 
     ensure_container("kelompok10-influxdb")
     ensure_container("kelompok10-nodered")
@@ -281,7 +277,7 @@ def optional_dashboard():
 def dashboard_api_ok():
     try:
         with urllib.request.urlopen(
-            f"http://127.0.0.1:{DASHBOARD_TUNNEL_PORT}/api/auth/saya/", timeout=3
+            f"http://127.0.0.1:{DASHBOARD_TUNNEL_PORT}/api/auth/saya/", timeout=8
         ) as response:
             data = json.loads(response.read(4096).decode("utf-8", "replace"))
             return response.status == 200 and isinstance(data, dict) and data.get("ok") is True
@@ -289,29 +285,100 @@ def dashboard_api_ok():
         return False
 
 
-def start_dashboard_tunnel():
-    print("\n[3B/6] TUNNEL DASHBOARD DJANGO")
-    if port_open(DASHBOARD_TUNNEL_PORT):
+class MediaTunnel:
+    """Kelola hanya tunnel SSH media milik launcher, bukan proses SSH lain."""
+
+    def __init__(self):
+        self.proc = None
+        self.opened_at = None
+        self.failures = 0
+        self.next_attempt = 0.0
+        self.was_ready = False
+
+    def _launch(self):
+        args = [
+            "-N", "-o", "ExitOnForwardFailure=yes",
+            "-o", "ConnectTimeout=15",
+            "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=6",
+            "-L", f"127.0.0.1:{DASHBOARD_TUNNEL_PORT}:127.0.0.1:8000", SSH_ALIAS,
+        ]
+        self.proc = ssh_window(args, "SSH tunnel Django media 18000")
+        self.opened_at = time.monotonic()
+        self.failures = 0
+        self.next_attempt = self.opened_at + 15
+
+    def close(self):
+        # Jangan menghentikan tunnel manual atau layanan lain.
+        proc, self.proc = self.proc, None
+        self.opened_at = None
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+
+    def start(self):
+        print("\n[3B/6] TUNNEL UPLOAD MEDIA DJANGO")
+        if port_open(DASHBOARD_TUNNEL_PORT):
+            if dashboard_api_ok():
+                say("OK", "Tunnel media 18000 yang sudah aktif akan digunakan.")
+                self.was_ready = True
+                return
+            raise RuntimeError(
+                "Port 18000 terpakai tetapi API Django tidak sehat. "
+                "Periksa tunnel/layanan yang ada; launcher tidak akan menutupnya."
+            )
+        self._launch()
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            if self.proc.poll() is not None:
+                raise RuntimeError("Tunnel media berhenti. Periksa SSH/passphrase.")
+            if dashboard_api_ok():
+                self.was_ready = True
+                say("OK", "Tunnel upload media 18000 aktif dan API Django merespons.")
+                return
+            time.sleep(1)
+        raise RuntimeError("Tunnel media belum siap. Periksa jendela SSH dan passphrase.")
+
+    def tick(self):
+        """Dipanggil berkala selama backend aktif; tidak memulai backend kedua."""
+        now = time.monotonic()
         if dashboard_api_ok():
-            say("OK", f"Tunnel Django dashboard pada port {DASHBOARD_TUNNEL_PORT} sudah aktif.")
+            if not self.was_ready:
+                say("OK", "Koneksi upload media pulih.")
+            self.was_ready = True
+            self.failures = 0
+            self.opened_at = None
             return
-        raise RuntimeError(
-            f"Port lokal {DASHBOARD_TUNNEL_PORT} sudah dipakai layanan lain, bukan Django dashboard."
-        )
-    args = [
-        "-N", "-o", "ExitOnForwardFailure=yes",
-        "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=3",
-        "-L", f"127.0.0.1:{DASHBOARD_TUNNEL_PORT}:127.0.0.1:8000", SSH_ALIAS,
-    ]
-    proc = ssh_window(args, "SSH tunnel Django media 18000")
-    for _ in range(30):
-        if dashboard_api_ok():
-            say("OK", "Tunnel Django dashboard aktif.")
+
+        if self.was_ready:
+            say("PERHATIAN", "API upload media tidak merespons. Backend tetap aktif.")
+        self.was_ready = False
+        self.failures += 1
+        if self.failures < 3 or now < self.next_attempt:
             return
-        if proc.poll() is not None:
-            raise RuntimeError("Tunnel Django berhenti. Periksa jendela SSH/passphrase.")
-        time.sleep(1)
-    raise RuntimeError("Tunnel Django tidak aktif pada port lokal 18000.")
+
+        # Beri waktu untuk memasukkan passphrase pada jendela SSH baru.
+        if (self.proc is not None and self.proc.poll() is None
+                and self.opened_at is not None and now - self.opened_at < 120):
+            return
+
+        # Ganti hanya proses SSH yang dibuat sendiri jika sudah tidak sehat.
+        self.close()
+        if port_open(DASHBOARD_TUNNEL_PORT):
+            say("PERHATIAN", "Port 18000 masih digunakan proses lain. "
+                "Tidak akan dihentikan otomatis; periksa tunnel manual.")
+            self.next_attempt = now + 30
+            return
+
+        say("INFO", "Mencoba menyambung ulang tunnel media 18000.")
+        try:
+            self._launch()
+        except OSError as exc:
+            say("PERHATIAN", f"Gagal membuka SSH media: {exc}")
+            self.next_attempt = now + 30
 
 
 def prepare_env(*, video_mode=False, upload_media=False):
@@ -438,10 +505,11 @@ def prepare_env(*, video_mode=False, upload_media=False):
             say("OK", "Token upload dibaca otomatis.")
         else:
             token = getpass.getpass("Masukkan token upload dashboard: ")
-        if token:
-            env["SMARTTRAFFIC_MEDIA_UPLOAD_URL"] = f"http://127.0.0.1:{DASHBOARD_TUNNEL_PORT}/api/internal/media"
-            env["SMARTTRAFFIC_MEDIA_UPLOAD_TOKEN"] = token
-            say("OK", "Sinkronisasi snapshot dan JPEG YOLO terbaru; tanpa upload MP4.")
+        if not token:
+            raise RuntimeError("Token upload dashboard kosong. Startup dibatalkan.")
+        env["SMARTTRAFFIC_MEDIA_UPLOAD_URL"] = f"http://127.0.0.1:{DASHBOARD_TUNNEL_PORT}/api/internal/media"
+        env["SMARTTRAFFIC_MEDIA_UPLOAD_TOKEN"] = token
+        say("OK", "Sinkronisasi snapshot dan JPEG YOLO terbaru; tanpa upload MP4.")
     return env
 
 
@@ -462,7 +530,7 @@ def backend_already_running():
     return False
 
 
-def run_backend(env):
+def run_backend(env, media_tunnel=None):
     print("\n[5/6] CEK BACKEND GANDA")
     if backend_already_running():
         raise RuntimeError(
@@ -484,7 +552,50 @@ def run_backend(env):
     print("Target: ACK accepted=True lalu green_started mode=adaptive dengan plan_id sama.")
     print("Hentikan backend dengan Ctrl+C.")
     print("PERINGATAN: parameter draft hanya untuk uji integrasi prototipe meja.\n")
-    return subprocess.call(command, cwd=ROOT, env=env)
+    if media_tunnel is None:
+        return subprocess.call(command, cwd=ROOT, env=env)
+
+    # Periksa ulang setelah persiapan model/CUDA dan kredensial selesai.
+    for attempt in range(3):
+        if dashboard_api_ok():
+            break
+        say("INFO", f"Memeriksa ulang API media ({attempt + 1}/3).")
+        time.sleep(2)
+    else:
+        say("PERHATIAN", "Tunnel media belum sehat. Memulihkan koneksi otomatis.")
+
+        media_tunnel.close()
+        time.sleep(2)
+        media_tunnel.start()
+
+        if not dashboard_api_ok():
+            raise RuntimeError(
+                "Pemulihan tunnel gagal: API Django belum merespons."
+            )
+
+        say("OK", "Tunnel media berhasil dipulihkan.")
+
+    if backend_already_running():
+        raise RuntimeError("Backend kendali lain sudah aktif.")
+    backend = subprocess.Popen(command, cwd=ROOT, env=env)
+    try:
+        while True:
+            try:
+                return backend.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                media_tunnel.tick()
+    finally:
+        if backend.poll() is None:
+            # Ctrl+C diteruskan oleh console ke backend; beri waktu untuk shutdown.
+            try:
+                backend.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                backend.terminate()
+                try:
+                    backend.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    backend.kill()
+                    backend.wait(timeout=5)
 
 
 def main():
@@ -503,16 +614,20 @@ def main():
     if input("\nMulai startup SmartTraffic? [Y/n]: ").strip().lower() in ("n", "no", "tidak"):
         return 0
 
+    media_tunnel = None
     try:
+        if backend_already_running():
+            raise RuntimeError("Backend kendali sudah berjalan. Hentikan terminal backend lama dahulu.")
         video_mode = choose_source_mode()
         check_vps(require_relay=not video_mode)
         if not video_mode:
             start_cctv_tunnel()
-        dashboard_enabled = optional_dashboard()
-        if video_mode and dashboard_enabled:
-            start_dashboard_tunnel()
-        env = prepare_env(video_mode=video_mode, upload_media=video_mode and dashboard_enabled)
-        return run_backend(env)
+        ensure_dashboard()
+        if video_mode:
+            media_tunnel = MediaTunnel()
+            media_tunnel.start()
+        env = prepare_env(video_mode=video_mode, upload_media=video_mode)
+        return run_backend(env, media_tunnel)
     except KeyboardInterrupt:
         say("INFO", "Dihentikan oleh pengguna.")
         return 130
@@ -524,10 +639,11 @@ def main():
         print("\nPerbaiki komponen tersebut, lalu jalankan launcher lagi.")
         return 1
     finally:
+        if media_tunnel is not None:
+            media_tunnel.close()
         print(
-            "\nCatatan: jendela SSH relay/tunnel berjalan terpisah. "
-            "Setelah backend dihentikan, tutup jendela tunnel dan relay. "
-            "Jangan menutupnya selama backend masih bekerja."
+            "\nCatatan: tunnel media yang dibuat launcher dihentikan otomatis. "
+            "Jendela SSH relay/Node-RED dan tunnel manual dapat ditutup setelah backend berhenti."
         )
 
 
