@@ -45,7 +45,7 @@
   z-index: 6;
 }
 
-/* The recorded fallback is explicitly unsynchronized, never presented as LIVE. */
+/* Waiting for authoritative replay metadata; never present it as LIVE. */
 .delta-replay.delta-recording {
   pointer-events:auto;
 }
@@ -70,4 +70,20 @@
   background:#ffffff15;
   color:white;
   cursor:pointer;
+}
+
+/* A single persistent video remains visible when synchronization is interrupted.
+   Keep retry messages compact if a previous frame is already on screen. */
+.delta-stable-replay { pointer-events:auto; }
+.delta-stable-replay video { pointer-events:none; }
+.delta-stable-replay .delta-replay-label {
+  max-width:calc(100% - 16px);
+  pointer-events:none;
+  white-space:normal;
+}
+.delta-stable-replay .delta-replay-retry {
+  inset:auto 7px 7px;
+  padding:7px 9px;
+  border-radius:7px;
+  background:#111827dd;
 }

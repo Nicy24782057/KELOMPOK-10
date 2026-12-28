@@ -45,7 +45,7 @@ async function pollReplay() {
 
     listeners.forEach(fn => fn());
   } catch {
-    // If synchronization is unavailable, use the existing recorded MP4 instead.
+    // Keep the last frame; a stale playhead must not drive playback.
   } finally {
     if (!received && performance.now() - store.receivedAt > 2500 && Object.keys(store.kamera).length) {
       store = { kamera: {}, receivedAt: 0 };
@@ -99,219 +99,249 @@ function validUrl(raw, cameraId) {
   }
 }
 
-function Player({ cameraId, src }) {
+// Follow the backend freshness limit; do not extrapolate indefinitely.
+const SYNC_MAX_AGE = 2500;
+const SEEK_COOLDOWN = 2000;
+const mediaPath = src => src?.split('?')[0];
+
+function freshReplay(data, cameraId, now = performance.now()) {
+  const replay = data.kamera[cameraId];
+  const src = validUrl(replay?.url, cameraId);
+  const p = replay?.playhead;
+  if (!src || replay?.status !== 'tersedia' ||
+      !Number.isFinite(p?.age_ms) || !Number.isFinite(p?.offset_ms) ||
+      p.offset_ms < 0 || p.age_ms < 0 ||
+      !replay.run_id ||
+      (!replay.recording_id && replay.recording_name !== `${cameraId}.mp4`) ||
+      (replay.recording_name && replay.recording_name !== `${cameraId}.mp4`) ||
+      !Number.isInteger(p.loop) || p.loop < 0) return null;
+  const age = p.age_ms + Math.max(0, now - data.receivedAt);
+  if (!Number.isFinite(age) || age < 0 || age > SYNC_MAX_AGE) return null;
+  // The deployed API can expose recording_name and run_id without a hash.
+  // A new run must reload the canonical recording if its content identity
+  // cannot otherwise be verified.
+  return { src, recordingId: replay.recording_id ?? `run:${replay.run_id}`,
+    runId: replay.run_id, loop: p.loop, age, offset: p.offset_ms };
+}
+
+function mergeSource(previous, incoming) {
+  const differentPath = previous && mediaPath(previous.src) !== mediaPath(incoming.src);
+  const differentRecording = previous?.recordingId && incoming.recordingId &&
+    previous.recordingId !== incoming.recordingId;
+  if (!previous || differentPath || differentRecording) {
+    // A different recording really does need a new media element. Transient
+    // playhead changes, query-string changes and freshness changes do not.
+    return { src: incoming.src, recordingId: incoming.recordingId ?? null,
+      generation: previous ? previous.generation + 1 : 0 };
+  }
+  return !previous.recordingId && incoming.recordingId
+    ? { ...previous, recordingId: incoming.recordingId } : previous;
+}
+
+function matchesSource(replay, source) {
+  return Boolean(replay && mediaPath(replay.src) === mediaPath(source.src) &&
+    (!replay.recordingId || !source.recordingId || source.recordingId === replay.recordingId));
+}
+
+// Compute a seek only when synchronization requires a substantial correction.
+// A loop boundary is meaningful, but a temporarily missing playhead is not.
+function alignmentFor(replay, duration, currentTime, loopKey, lastSeek, now) {
+  if (!Number.isFinite(duration) || duration <= 0 ||
+      !Number.isFinite(currentTime)) return null;
+  const target = Math.max(0, Math.min(duration - 0.05,
+    (replay.offset + replay.age) / 1000));
+  const key = String(replay.runId) + '/' + String(replay.loop);
+  const diff = target - currentTime;
+  const drift = Math.abs(diff);
+  const needsSeek = drift > 1.2 || (key !== loopKey && drift > 0.65);
+  return { target, key, drift, needsSeek,
+    seek: needsSeek && now - lastSeek >= SEEK_COOLDOWN,
+    rate: drift < 0.25 ? 1 : diff > 0 ? 1.05 : 0.95 };
+}
+
+function StablePlayer({ cameraId, source }) {
   const video = useRef(null);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const sourceRef = useRef(source);
+  const syncRef = useRef(null);
+  const [mode, setMode] = useState('waiting');
+  const [hasFrame, setHasFrame] = useState(false);
+  const [error, setError] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const blockedRef = useRef(false);
+
+  useEffect(() => { sourceRef.current = source; }, [source]);
 
   useEffect(() => {
     let active = true;
     let loopKey = '';
     let lastSeek = -Infinity;
     let lastPlay = -Infinity;
-    let playing = false;
+    let playPending = false;
+    let stallStartedAt = null;
 
-    function sync() {
+    function sync(retry = false) {
       const el = video.current;
       if (!el || !active) return;
-
-      const replay = store.kamera[cameraId];
-      const p = replay?.playhead;
-
-      const age = p
-        ? p.age_ms + performance.now() - store.receivedAt
-        : Infinity;
-
-      if (
-        replay?.status !== 'tersedia' ||
-        !Number.isFinite(age) ||
-        age > 2500 ||
-        el.error
-      ) {
-        el.pause();
-        setReady(false);
-        loopKey = '';
-        return;
-      }
-
-      if (
-        el.readyState < 1 ||
-        !Number.isFinite(el.duration) ||
-        el.duration <= 0 ||
-        el.seeking
-      ) return;
-
-      const target = Math.max(
-        0,
-        Math.min(
-          el.duration - 0.05,
-          (p.offset_ms + Math.max(0, age)) / 1000
-        )
-      );
-
-      const key = `${replay.run_id}/${p.loop}`;
-      const diff = target - el.currentTime;
       const now = performance.now();
-
-      if (
-        key !== loopKey ||
-        (Math.abs(diff) > 1.2 && now - lastSeek > 1000)
-      ) {
-        loopKey = key;
-        lastSeek = now;
-        el.currentTime = target;
+      const replay = freshReplay(store, cameraId, now);
+      const canSync = !document.hidden && matchesSource(replay, sourceRef.current);
+      const hold = () => {
+        if (!el.paused) el.pause();
         el.playbackRate = 1;
+      };
+
+      // Keep the media element and the last frame instead of playing a
+      // different timeline or reloading on every metadata interruption.
+      if (!canSync) {
+        hold();
+        setMode('waiting');
+        setSlow(false);
+        stallStartedAt = null;
         return;
       }
 
-      // Koreksi halus agar video tidak sering melompat.
-      el.playbackRate =
-        Math.abs(diff) < 0.25
-          ? 1
-          : diff > 0 ? 1.05 : 0.95;
-
-      if (
-        el.paused &&
-        !el.ended &&
-        !playing &&
-        now - lastPlay > 1500
-      ) {
-        playing = true;
-        lastPlay = now;
-
-        el.play()
-          .catch(() => {
-            if (active) setReady(false);
-          })
-          .finally(() => {
-            playing = false;
-          });
+      if (el.error) {
+        hold();
+        setError(true);
+        setMode('aligning');
+        return;
       }
 
-      setReady(!el.paused && el.readyState >= 2);
+      const alignment = el.readyState >= 1 && !el.seeking
+        ? alignmentFor(replay, el.duration, el.currentTime, loopKey, lastSeek, now)
+        : null;
+
+      if (!alignment || alignment.needsSeek) {
+        hold();
+        setMode('aligning');
+        if (alignment?.seek) {
+          try {
+            el.currentTime = alignment.target;
+            lastSeek = now;
+            loopKey = alignment.key;
+          } catch {
+            // The next fresh playhead will retry after metadata is ready.
+          }
+        }
+      } else if (el.readyState < 2 || el.ended) {
+        hold();
+        setMode('aligning');
+      } else {
+        loopKey = alignment.key;
+        el.playbackRate = alignment.rate;
+        setHasFrame(true);
+        setMode(el.paused ? 'aligning' : 'synced');
+
+        // Start only once the correct recording and playhead are aligned.
+        // The browser must not loop or autoplay independently.
+        if (el.paused && !blockedRef.current && !playPending &&
+            (retry || now - lastPlay >= 1500)) {
+          lastPlay = now;
+          playPending = true;
+          Promise.resolve(el.play()).catch(reason => {
+            if (active && reason?.name === 'NotAllowedError') {
+              blockedRef.current = true;
+              setBlocked(true);
+            }
+          }).finally(() => { playPending = false; });
+        }
+      }
+
+      if (el.readyState >= 2 && !el.seeking && !el.ended) {
+        stallStartedAt = null;
+        setSlow(false);
+      } else {
+        if (stallStartedAt === null) stallStartedAt = now;
+        if (now - stallStartedAt > 12000) setSlow(true);
+      }
     }
 
+    syncRef.current = sync;
     const interval = setInterval(sync, 250);
+    const visibility = () => sync();
+    document.addEventListener('visibilitychange', visibility);
     sync();
-
     return () => {
       active = false;
+      syncRef.current = null;
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', visibility);
       video.current?.pause();
     };
-  }, [cameraId, src]);
-
-  return (
-    <div className={`delta-replay${ready || failed ? ' is-playing' : ''}`}>
-      <video
-        ref={video}
-        src={src}
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        aria-label={`Replay ${cameraId}`}
-        onError={() => { setReady(false); setFailed(true); }}
-      />
-      {failed && <div className="delta-recording-status" role="status">Rekaman CCTV tidak dapat diputar.</div>}
-      {ready && (
-        <span className="delta-replay-label">
-          {cameraId.toUpperCase()} · Replay sinkron
-        </span>
-      )}
-    </div>
-  );
-}
-
-function recordingFromCatalog(items, cameraId) {
-  const base = `/api/instansi/rekaman/${cameraId}/`;
-  const candidates = (Array.isArray(items) ? items : []).flatMap(item => {
-    if (item?.camera_id !== cameraId || typeof item.nama !== 'string' ||
-        !/^[A-Za-z0-9][A-Za-z0-9._-]*\.mp4$/i.test(item.nama) ||
-        typeof item.url !== 'string') return [];
-    try {
-      const url = new URL(item.url, window.location.origin);
-      if (url.origin !== window.location.origin ||
-          url.pathname !== base + encodeURIComponent(item.nama)) return [];
-      return [{ name:item.nama, src:url.pathname + url.search,
-        modified:Date.parse(item.diubah) || 0 }];
-    } catch {
-      return [];
-    }
-  });
-  return candidates.find(item => item.name === `${cameraId}.mp4`) ??
-    candidates.sort((a,b) => b.modified - a.modified)[0] ?? null;
-}
-
-function RecordingFallback({ cameraId }) {
-  const [media, setMedia] = useState({ status:'loading', src:null });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    let active = true;
-    async function load() {
-      try {
-        const response = await fetch('/api/instansi/rekaman/', {
-          credentials:'same-origin', cache:'no-store', signal:controller.signal
-        });
-        if (!response.ok) throw new Error('Rekaman belum tersedia');
-        const data = await response.json();
-        const item = data.ok ? recordingFromCatalog(data.rekaman, cameraId) : null;
-        if (active) setMedia(item ? {status:'ready',src:item.src} : {status:'missing',src:null});
-      } catch {
-        if (active) setMedia({status:'error',src:null});
-      } finally {
-        clearTimeout(timeout);
-      }
-    }
-    load();
-    return () => { active = false; clearTimeout(timeout); controller.abort(); };
   }, [cameraId, attempt]);
 
-  const retry = () => {
-    setMedia({status:'loading',src:null});
-    setAttempt(n => n + 1);
+  const resume = () => {
+    const el = video.current;
+    if (!el || !matchesSource(freshReplay(store, cameraId), sourceRef.current)) return;
+    blockedRef.current = false;
+    setBlocked(false);
+    setSlow(false);
+    if (el.error || error || slow) {
+      // Explicit recovery reloads only the same recording. Never seek to an
+      // old saved position; wait for the authoritative playhead.
+      el.pause();
+      setError(false);
+      setHasFrame(false);
+      el.load();
+      setAttempt(n => n + 1);
+      return;
+    }
+    syncRef.current?.(true);
   };
-  return <div className="delta-replay is-playing delta-recording">
-    {media.status === 'ready' ? <>
-      <video key={media.src} src={media.src} autoPlay muted loop playsInline controls preload="metadata"
-        aria-label={`Rekaman ${cameraId}`}
-        onError={() => setMedia({status:'error',src:null})}/>
-      <span className="delta-replay-label">{cameraId.toUpperCase()} · Rekaman (tidak sinkron)</span>
-    </> : <div className="delta-recording-status" role="status">
-      <span>{media.status === 'loading' ? 'Memuat rekaman CCTV…' : media.status === 'missing' ?
-        'Rekaman CCTV belum tersedia.' : 'Rekaman CCTV tidak dapat diputar.'}</span>
-      {media.status !== 'loading' && <button type="button" onClick={retry}>Coba lagi</button>}
+
+  const label = mode === 'synced' ? 'Replay sinkron'
+    : mode === 'aligning' ? 'Menyelaraskan replay' : 'Menunggu sinkronisasi';
+  const statusText = mode === 'waiting'
+    ? (!hasFrame ? 'Menunggu sinkronisasi dari backend…' : null)
+    : error ? 'Rekaman CCTV tidak dapat dimuat.'
+    : blocked ? 'Browser memblokir pemutaran otomatis.'
+    : slow ? 'Rekaman belum selesai dimuat.'
+    : !hasFrame ? 'Menyelaraskan rekaman CCTV…' : null;
+
+  return <div className="delta-replay is-playing delta-stable-replay">
+    <video ref={video} src={source.src} muted playsInline
+      preload="auto" disablePictureInPicture disableRemotePlayback tabIndex={-1}
+      aria-label={`Rekaman ${cameraId}`}
+      onContextMenu={event => event.preventDefault()}
+      onPlaying={() => syncRef.current?.()}
+      onError={() => { setError(true); setMode('aligning'); }}/>
+    {hasFrame && <span className="delta-replay-label">
+      {cameraId.toUpperCase()} · {label}
+    </span>}
+    {statusText && <div className={`delta-recording-status${hasFrame ? ' delta-replay-retry' : ''}`} role="status">
+      <span>{statusText}</span>
+      {mode !== 'waiting' && (error || blocked || slow) && <button type="button" onClick={resume}>
+        Coba lagi
+      </button>}
     </div>}
   </div>;
 }
 
-export default function DeltaReplay({ phase }) {
-  const data = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getSnapshot
-  );
+function ReplaySession({ cameraId }) {
+  const data = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const [source, setSource] = useState(() => {
+    const replay = freshReplay(data, cameraId);
+    return replay ? mergeSource(null, replay) : null;
+  });
 
-  const cameraId = `cctv-${phase}`;
-  const replay = data.kamera[cameraId];
-  const src = validUrl(replay?.url, cameraId);
+  useEffect(() => {
+    const replay = freshReplay(data, cameraId);
+    if (replay) setSource(previous => mergeSource(previous, replay));
+  }, [data, cameraId]);
 
-  // Prioritize the teammate's original synchronized replay whenever it is fresh.
-  const age = replay?.playhead
-    ? replay.playhead.age_ms + performance.now() - data.receivedAt
-    : Infinity;
-  if (!src || replay?.status !== 'tersedia' || !Number.isFinite(age) || age > 2500) {
-    return <RecordingFallback key={cameraId} cameraId={cameraId}/>;
+  if (source) {
+    return <StablePlayer key={source.generation} cameraId={cameraId} source={source}/>;
   }
+  return <div className="delta-replay is-playing delta-recording">
+    <div className="delta-recording-status" role="status">
+      <span>Menunggu sinkronisasi dari backend…</span>
+    </div>
+  </div>;
+}
 
-  return (
-    <Player
-      key={src}
-      src={src}
-      cameraId={cameraId}
-    />
-  );
+export default function DeltaReplay({ phase }) {
+  const cameraId = `cctv-${phase}`;
+  return <ReplaySession key={cameraId} cameraId={cameraId}/>;
 }
